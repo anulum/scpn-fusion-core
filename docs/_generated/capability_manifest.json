@@ -3110,14 +3110,14 @@
   },
   "counts": {
     "capability_documentation_pages": 71,
-    "github_workflows": 39,
+    "github_workflows": 40,
     "optional_extras": 14,
     "public_api_exports": 2,
     "public_documentation_pages": 71,
     "python_capability_classes": 650,
     "python_capability_source_modules": 375,
     "rust_workspace_crates": 13,
-    "test_files": 706
+    "test_files": 707
   },
   "documentation": {
     "public_pages": [
@@ -3271,6 +3271,7 @@
       ".github/workflows/ci.yml",
       ".github/workflows/codeql.yml",
       ".github/workflows/deeponet-parity.yml",
+      ".github/workflows/dependency-review.yml",
       ".github/workflows/docs.yml",
       ".github/workflows/freegs-strict.yml",
       ".github/workflows/freegsnke-inverse.yml",
@@ -3343,6 +3344,7 @@
       "tests/test_check_release_readiness.py",
       "tests/test_check_test_module_linkage.py",
       "tests/test_checkpoint.py",
+      "tests/test_ci_hardening.py",
       "tests/test_ci_rmse_gate.py",
       "tests/test_ci_test_shards.py",
       "tests/test_ci_workflow_references.py",

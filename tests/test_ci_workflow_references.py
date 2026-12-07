@@ -161,7 +161,7 @@ def test_inventory_and_preflight_share_the_shards_environment() -> None:
         return steps[: end + 1]
 
     reference = setup(jobs["python-tests"])
-    assert reference[1]["name"] == "Checkout pinned DREAM Python API fixture"
+    assert reference[2]["name"] == "Checkout pinned DREAM Python API fixture"
     assert all(setup(job) == reference for job in jobs.values())
     preflight = [step.get("name", "") for step in jobs["python-release-gate"]["steps"]]
     assert preflight.index("Python preflight release gate") < preflight.index(

@@ -21,6 +21,10 @@ jobs:
       actions: read
       contents: read
     steps:
+    - name: Harden the runner (audit egress)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+      with:
+        egress-policy: audit
     - name: Detect stale/duplicate in-progress CI chains
       env:
         GITHUB_TOKEN: ${{ github.token }}

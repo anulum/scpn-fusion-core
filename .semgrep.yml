@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — Semgrep policy (local rules, no registry download)
+
+rules:
+  - id: reactor-core-no-shell-true
+    message: subprocess calls never enable a shell; pass an argument list
+    severity: ERROR
+    languages: [python]
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+  - id: reactor-core-no-os-system
+    message: os.system and os.popen run a shell; use subprocess with an argument list
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+  - id: reactor-core-no-eval
+    message: dynamic evaluation is outside every contract of this package
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: reactor-core-no-unsafe-deserialisation
+    message: pickle and marshal execute code while loading; decode canonical JSON instead
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: marshal.load(...)
+      - pattern: marshal.loads(...)
+  - id: reactor-core-yaml-safe-load-only
+    message: yaml.load without a safe loader can construct arbitrary objects; use yaml.safe_load
+    severity: ERROR
+    languages: [python]
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.BaseLoader, ...)
+      - pattern-not:
+          patterns:
+            - pattern: yaml.load(..., Loader=$LOADER, ...)
+            - pattern-either:
+                - pattern-inside: |
+                    class $LOADER(yaml.SafeLoader):
+                        ...
+                    ...
+                - pattern-inside: |
+                    class $LOADER(yaml.BaseLoader):
+                        ...
+                    ...
+  - id: reactor-core-no-mktemp
+    message: tempfile.mktemp is racy; use tempfile.mkstemp or TemporaryDirectory
+    severity: ERROR
+    languages: [python]
+    pattern: tempfile.mktemp(...)
+  - id: reactor-core-no-weak-hash-for-security
+    message: >-
+      MD5 and SHA-1 are not collision resistant; use SHA-256, or declare a
+      non-security use with usedforsecurity=False
+    severity: ERROR
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+      - pattern-not: hashlib.$HASH(..., usedforsecurity=False, ...)
+  - id: reactor-core-no-disabled-tls-verification
+    message: TLS verification is never disabled
+    severity: ERROR
+    languages: [python]
+    pattern: $LIB.$METHOD(..., verify=False, ...)

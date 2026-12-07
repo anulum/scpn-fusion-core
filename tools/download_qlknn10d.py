@@ -170,7 +170,9 @@ def download(output_dir: Path) -> None:
         checksum_str = finfo.get("checksum", "")
         if checksum_str.startswith("md5:"):
             expected_md5 = checksum_str[4:]
-            h = hashlib.md5()
+            # Zenodo publishes MD5 only: this detects a corrupted or truncated
+            # transfer; HTTPS carries the authenticity.
+            h = hashlib.md5(usedforsecurity=False)
             with open(dest, "rb") as fp:
                 for chunk in iter(lambda: fp.read(1 << 20), b""):
                     h.update(chunk)
@@ -233,7 +235,9 @@ def check(output_dir: Path) -> bool:
         checksum_str = finfo.get("checksum", "")
         if checksum_str.startswith("md5:"):
             expected_md5 = checksum_str[4:]
-            h = hashlib.md5()
+            # Zenodo publishes MD5 only: this detects a corrupted or truncated
+            # transfer; HTTPS carries the authenticity.
+            h = hashlib.md5(usedforsecurity=False)
             with open(dest, "rb") as fp:
                 for chunk in iter(lambda: fp.read(1 << 20), b""):
                     h.update(chunk)

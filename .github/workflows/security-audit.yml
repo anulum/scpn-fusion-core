@@ -32,6 +32,10 @@ jobs:
     name: Python Dependency Audit
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -89,6 +93,10 @@ jobs:
       run:
         working-directory: scpn-fusion-rs
     steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec  # stable
@@ -111,6 +119,10 @@ jobs:
     env:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
     steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Install pinned Snyk CLI
         if: env.SNYK_TOKEN != ''
@@ -132,3 +144,55 @@ jobs:
           name: snyk-dependency-audit
           path: artifacts/snyk.json
           if-no-files-found: ignore
+
+  supply-chain-scan:
+    name: Known vulnerabilities (OSV) and Semgrep policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # osv-scanner v2.7.1 needs Go >= 1.27.3; setup-go sets GOTOOLCHAIN=local.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version: "1.27.3"
+      - name: Install osv-scanner
+        run: go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.1
+      - name: Known-vulnerability scan of every lock (OSV)
+        run: >-
+          "$(go env GOPATH)/bin/osv-scanner" scan source
+          --config osv-scanner.toml
+          -L requirements.txt:requirements/build.txt
+          -L requirements.txt:requirements/cfspopcon.txt
+          -L requirements.txt:requirements/ci-benchmark.txt
+          -L requirements.txt:requirements/ci-freegsnke.txt
+          -L requirements.txt:requirements/ci-interop.txt
+          -L requirements.txt:requirements/ci-py311.txt
+          -L requirements.txt:requirements/ci-py312.txt
+          -L requirements.txt:requirements/ci-stress.txt
+          -L requirements.txt:requirements/docs.txt
+          -L requirements.txt:requirements/full.txt
+          -L requirements.txt:requirements/fuzz.txt
+          -L requirements.txt:requirements/gpu-bootstrap.txt
+          -L requirements.txt:requirements/mast.txt
+          -L requirements.txt:requirements/minimal.txt
+          -L requirements.txt:requirements/process.txt
+          -L requirements.txt:requirements/rustbca.txt
+          -L requirements.txt:requirements/rustbca.unsupported-wheel.txt
+          -L requirements.txt:requirements/studio.txt
+          -L Cargo.lock:scpn-fusion-rs/Cargo.lock
+          -L Cargo.lock:scpn-fusion-rs/fuzz/Cargo.lock
+          -L Cargo.lock:validation/reference_data/rustbca.Cargo.lock
+      - name: Repository Semgrep policy (local rules, no network)
+        run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,size=256m
+          --user "$(id -u):$(id -g)" --env HOME=/tmp
+          --env SEMGREP_SEND_METRICS=off --env SEMGREP_ENABLE_VERSION_CHECK=0
+          --volume "$PWD:/src:ro" --workdir /src
+          docker.io/semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+          semgrep scan --error --metrics off --config .semgrep.yml src tools

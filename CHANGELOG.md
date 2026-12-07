@@ -4,6 +4,21 @@
 
 ### Security
 
+- Tier 0 v2 supply-chain hardening (kit A, part 1). Every one of the 61 runner
+  jobs starts with the SHA-pinned harden-runner in audit mode; the required-gate
+  body pinned in `tools/ci_workflow_ownership.json` follows. A new
+  `supply-chain-scan` job in the security audit checks all 18 requirements locks
+  and the three Cargo locks against the OSV database (osv-scanner v2.7.1 on Go
+  1.27.3) and runs the repository's Semgrep rules (`.semgrep.yml`) in a
+  digest-pinned container without network. Pull requests get a dependency review
+  (`.github/workflows/dependency-review.yml`). `osv-scanner.toml` drops two
+  filelock ignores that no lock needs any more and carries the ten RustBCA
+  closure advisories that `scpn-fusion-rs/.cargo/audit.toml` already accepts,
+  each expiring on its 2026-12-24 review-by date. The Semgrep rules accept YAML
+  loaders derived from the safe and base loaders and digests that declare
+  `usedforsecurity=False`; the two Zenodo MD5 checks in
+  `tools/download_qlknn10d.py` now declare it. `tests/test_ci_hardening.py`
+  holds the contract.
 - `requirements/full.txt` moves filelock from 4.2.4 to 4.3.3, past the
   published advisories that the Python lock advisory check reports; no other pin
   changes. The nine validation artefacts bound to this lock's digest are

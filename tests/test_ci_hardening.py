@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — CI supply-chain hardening contract tests
+"""The hosted workflows keep their supply-chain hardening.
+
+Every job that runs on a runner starts with the pinned egress-hardening step.
+The supply-chain scan checks every dependency lock against the OSV database and
+runs the repository's own Semgrep rules in a container pinned by digest and
+without network. Each OSV exception mirrors an exception cargo-audit already
+accepts and expires on a fixed date. Pull requests get a dependency review. A
+workflow that drops any of these fails here before it reaches CI.
+"""
+
+from __future__ import annotations
+
+import datetime
+import posixpath
+import re
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / ".github" / "workflows"
+HARDEN = re.compile(r"^step-security/harden-runner@[0-9a-f]{40}$")
+DEPENDENCY_REVIEW = re.compile(r"^actions/dependency-review-action@[0-9a-f]{40}$")
+SEMGREP_IMAGE = re.compile(r"docker\.io/semgrep/semgrep:[0-9.]+@sha256:[0-9a-f]{64}")
+CARGO_LOCKS = (
+    "scpn-fusion-rs/Cargo.lock",
+    "scpn-fusion-rs/fuzz/Cargo.lock",
+    "validation/reference_data/rustbca.Cargo.lock",
+)
+OSV_SCANNER_MIN_GO = (1, 27, 3)
+"""osv-scanner v2.7.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
+
+
+def load(path: Path) -> dict[str, Any]:
+    """Return one workflow as a mapping.
+
+    Parameters
+    ----------
+    path
+        Workflow file.
+
+    Returns
+    -------
+    dict[str, Any]
+        The parsed workflow.
+    """
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict), path.name
+    return data
+
+
+def runner_jobs() -> list[tuple[str, str, list[dict[str, Any]]]]:
+    """Return every job that runs steps on a runner.
+
+    Returns
+    -------
+    list[tuple[str, str, list[dict[str, Any]]]]
+        Workflow file name, job id and the job's steps.
+    """
+    jobs = []
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        for job_id, job in load(path)["jobs"].items():
+            if "steps" in job:
+                jobs.append((path.name, job_id, job["steps"]))
+    return jobs
+
+
+def scan_steps() -> list[dict[str, Any]]:
+    """Return the steps of the supply-chain scan job.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Steps of ``supply-chain-scan`` in the security audit.
+    """
+    steps = load(WORKFLOWS / "security-audit.yml")["jobs"]["supply-chain-scan"]["steps"]
+    assert isinstance(steps, list)
+    return steps
+
+
+def scan_runs() -> str:
+    """Return the run scripts of the supply-chain scan job, joined.
+
+    Returns
+    -------
+    str
+        Every ``run`` of the job.
+    """
+    return " ".join(str(step.get("run", "")) for step in scan_steps())
+
+
+@pytest.mark.parametrize(("workflow", "job", "steps"), runner_jobs())
+def test_every_job_starts_with_pinned_egress_hardening(
+    workflow: str, job: str, steps: list[dict[str, Any]]
+) -> None:
+    """The first step of every runner job is the SHA-pinned harden-runner."""
+    first = steps[0]
+    assert HARDEN.match(first.get("uses", "")), f"{workflow}:{job}"
+    assert first["with"]["egress-policy"] in {"audit", "block"}
+
+
+def test_osv_scan_covers_every_lock() -> None:
+    """The OSV scan names every requirements lock and every Cargo lock."""
+    runs = scan_runs()
+    assert "osv-scanner" in runs
+    assert "--config osv-scanner.toml" in runs
+    requirements = sorted(
+        path.relative_to(ROOT).as_posix() for path in (ROOT / "requirements").glob("*.txt")
+    )
+    assert requirements
+    for lock in requirements:
+        assert f"-L requirements.txt:{lock} " in runs + " ", lock
+    for lock in CARGO_LOCKS:
+        assert (ROOT / lock).is_file(), lock
+        assert f"-L Cargo.lock:{lock} " in runs + " ", lock
+
+
+def test_osv_and_cargo_audit_scan_the_same_cargo_locks() -> None:
+    """The OSV scan and the required cargo-audit matrix cover the same Cargo locks."""
+    policy = load(WORKFLOWS / "ci-dependency-policy.yml")
+    matrix = policy["jobs"]["rust-audit"]["strategy"]["matrix"]["lock"]
+    audited = sorted(posixpath.normpath(posixpath.join("scpn-fusion-rs", lock)) for lock in matrix)
+    assert audited == sorted(CARGO_LOCKS)
+
+
+def test_osv_exceptions_mirror_cargo_audit_and_expire() -> None:
+    """Every OSV ignore is a cargo-audit exception with a reason and an expiry."""
+    osv = tomllib.loads((ROOT / "osv-scanner.toml").read_text(encoding="utf-8"))
+    audit = tomllib.loads((ROOT / "scpn-fusion-rs/.cargo/audit.toml").read_text(encoding="utf-8"))
+    accepted = set(audit["advisories"]["ignore"])
+    ignores = osv.get("IgnoredVulns", [])
+    assert ignores
+    for entry in ignores:
+        assert entry["id"] in accepted, entry["id"]
+        assert entry["reason"].strip(), entry["id"]
+        assert isinstance(entry["ignoreUntil"], datetime.datetime), entry["id"]
+    assert len({entry["id"] for entry in ignores}) == len(ignores)
+
+
+def test_scan_job_go_meets_osv_scanner_minimum() -> None:
+    """The scan job installs a Go new enough to build the pinned osv-scanner."""
+    go = [
+        step for step in scan_steps() if str(step.get("uses", "")).startswith("actions/setup-go@")
+    ]
+    assert len(go) == 1
+    version = tuple(int(part) for part in str(go[0]["with"]["go-version"]).split("."))
+    assert version >= OSV_SCANNER_MIN_GO
+
+
+def test_semgrep_runs_local_rules_without_network() -> None:
+    """Semgrep runs the local rules in a digest-pinned container with no network."""
+    runs = scan_runs()
+    assert SEMGREP_IMAGE.search(runs)
+    assert "--network none" in runs
+    assert "--config .semgrep.yml" in runs
+    rules = yaml.safe_load((ROOT / ".semgrep.yml").read_text(encoding="utf-8"))["rules"]
+    assert rules
+    assert all(rule["severity"] == "ERROR" for rule in rules)
+
+
+def test_pull_requests_get_a_dependency_review() -> None:
+    """A standalone workflow reviews the dependency changes of pull requests."""
+    workflow = load(WORKFLOWS / "dependency-review.yml")
+    # YAML 1.1 reads the bare key ``on`` as the boolean true.
+    triggers = {str(key): value for key, value in workflow.items()}.get("True", workflow.get("on"))
+    assert triggers is not None
+    assert "pull_request" in triggers
+    steps = workflow["jobs"]["review"]["steps"]
+    assert any(DEPENDENCY_REVIEW.match(str(step.get("uses", ""))) for step in steps)
+
+
+def test_a_job_without_hardening_is_detected() -> None:
+    """A job whose first step is not the hardening step fails the check."""
+    steps = [{"uses": "actions/checkout@" + "0" * 40}]
+    assert not HARDEN.match(steps[0].get("uses", ""))

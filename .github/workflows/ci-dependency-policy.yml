@@ -20,6 +20,10 @@ jobs:
     permissions:
       contents: read
     steps:
+    - name: Harden the runner (audit egress)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+      with:
+        egress-policy: audit
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Validate token format assumptions
       run: python tools/github_token_format_guard.py
@@ -32,6 +36,10 @@ jobs:
       run:
         working-directory: scpn-fusion-rs
     steps:
+    - name: Harden the runner (audit egress)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+      with:
+        egress-policy: audit
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Install cargo-audit
       run: cargo install cargo-audit --locked
@@ -73,6 +81,10 @@ jobs:
         - requirements/rustbca.unsupported-wheel.txt
         - requirements/studio.txt
     steps:
+    - name: Harden the runner (audit egress)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+      with:
+        egress-policy: audit
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Install Python 3.12
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0

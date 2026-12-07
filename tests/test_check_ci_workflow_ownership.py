@@ -83,7 +83,7 @@ def test_workflow_drift_is_rejected(tmp_path: Path, change: str, diagnostic: str
     elif change == "extra_caller":
         coordinator["jobs"]["undeclared"] = caller
     elif change == "aggregate_bypass":
-        coordinator["jobs"]["required-gate"]["steps"][0]["run"] = "true"
+        coordinator["jobs"]["required-gate"]["steps"][-1]["run"] = "true"
     elif change == "caller_steps":
         caller["steps"] = [{"run": "true"}]
     elif change == "caller_path":
@@ -236,7 +236,7 @@ def test_agreed_invalid_dependency_graph_is_rejected(
 def test_required_gate_rejects_unsuccessful_push_category(category: str, status: str) -> None:
     """Execute the actual aggregate shell: no required push category may fail or skip."""
     workflow = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-    step = workflow["jobs"]["required-gate"]["steps"][0]
+    step = workflow["jobs"]["required-gate"]["steps"][-1]
     expected = json.loads(step["env"]["EXPECTED_CATEGORIES"])
     results = {name: {"result": "success"} for name in expected}
     results[category]["result"] = status
@@ -273,7 +273,7 @@ def test_required_gate_admission_and_inventory(
 ) -> None:
     """The actual aggregate accepts complete success or the documented PR stress skip."""
     workflow = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-    step = workflow["jobs"]["required-gate"]["steps"][0]
+    step = workflow["jobs"]["required-gate"]["steps"][-1]
     expected = json.loads(step["env"]["EXPECTED_CATEGORIES"])
     results = {name: {"result": "success"} for name in expected}
     results["stress-test"]["result"] = stress

@@ -4,12 +4,55 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SCPN Fusion Core — evidence-backed OSV false-positive dispositions
+# SCPN Fusion Core — OSV exceptions: each mirrors an exception that
+# scpn-fusion-rs/.cargo/audit.toml accepts and expires on its review-by date.
 
 [[IgnoredVulns]]
-id = "PYSEC-2026-1374"
-reason = "All committed Python locks and the GitHub dependency SBOM resolve filelock 3.25.2; this advisory is fixed in 3.20.3."
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "paste 1.0.15 is unmaintained (an unmaintained notice, not a vulnerability); it comes only through the pinned RustBCA closure (validation/reference_data/rustbca.Cargo.lock, via simba). Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
 
 [[IgnoredVulns]]
-id = "PYSEC-2026-1375"
-reason = "All committed Python locks and the GitHub dependency SBOM resolve filelock 3.25.2; this advisory is fixed in 3.20.1."
+id = "RUSTSEC-2026-0574"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0575"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0576"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0577"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0578"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0579"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0580"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0581"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0582"
+ignoreUntil = 2026-12-24T00:00:00Z
+reason = "heapless 0.8.0 unsound advisory; heapless comes only through RustBCA -> geo 0.28 -> rstar 0.12.2, which uses only binary_heap::BinaryHeap, a module this advisory does not list. Accepted in scpn-fusion-rs/.cargo/audit.toml, which records the evidence; the ignore expires on its review-by date."
