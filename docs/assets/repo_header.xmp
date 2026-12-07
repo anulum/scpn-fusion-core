@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SCPN-FUSION-CORE — README illustration metadata
+-->
+<x:xmpmeta xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:x="adobe:ns:meta/">
+  <rdf:RDF>
+    <rdf:Description rdf:about="">
+      <dc:title>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">SCPN-FUSION-CORE — technical illustration</rdf:li>
+        </rdf:Alt>
+      </dc:title>
+      <dc:description>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">A tokamak equilibrium section connects to diagnostic and feedback representations.</rdf:li>
+        </rdf:Alt>
+      </dc:description>
+      <dc:subject>
+        <rdf:Bag>
+          <rdf:li>SCPN-FUSION-CORE</rdf:li>
+          <rdf:li>SCPN Reactor Systems</rdf:li>
+          <rdf:li>solver library</rdf:li>
+          <rdf:li>AI-generated scientific illustration</rdf:li>
+        </rdf:Bag>
+      </dc:subject>
+      <dc:identifier>urn:sha256:db1e7faa7482b98a5e3350ea3621f749bc492326cd8df7c4765f7b84e20c3334</dc:identifier>
+      <dc:source>Original illustration urn:sha256:2121611280c980f8fe7f299518e2c717cd6d6077c2cb613014230f5ca3a23db1. Official white emblem urn:sha256:eb41d4bdf105d2deca838c3acb482d6966015824fe8d448a7da0b5f27c5fa596.</dc:source>
+      <dc:type>Illustration</dc:type>
+      <dc:format>image/png</dc:format>
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>

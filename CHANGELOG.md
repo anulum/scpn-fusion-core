@@ -567,6 +567,11 @@
 
 ### Changed
 
+- The README header illustration is the owner's new artwork
+  (`docs/assets/repo_header.png`). Its alt text now describes what the
+  picture shows, and `docs/assets/repo_header.xmp` carries its title,
+  description, subjects and source.
+
 - CI runs the Python test suite in four duration-balanced shards each for
   Python 3.11 and 3.12, instead of one job per interpreter. The unsharded
   Python 3.12 coverage step took 37–66 min on green runs. On a slow runner it
