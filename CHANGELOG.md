@@ -4,6 +4,9 @@
 
 ### Security
 
+- serde_json moves from 1.0.154 to 1.0.157 in `scpn-fusion-rs/Cargo.lock` and
+  `scpn-fusion-rs/fuzz/Cargo.lock`, past RUSTSEC-2026-0649, which the cargo
+  audit and the OSV scan report against 1.0.154; no other crate changes.
 - Tier 0 v2 supply-chain hardening (kit A, part 1). Every one of the 61 runner
   jobs starts with the SHA-pinned harden-runner in audit mode; the required-gate
   body pinned in `tools/ci_workflow_ownership.json` follows. A new
