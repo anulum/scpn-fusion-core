@@ -3117,7 +3117,7 @@
     "python_capability_classes": 650,
     "python_capability_source_modules": 375,
     "rust_workspace_crates": 13,
-    "test_files": 709
+    "test_files": 710
   },
   "documentation": {
     "public_pages": [
@@ -3390,6 +3390,7 @@
       "tests/test_deprecated_default_lane_guard.py",
       "tests/test_detachment_controller.py",
       "tests/test_deterministic_cpu_gpu_sim_runtime_benchmark.py",
+      "tests/test_devcontainer.py",
       "tests/test_diagnose_ida_coil_vacuum_fixed_physical_response.py",
       "tests/test_diagnose_ida_coil_vacuum_grid_convergence.py",
       "tests/test_diagnose_ida_fixed_point_stability.py",

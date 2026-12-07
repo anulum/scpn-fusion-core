@@ -58,6 +58,11 @@
 
 ### Added
 
+- A reproducible development container (`.devcontainer/devcontainer.json`,
+  Tier 0 v2): the Python 3.12 base image and the Rust feature are pinned by
+  digest, Rust is the workspace minimum (1.94), and the container installs the
+  hash-locked Python 3.12 CI lock before the package, so it matches that CI
+  lane. `tests/test_devcontainer.py` holds the contract.
 - The README cites the Software Heritage archive of this repository: a badge
   for the archived snapshot `swh:1:snp:047db06662cf9362d84ec79d31642ce07e0a54ed`
   (Tier 0 v2), linked in its origin context.
