@@ -4,6 +4,13 @@
 
 ### Security
 
+- pin-project-lite moves from 0.2.17, which crates.io yanked, to 0.2.19 in
+  `scpn-fusion-rs/Cargo.lock` and in the pinned RustBCA closure lock
+  (`validation/reference_data/rustbca.Cargo.lock`); `cargo audit --deny warnings`
+  treats a yanked crate as a failure. The RustBCA lock digest in
+  `validation/rustbca_build_receipt.py` and the reference-data provenance manifest
+  follow. The pinned RustBCA source still builds from the new lock and passes its
+  integration suite.
 - filelock moves from 4.2.4 to 4.3.3 in six hash-locked requirement sets (build,
   ci-benchmark, ci-interop, ci-py311, ci-py312 and ci-stress). 4.2.4 is affected
   by published advisories that 4.3.0 fixes. The sets were regenerated with
