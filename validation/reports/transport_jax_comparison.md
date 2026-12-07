@@ -10,8 +10,8 @@
 
 ## Outcome
 
-On the disclosed local machine, the NumPy/JAX median wall-time ratio was 4.5366 for this case. The final profiles differ by 1.443290e-15 keV.
-For this workload, the observed JAX median was 0.2204 times the NumPy median, so automatic dispatch retains NumPy.
+On the disclosed local machine, the NumPy/JAX median wall-time ratio was 5.0972 for this case. The final profiles differ by 1.443290e-15 keV.
+For this workload, the observed JAX median was 0.1962 times the NumPy median, so automatic dispatch retains NumPy.
 
 The ratio is the observed result on the disclosed local machine. It is not a portable performance guarantee.
 
@@ -19,8 +19,8 @@ The ratio is the observed result on the disclosed local machine. It is not a por
 
 | Backend | Language | Build profile | Cold (s) | Warm P05 (s) | Warm median (s) | Warm P95 (s) | Samples |
 |---|---|---|---:|---:|---:|---:|---:|
-| NumPy | Python | CPython/NumPy | 0.004049168 | 0.003960042 | 0.004008580 | 0.004071496 | 31 |
-| JAX | JAX/XLA via Python | JAX float64/cpu | 0.382114836 | 0.000754504 | 0.000883605 | 0.001044889 | 31 |
+| NumPy | Python | CPython/NumPy | 0.004245353 | 0.004090946 | 0.004124981 | 0.004198412 | 31 |
+| JAX | JAX/XLA via Python | JAX float64/cpu | 0.363695930 | 0.000745531 | 0.000809266 | 0.000871330 | 31 |
 
 ## Numerical checks
 
@@ -43,14 +43,14 @@ The ratio is the observed result on the disclosed local machine. It is not a por
 
 ## Environment
 
-- CPU: INTEL(R) XEON(R) PLATINUM 8573C
+- CPU: AMD EPYC 9V74 80-Core Processor
 - Logical CPUs: 4
 - Affinity: 4 CPUs (`[0, 1, 2, 3]`)
-- Governors: `{'schedutil': 4}`
-- Process count: 162
-- Load average before: `[0.8583984375, 0.31689453125, 0.11767578125]`
-- Load average after: `[0.8583984375, 0.31689453125, 0.11767578125]`
-- Platform: Linux-7.0.0-1019-azure-x86_64-with-glibc2.43
+- Governors: `{}`
+- Process count: 171
+- Load average before: `[2.0517578125, 0.81396484375, 0.30224609375]`
+- Load average after: `[2.0517578125, 0.81396484375, 0.30224609375]`
+- Platform: Linux-7.0.0-1020-azure-x86_64-with-glibc2.43
 - Python / NumPy / SciPy: 3.12.16 / 2.5.4 / 1.17.1
 - JAX / jaxlib: 0.7.1 / 0.7.1
 - JAX backend and devices: cpu / `[{'platform': 'cpu', 'device_kind': 'cpu', 'id': 0}]`

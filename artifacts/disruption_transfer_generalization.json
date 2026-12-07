@@ -7,7 +7,7 @@
     "target_recall_ok": true,
     "transfer_efficiency_ok": true
   },
-  "generated_at_utc": "2026-11-15T11:06:08.045167+00:00",
+  "generated_at_utc": "2026-12-07T04:42:22.953055+00:00",
   "passes": true,
   "provenance": {
     "disruption_data_directory": "validation/reference_data/diiid/disruption_shots",
@@ -27,7 +27,7 @@
       "torch": null
     },
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "a9717023853ede397babfbc0f3504a870165e0cc481cedfe75e0932b19076243"
+    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
   },
   "scenario_counts": {
     "beta_limit": 2,

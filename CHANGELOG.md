@@ -586,6 +586,16 @@
 
 ### Changed
 
+- The nine evidence artefacts bound to `requirements/full.txt`, and the transport
+  report, are regenerated for the filelock 4.3.3 lock by the hosted
+  refresh-validation-evidence workflow (run 47751026603, generator=all, on
+  3616cb52). Values move at round-off level: the DIII-D values by at most about
+  5e-10 relative; the iteration counts and the disruption results are unchanged.
+  Three quoted values follow the new measurement: the adjoint versus
+  finite-difference agreement is at most 2.262e-06 relative (was 2.293e-06), the
+  batched-element equivalence at most 8.010e-15 (was 9.205e-15), and the
+  compiled versus eager equivalence stays 1.988e-9. README, RESULTS and the claims
+  manifest follow; accuracy gates are unchanged.
 - The CodeQL actions (init, analyze, upload-sarif) move from v4.39.4 to v4.39.5.
 
 - The README header illustration is the owner's new artwork

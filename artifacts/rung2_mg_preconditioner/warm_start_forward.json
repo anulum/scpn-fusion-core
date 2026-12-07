@@ -96,7 +96,7 @@
       "65x65_warm_mg_richardson2": null
     }
   },
-  "generated_utc": "2026-11-15T11:03:01+00:00",
+  "generated_utc": "2026-12-07T04:43:51+00:00",
   "jax_version": "0.7.1",
   "method": "base solve at nominal coil currents; perturb all coil currents by +0.5% (the documented in-basin FD-validation scale); warm solve = psi_init=base with the standard current ramp retained for cross-grid nonlinear stability; correctness = warm solve agrees with the COLD solve of the perturbed problem at span-relative tolerance",
   "provenance": {
@@ -116,7 +116,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "a9717023853ede397babfbc0f3504a870165e0cc481cedfe75e0932b19076243"
+    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
   },
   "settings": {
     "n_iter": 180,
@@ -126,69 +126,69 @@
   "task": "warm-start behaviour of the compiled predictive forward (IDA pattern)",
   "timings_indicative": {
     "device": "cpu (cpu)",
-    "host": "runnervmccnms (x86_64) - host-load caveat applies; the claimable number is this generator on a dedicated host",
+    "host": "runnervm5g69j (x86_64) - host-load caveat applies; the claimable number is this generator on a dedicated host",
     "rows": [
       {
-        "cold_median_ms": 154.3306239999822,
+        "cold_median_ms": 186.62331200000892,
         "cold_ms": [
-          145.67754700001956,
-          157.17552200001705,
-          154.3306239999822
+          191.87826900000005,
+          185.73686599999917,
+          186.62331200000892
         ],
         "grid": "33x33",
-        "warm_median_ms": 54.235766000005015,
-        "warm_mg_richardson2_median_ms": 41.04279700001712,
+        "warm_median_ms": 69.36007000000188,
+        "warm_mg_richardson2_median_ms": 49.9889139999965,
         "warm_mg_richardson2_ms": [
-          41.63208800000007,
-          41.04279700001712,
-          40.48615599998584
+          50.22626199999536,
+          49.903024999991885,
+          49.9889139999965
         ],
         "warm_ms": [
-          54.235766000005015,
-          59.34755200001973,
-          53.19115699998633
+          69.68820400000197,
+          69.36007000000188,
+          69.11612199999695
         ]
       },
       {
-        "cold_median_ms": 567.43669399998,
+        "cold_median_ms": 711.0826209999885,
         "cold_ms": [
-          573.4430929999803,
-          567.43669399998,
-          567.1419189999938
+          711.0826209999885,
+          717.1284799999995,
+          710.8063399999907
         ],
         "grid": "65x65",
-        "warm_median_ms": 256.13219400000276,
-        "warm_mg_richardson2_median_ms": 605.069291999996,
+        "warm_median_ms": 328.670616999986,
+        "warm_mg_richardson2_median_ms": 748.7793239999974,
         "warm_mg_richardson2_ms": [
-          602.3300520000134,
-          606.9097440000064,
-          605.069291999996
+          747.5884680000036,
+          748.7793239999974,
+          749.2266769999958
         ],
         "warm_ms": [
-          256.13219400000276,
-          258.90455399999723,
-          255.51641300000938
+          328.670616999986,
+          326.63545699999474,
+          332.5994420000029
         ]
       },
       {
-        "cold_median_ms": 1229.2443230000174,
+        "cold_median_ms": 1823.632114999981,
         "cold_ms": [
-          1229.2443230000174,
-          1240.0758720000056,
-          1223.3286320000047
+          1823.2326929999942,
+          1823.632114999981,
+          1827.6490949999982
         ],
         "grid": "129x129",
-        "warm_median_ms": 630.2290010000036,
-        "warm_mg_richardson2_median_ms": 538.366547999999,
+        "warm_median_ms": 948.7653399999942,
+        "warm_mg_richardson2_median_ms": 786.8375920000119,
         "warm_mg_richardson2_ms": [
-          535.5804270000135,
-          554.5914319999952,
-          538.366547999999
+          794.1316710000024,
+          786.8375920000119,
+          779.3076349999808
         ],
         "warm_ms": [
-          635.820271,
-          630.2290010000036,
-          624.8730570000021
+          946.6533179999885,
+          948.7653399999942,
+          958.4345789999986
         ]
       }
     ]

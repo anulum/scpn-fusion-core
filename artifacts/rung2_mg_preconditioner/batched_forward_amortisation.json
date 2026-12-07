@@ -1,9 +1,9 @@
 {
   "correctness_load_independent": {
-    "max_element_equivalence_span_rel": 9.204553973460307e-15,
+    "max_element_equivalence_span_rel": 8.009157353530396e-15,
     "note": "each compared element's single solve converged (k < n_iter); a -1% coil perturbation warm case does NOT converge at 33\u00b2 within 300 iterations (residual plateau near the softmax X-point extraction) while +1% converges in 11 \u2014 comparisons are made only where the single solve converges, and the batched API inherits exactly the single solver's convergence envelope."
   },
-  "generated_utc": "2026-11-15T11:03:57+00:00",
+  "generated_utc": "2026-12-07T04:43:03+00:00",
   "jax_version": "0.7.1",
   "provenance": {
     "generator": "validation/measure_batched_forward.py",
@@ -22,7 +22,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "a9717023853ede397babfbc0f3504a870165e0cc481cedfe75e0932b19076243"
+    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
   },
   "root_cause_note": "the previously measured 'batch cliff' (~10 s/solve effective at 129\u00b2 on a GTX 1060, batch-size-independent total) was per-call re-jitting of jax.vmap \u2014 a full recompile of the batched while-loop graph on EVERY wrapper call; component probes measured the vmapped physics (coupled RHS, MG V-cycle, Anderson step) at ~7x LOWER per-element cost than single solves. The lru_cache runner factory removes the recompile; measured warm cost on the same card: 13.5 ms/solve (B=16) and 17.5 ms/solve (B=64) at 129\u00b2 FP64 vs 34 ms single.",
   "settings": {
@@ -35,32 +35,32 @@
       {
         "batch_size": 4,
         "cache_hits_gained_after_first_call": 3,
-        "compile_plus_first_call_ms": 6455.957558999998,
-        "element_equivalence_span_rel": 9.204553973460307e-15,
-        "warm_median_ms": 25.71881799998721,
+        "compile_plus_first_call_ms": 8207.410846999992,
+        "element_equivalence_span_rel": 3.1678010428142614e-15,
+        "warm_median_ms": 24.058734000007576,
         "warm_ms": [
-          25.92667400000437,
-          25.495125999995594,
-          25.71881799998721
+          24.020723999996108,
+          24.154754999997863,
+          24.058734000007576
         ],
-        "warm_per_solve_ms": 6.429704499996802
+        "warm_per_solve_ms": 6.014683500001894
       },
       {
         "batch_size": 16,
         "cache_hits_gained_after_first_call": 4,
-        "compile_plus_first_call_ms": 6158.06629699999,
+        "compile_plus_first_call_ms": 7565.825231999995,
         "element_equivalence_span_rel": 8.009157353530396e-15,
-        "warm_median_ms": 95.1297400000044,
+        "warm_median_ms": 82.61471500000539,
         "warm_ms": [
-          95.1297400000044,
-          94.71470799999793,
-          95.17103200001031
+          82.23542100000714,
+          86.91242700000146,
+          82.61471500000539
         ],
-        "warm_per_solve_ms": 5.945608750000275
+        "warm_per_solve_ms": 5.163419687500337
       }
     ],
     "device": "cpu (cpu)",
     "grid": "33x33",
-    "host": "ip-10-0-140-179 (x86_64) - LOADED development host; indicative only, NOT a performance claim; dedicated-hardware numbers live in the unbound *_h100.json snapshot lane"
+    "host": "runnervm5g69j (x86_64) - LOADED development host; indicative only, NOT a performance claim; dedicated-hardware numbers live in the unbound *_h100.json snapshot lane"
   }
 }

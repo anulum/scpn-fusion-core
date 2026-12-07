@@ -1,9 +1,9 @@
 {
   "correctness_load_independent": {
-    "fixed_point_equivalence_span_rel_33sq": 1.9877593518567487e-09,
+    "fixed_point_equivalence_span_rel_33sq": 1.9877352646149147e-09,
     "note": "compiled and eager reach the same equilibrium; warm repeats are bit-deterministic (asserted in tests/test_jax_predictive_forward_compiled.py)"
   },
-  "generated_utc": "2026-11-15T11:09:51+00:00",
+  "generated_utc": "2026-12-07T04:45:21+00:00",
   "jax_version": "0.7.1",
   "provenance": {
     "generator": "validation/measure_compiled_forward_speedup.py",
@@ -22,7 +22,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "a9717023853ede397babfbc0f3504a870165e0cc481cedfe75e0932b19076243"
+    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
   },
   "settings": {
     "defaults": "validated Anderson defaults, MG on",
@@ -32,43 +32,43 @@
   "timings_indicative": {
     "compiled": [
       {
-        "compile_plus_first_solve_ms": 7664.099722999992,
+        "compile_plus_first_solve_ms": 6358.966883999983,
         "grid": "33x33",
-        "warm_median_ms": 170.8534699999973,
+        "warm_median_ms": 185.37483000000066,
         "warm_ms": [
-          168.52713899999117,
-          170.8534699999973,
-          181.6056039999694
+          205.88393700001006,
+          184.92805099998577,
+          185.37483000000066
         ]
       },
       {
-        "compile_plus_first_solve_ms": 9568.649473999983,
+        "compile_plus_first_solve_ms": 8070.450139000002,
         "grid": "65x65",
-        "warm_median_ms": 607.4197039999945,
+        "warm_median_ms": 760.7646470000304,
         "warm_ms": [
-          609.0116670000043,
-          602.956842000026,
-          607.4197039999945
+          752.3534200000199,
+          768.5101879999934,
+          760.7646470000304
         ]
       },
       {
-        "compile_plus_first_solve_ms": 12861.396641,
+        "compile_plus_first_solve_ms": 10662.996851000004,
         "grid": "129x129",
-        "warm_median_ms": 2331.46281300003,
+        "warm_median_ms": 2124.6638179999877,
         "warm_ms": [
-          2331.46281300003,
-          2206.083825999997,
-          2355.9072540000443
+          2139.577443999997,
+          2124.6638179999877,
+          2116.133058999992
         ]
       }
     ],
     "device": "cpu (cpu)",
     "eager_33sq_ms": [
-      39559.374935999986,
-      39991.01401000001,
-      40929.40080099999
+      31404.285576000006,
+      31914.91958,
+      32158.82383099998
     ],
-    "host": "runnervmccnms (x86_64) - LOADED development host; indicative only, NOT a performance claim; the claimable number is the dedicated-hardware re-benchmark",
-    "speedup_anchor_33sq": 234.06615042703345
+    "host": "runnervm5g69j (x86_64) - LOADED development host; indicative only, NOT a performance claim; the claimable number is the dedicated-hardware re-benchmark",
+    "speedup_anchor_33sq": 172.16425541698345
   }
 }
