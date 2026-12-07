@@ -4,6 +4,13 @@
 
 ### Security
 
+- filelock moves from 4.2.4 to 4.3.3 in six hash-locked requirement sets (build,
+  ci-benchmark, ci-interop, ci-py311, ci-py312 and ci-stress). 4.2.4 is affected
+  by published advisories that 4.3.0 fixes. The sets were regenerated with
+  `tools/regenerate-requirements.sh` (uv 0.12.21, `REGEN_UPGRADE_PACKAGES=filelock`);
+  no other pin changed. `requirements/full.txt` keeps 4.2.4 for now: nine tracked
+  validation artefacts are bound to its digest and are regenerated with it in a
+  separate change.
 - Nine `unsound` RustSec advisories against heapless 0.8.0 (RUSTSEC-2026-0574 to
   RUSTSEC-2026-0582, 2026-11-18) are accepted as a time-boxed cargo-audit exception
   for the pinned external RustBCA closure only, where heapless arrives through
@@ -566,6 +573,8 @@
   count. The unmeasured timing rows and the EFIT speed comparison are removed.
 
 ### Changed
+
+- The CodeQL actions (init, analyze, upload-sarif) move from v4.39.4 to v4.39.5.
 
 - The README header illustration is the owner's new artwork
   (`docs/assets/repo_header.png`). Its alt text now describes what the
