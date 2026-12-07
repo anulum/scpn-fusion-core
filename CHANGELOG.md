@@ -58,6 +58,11 @@
 
 ### Added
 
+- `codemeta.json`, a CodeMeta 2.0 record of the citation metadata for software
+  harvesters (Tier 0 v2). Its fields come from `CITATION.cff`,
+  `.zenodo.json`, `pyproject.toml` and the DOI the README cites;
+  `tools/sync_metadata.py` keeps its version in step, and
+  `tests/test_codemeta.py` checks that every shared field agrees.
 - `validation/linear_mhd_near_zero_spectrum.py` measures how well the
   near-zero eigenvalues of the acceptance's Harris pencil are determined
   (ka = 1.2, Δ′ < 0, η = 1e-6, 200 elements per side). This is where the

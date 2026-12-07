@@ -1,0 +1,38 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "author": [
+    {
+      "@id": "https://orcid.org/0009-0009-3560-0851",
+      "@type": "Person",
+      "familyName": "Sotek",
+      "givenName": "Miroslav"
+    }
+  ],
+  "codeRepository": "https://github.com/anulum/scpn-fusion-core",
+  "description": "Tokamak plasma physics simulation and neuro-symbolic control suite in Python with a Rust acceleration workspace. It covers free-boundary and differentiable Grad-Shafranov equilibrium, MHD stability, integrated and coupled transport, heating, neutronics, runaway electrons, disruption prediction and control, and a Petri-net to stochastic-neuron compiler with optional SC-NeuroCore integration. Validation evidence is fail-closed: full-fidelity parity with external production codes is not claimed.",
+  "identifier": "https://doi.org/10.5281/zenodo.18820864",
+  "keywords": [
+    "tokamak",
+    "fusion",
+    "plasma physics",
+    "Grad-Shafranov",
+    "MHD",
+    "neuro-symbolic",
+    "spiking neural networks",
+    "reactor design",
+    "digital twin",
+    "SCPN"
+  ],
+  "license": "https://spdx.org/licenses/AGPL-3.0-or-later",
+  "name": "SCPN Fusion Core",
+  "programmingLanguage": [
+    "Python",
+    "Rust"
+  ],
+  "softwareRequirements": [
+    "Python >=3.11"
+  ],
+  "url": "https://www.anulum.li",
+  "version": "4.1.0"
+}

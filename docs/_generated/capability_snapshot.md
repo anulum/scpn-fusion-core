@@ -12,7 +12,7 @@
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 708 |
+| Python test files | 709 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 

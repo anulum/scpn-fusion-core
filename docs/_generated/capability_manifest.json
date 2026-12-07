@@ -3117,7 +3117,7 @@
     "python_capability_classes": 650,
     "python_capability_source_modules": 375,
     "rust_workspace_crates": 13,
-    "test_files": 708
+    "test_files": 709
   },
   "documentation": {
     "public_pages": [
@@ -3354,6 +3354,7 @@
       "tests/test_cli_launcher.py",
       "tests/test_cn_transport.py",
       "tests/test_codac_interface.py",
+      "tests/test_codemeta.py",
       "tests/test_coil_optimization.py",
       "tests/test_collect_results.py",
       "tests/test_compact_reactor_engineering_constraint_validation.py",

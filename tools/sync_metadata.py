@@ -153,6 +153,16 @@ def sync(*, check_only: bool = False) -> int:
         )
     )
 
+    # 3a'. codemeta.json (CodeMeta record for software harvesters)
+    changed_count += int(
+        update_file(
+            REPO_ROOT / "codemeta.json",
+            r'"version": ".*?"',
+            f'"version": "{version}"',
+            check_only=check_only,
+        )
+    )
+
     # 3b. validation/__init__.py
     changed_count += int(
         update_file(
