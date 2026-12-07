@@ -18,7 +18,7 @@ the IPB98(y,2) empirical scaling law.
 Verdoolaege et al., "The updated ITPA global H-mode confinement database:
 description and analysis", Nuclear Fusion **61** (2021) 076006.
 
-Full dataset: https://dataspace.princeton.edu/handle/88435/dsp01m900nx49h
+Full dataset: <https://dataspace.princeton.edu/handle/88435/dsp01m900nx49h>
 
 ## IPB98(y,2) Scaling Law
 
@@ -26,6 +26,7 @@ Full dataset: https://dataspace.princeton.edu/handle/88435/dsp01m900nx49h
       × R^1.97 × κ^0.78 × ε^0.58 × M^0.19
 
 where:
+
 - I_p: plasma current (MA)
 - B_T: toroidal field (T)
 - n_e19: line-average density (10^19 m^-3)

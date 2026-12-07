@@ -39,6 +39,7 @@ regression checks while native-parity transport evidence remains under separate
 acceptance control.
 
 Notes:
+
 - Download path defaults to `data/qlknn10d/`.
 - The downloader verifies Zenodo-provided MD5 checksums.
 - A provenance file is written to `data/qlknn10d/README.md`.
@@ -50,11 +51,13 @@ python tools/qlknn10d_to_npz.py --max-samples 500000
 ```
 
 Outputs (default):
+
 - `data/qlknn10d_processed/train.npz`
 - `data/qlknn10d_processed/val.npz`
 - `data/qlknn10d_processed/test.npz`
 
 Schema:
+
 - `X`: input features
 - `Y`: target fluxes
 - `regimes`: regime labels
@@ -79,6 +82,7 @@ python tools/train_neural_transport_qlknn.py \
 ```
 
 Optional physics-aware flags:
+
 - `--log-transform`
 - `--gb-scale`
 - `--gated`
@@ -101,6 +105,7 @@ PY
 ```
 
 Expected:
+
 - `is_neural: True`
 - non-empty `checksum`
 - finite non-negative flux outputs
@@ -108,12 +113,14 @@ Expected:
 ## 5. Weight file format contract
 
 `NeuralTransportModel` expects:
+
 - `w1..wN`, `b1..bN` with `N >= 2`
 - `input_mean`
 - `input_std`
 - `output_scale`
 
 Optional keys:
+
 - `version` (must equal loader format, currently `1`)
 - `log_transform` (0/1)
 - `gb_scale` (0/1)
@@ -122,6 +129,7 @@ Optional keys:
 - `stiff_coeffs` (used with residual mode)
 
 Hardening checks enforced by loader:
+
 - `.npz` extension only
 - `allow_pickle=False`
 - bounded file size

@@ -1,6 +1,5 @@
 # Future Applications
 
-
 ## Vision and boundary
 
 This document collects future application vectors. It is a planning artifact that ties candidate directions to expected technical dependencies and evidence requirements.

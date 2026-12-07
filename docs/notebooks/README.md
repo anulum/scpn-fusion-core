@@ -1,6 +1,5 @@
 # Tutorial Notebook HTML Exports
 
-
 ## Purpose and audience
 
 This notebook index is a practical starting point for reproducing documented workflows. It points to the material that maps code-level implementation to benchmark and validation evidence.
@@ -29,7 +28,6 @@ The full-fidelity campaign remains fail-closed: native local contracts can pass
 while external GENE/CGYRO/GS2, DREAM, Aurora/STRAHL, FreeGS, and distributed
 MPI/multi-GPU evidence remains blocked.
 
-
 ## Suggested reading order
 
 1. Start with the neuro-symbolic compiler notebook to understand Petri-net to SNN control.
@@ -40,7 +38,7 @@ MPI/multi-GPU evidence remains blocked.
 ## Source notebook catalogue
 
 | Source notebook | Best for | Evidence boundary |
-|---|---|---|
+| --- | --- | --- |
 | `01_compact_reactor_search.ipynb` | Design-space exploration | Educational reduced-order search |
 | `02_neuro_symbolic_compiler.ipynb` | Petri-net to SNN compilation | Compiler tutorial |
 | `02_neuro_symbolic_compiler_secondary.ipynb` | Alternate compiler walkthrough | Secondary tutorial, not a separate acceptance gate |
@@ -82,7 +80,7 @@ Use `validation/reports/` for accepted, blocked, or diagnostic claim state.
 ## Notebook roles
 
 | Notebook family | Role | Claim status |
-|---|---|---|
+| --- | --- | --- |
 | Neuro-symbolic control | Shows the controller and compiler workflow | Tutorial unless linked to replay reports |
 | Grad-Shafranov equilibrium | Demonstrates equilibrium inputs, solves, and diagnostics | Local contract unless linked to accepted GEQDSK/FreeGS reports |
 | Inverse and transport benchmarks | Connects model outputs to validation workflows | Diagnostic or benchmark support depending on the linked report |

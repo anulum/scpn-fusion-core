@@ -15,18 +15,20 @@ timeline.
 ## X / Twitter (280 chars)
 
 ### Option A
+
 Announcing SCPN Fusion Core v1.0.0 — open-source tokamak plasma physics simulation with 54 Python modules, 10 Rust crates, 26 simulation modes, and a neuro-symbolic Petri net → stochastic neuron compiler. AGPL v3.
 
-https://github.com/anulum/scpn-fusion-core
+<https://github.com/anulum/scpn-fusion-core>
 
-#fusion #plasma #tokamak #Rust #Python #OpenScience
+\#fusion #plasma #tokamak #Rust #Python #OpenScience
 
 ### Option B
+
 We just open-sourced our full tokamak simulation suite: Grad-Shafranov equilibrium, MHD stability, disruption prediction, RF heating, neutronics, and a neuro-symbolic compiler — all with optional Rust acceleration via PyO3.
 
-https://github.com/anulum/scpn-fusion-core
+<https://github.com/anulum/scpn-fusion-core>
 
-#FusionEnergy #PlasmaPhysics
+\#FusionEnergy #PlasmaPhysics
 
 ---
 
@@ -68,7 +70,7 @@ We're releasing SCPN Fusion Core, a comprehensive tokamak plasma physics simulat
 
 License: GNU AGPL v3 (commercial licensing available)
 
-GitHub: https://github.com/anulum/scpn-fusion-core
+GitHub: <https://github.com/anulum/scpn-fusion-core>
 
 We'd love feedback from the fusion community — especially on validation against experimental data (JET, DIII-D) and suggestions for improving the physics models.
 
@@ -97,7 +99,7 @@ We just published a Rust workspace for tokamak plasma physics simulation. The Ru
 
 **Build:**
 
-```
+```text
 cargo build --release  # opt-level 3, fat LTO, single codegen unit
 cargo test --all-features
 cargo bench            # Criterion benchmarks
@@ -109,7 +111,7 @@ cargo bench            # Criterion benchmarks
 
 The Python package auto-detects the Rust extension and falls back to NumPy if unavailable.
 
-GitHub: https://github.com/anulum/scpn-fusion-core/tree/main/scpn-fusion-rs
+GitHub: <https://github.com/anulum/scpn-fusion-core/tree/main/scpn-fusion-rs>
 
 License: AGPL-3.0-or-later
 
@@ -124,34 +126,39 @@ License: AGPL-3.0-or-later
 We've open-sourced our tokamak simulation suite, SCPN Fusion Core. It covers the full reactor physics lifecycle:
 
 **Equilibrium & Stability:**
+
 - Free-boundary Grad-Shafranov solver (SOR with toroidal corrections)
 - MHD sawtooth crash dynamics
 - Stability analysis (decay index, force balance)
 
 **Transport & Heating:**
+
 - Coupled electron/ion transport with impurities
 - ICRH, ECRH, LHCD heating models
 - ITG/TEM turbulence prediction
 
 **Control:**
+
 - Model-predictive optimal control
 - ML disruption predictor
 - Shattered pellet injection mitigation
 - Real-time flight simulator
 
 **Nuclear Engineering:**
+
 - Blanket neutronics (tritium breeding ratio)
 - Divertor thermal simulation
 - Plasma-wall interaction / first-wall erosion
 
 **Reactor Design:**
+
 - Compact reactor optimizer (MVR-0.96) — multi-objective design space search
 - Global design scanner (R, B₀, κ, δ sweeps)
 - Balance of plant (thermal cycle, turbine, cryogenics)
 
 The code has been validated against ITER reference configurations. We're looking for collaborators to help with experimental data validation (JET, DIII-D, KSTAR).
 
-GitHub: https://github.com/anulum/scpn-fusion-core
+GitHub: <https://github.com/anulum/scpn-fusion-core>
 License: AGPL v3
 
 ---

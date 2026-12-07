@@ -14,9 +14,9 @@ name = "scpn-fusion"
 version = "4.1.0"
 description = "SCPN Fusion Core - Advanced Plasma Physics & Control Suite"
 authors = [
-    {name = "Miroslav Sotek"},
+    { name = "Miroslav Sotek" },
 ]
-license = {text = "AGPL-3.0-or-later"}
+license = { text = "AGPL-3.0-or-later" }
 classifiers = [
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Programming Language :: Python :: 3",
@@ -75,7 +75,7 @@ fuzz = [
 rust = [
     "maturin>=1.14.1,<2.0",
 ]
-snn = []  # pure-numpy LIF+NEF engine, no external deps
+snn = [] # pure-numpy LIF+NEF engine, no external deps
 studio = [
     "scpn-studio-platform>=0.11.3.dev0,<0.12",
 ]
@@ -120,7 +120,7 @@ full = [
 ]
 
 [tool.setuptools]
-package-dir = {"" = "src", "validation" = "validation", "weights" = "weights"}
+package-dir = { "" = "src", "validation" = "validation", "weights" = "weights" }
 
 # Discover every scpn_fusion subpackage (core/, control/, io/, …) plus the
 # validation package; the previous explicit ``packages`` list named only the
@@ -1180,17 +1180,32 @@ exclude = ["notebooks", "validation/reference_data", "weights"]
 # has graduated into the cohort.
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 ignore = [
-  "E501",
-  "E402",
-  "E741",
-  "I001",
-  "UP006", "UP007", "UP015", "UP031", "UP035", "UP037", "UP045",
-  # datetime.UTC and StrEnum rewrites would change the bytes of sources whose
-  # SHA-256 is bound into tracked evidence and paper manifests; style only.
-  "UP017", "UP042",
-  "F841",
-  "SIM102", "SIM105", "SIM108",
-  "B007", "B017", "B018", "B023", "B028", "B904", "B905",
+    "E501",
+    "E402",
+    "E741",
+    "I001",
+    "UP006",
+    "UP007",
+    "UP015",
+    "UP031",
+    "UP035",
+    "UP037",
+    "UP045",
+    # datetime.UTC and StrEnum rewrites would change the bytes of sources whose
+    # SHA-256 is bound into tracked evidence and paper manifests; style only.
+    "UP017",
+    "UP042",
+    "F841",
+    "SIM102",
+    "SIM105",
+    "SIM108",
+    "B007",
+    "B017",
+    "B018",
+    "B023",
+    "B028",
+    "B904",
+    "B905",
 ]
 
 [tool.ruff.lint.per-file-ignores]

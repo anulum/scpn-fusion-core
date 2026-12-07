@@ -29,7 +29,7 @@ Please read this guide carefully before submitting your first pull request.
 
 This project follows the [Contributor Covenant v2.1](CODE_OF_CONDUCT.md). By
 participating, you agree to uphold a welcoming, inclusive, and harassment-free
-environment for everyone. Violations can be reported to **protoscience@anulum.li**.
+environment for everyone. Violations can be reported to **<protoscience@anulum.li>**.
 
 ---
 
@@ -37,19 +37,26 @@ environment for everyone. Violations can be reported to **protoscience@anulum.li
 
 1. **Fork** the repository on GitHub.
 2. **Clone** your fork:
+
    ```bash
    git clone https://github.com/<your-username>/scpn-fusion-core.git
    cd scpn-fusion-core
    ```
+
 3. **Create a feature branch** from `main`:
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
+
 4. **Install** in development mode:
+
    ```bash
    pip install -e ".[dev]"
    ```
+
 5. **Verify** your setup by running the test suite:
+
    ```bash
    pytest tests/ -v
    ```
@@ -139,7 +146,7 @@ docker run scpn-fusion-core:dev pytest tests/ -v
 ### Python
 
 | Tool | Purpose | Configuration |
-|------|---------|---------------|
+| --- | --- | --- |
 | [black](https://github.com/psf/black) | Formatter | Default settings (line length 88) |
 | [ruff](https://github.com/astral-sh/ruff) | Linter | Default rule set |
 
@@ -165,6 +172,7 @@ chmod +x .githooks/pre-commit .githooks/pre-push
 ```
 
 **Additional conventions:**
+
 - **Type hints:** Use on all public API functions and class methods.
 - **Docstrings:** NumPy or Google style. All public functions, classes, and modules
   must have docstrings.
@@ -174,7 +182,7 @@ chmod +x .githooks/pre-commit .githooks/pre-push
 ### Rust
 
 | Tool | Purpose | Policy |
-|------|---------|--------|
+| --- | --- | --- |
 | `rustfmt` | Formatter | Default settings; run `cargo fmt` before every commit |
 | `clippy` | Linter | Zero warnings (`-D warnings`); no `#[allow]` without justification |
 
@@ -184,6 +192,7 @@ cargo clippy --all-targets --all-features -- -D warnings
 ```
 
 **Additional conventions:**
+
 - All `pub` items must have `///` doc comments.
 - Avoid `unwrap()` and `expect()` in library code. Use `FusionResult<T>` for
   fallible operations.
@@ -195,6 +204,7 @@ cargo clippy --all-targets --all-features -- -D warnings
 following template:
 
 **Python:**
+
 ```python
 # SCPN Fusion Core
 # Copyright concepts (c) 1996-2026 Miroslav Sotek. All rights reserved.
@@ -205,6 +215,7 @@ following template:
 ```
 
 **Rust:**
+
 ```rust
 // SCPN Fusion Core
 // Copyright concepts (c) 1996-2026 Miroslav Sotek. All rights reserved.
@@ -275,6 +286,7 @@ cargo bench
 ### Continuous Integration
 
 The CI pipeline runs on every push and pull request. It checks:
+
 - `ruff check` (Python formatting/linting; ruff format is configured for style checks)
 - `python tools/run_mypy_strict.py` (strict Python typing)
 - `cargo fmt --check` and `cargo clippy` (Rust formatting/linting)
@@ -322,7 +334,7 @@ If you generate local operational notes, keep them outside the public tree and v
 Use descriptive branch names with the following prefixes:
 
 | Prefix | Use Case | Example |
-|--------|----------|---------|
+| -------- | ---------- | --------- |
 | `feature/` | New functionality | `feature/multigrid-v-cycle` |
 | `fix/` | Bug fixes | `fix/sor-convergence-check` |
 | `docs/` | Documentation only | `docs/solver-tuning-examples` |
@@ -339,7 +351,7 @@ Always branch from `main`. Keep branches focused on a single concern.
 
 Use clear, descriptive commit messages following this pattern:
 
-```
+```text
 <type>(<scope>): <short summary>
 
 <optional body explaining WHY, not WHAT>
@@ -354,7 +366,7 @@ Use clear, descriptive commit messages following this pattern:
 
 **Examples:**
 
-```
+```text
 feat(transport): add neoclassical bootstrap current model
 
 Implements the Sauter et al. (1999) bootstrap current formula
@@ -364,7 +376,7 @@ Table 2 of the original paper.
 Refs: Sauter et al., Phys. Plasmas 6, 2834 (1999)
 ```
 
-```
+```text
 fix(inverse): prevent singular Jacobian in Levenberg-Marquardt
 
 The LM solver could encounter a singular Jacobian when coil
@@ -374,7 +386,7 @@ of 1e-8 to prevent division by zero.
 Fixes #42
 ```
 
-```
+```text
 test(stability): add proptest for Mercier criterion symmetry
 ```
 
@@ -458,7 +470,7 @@ For a detailed architecture diagram, see the [README](README.md#architecture).
 We especially welcome contributions in these areas:
 
 | Area | Examples | Skill Level |
-|------|----------|-------------|
+| ------ | ---------- | ------------- |
 | **Benchmarks** | Criterion.rs benchmarks, Python timing comparisons | Intermediate |
 | **Validation** | Cross-checking against published tokamak data (JET, DIII-D, ITER) | Advanced |
 | **Solver improvements** | SOR/multigrid upgrades, adaptive mesh refinement | Advanced |
@@ -495,7 +507,7 @@ SCPN Fusion Core is licensed under the **GNU Affero General Public License v3.0*
    under the AGPL-3.0-or-later when distributed or made available over a network.
 4. **Commercial licensing** is available separately from the project maintainer
    for organizations that cannot comply with AGPL requirements. Contact
-   protoscience@anulum.li for details.
+   <protoscience@anulum.li> for details.
 
 If you have questions about licensing, please ask before submitting your contribution.
 
@@ -507,7 +519,7 @@ If you have questions about licensing, please ask before submitting your contrib
 - Ask in [GitHub Discussions](https://github.com/anulum/scpn-fusion-core/discussions)
   (Q&A category).
 - Open a [bug report or feature request](https://github.com/anulum/scpn-fusion-core/issues/new/choose).
-- Email the maintainer at protoscience@anulum.li.
+- Email the maintainer at <protoscience@anulum.li>.
 
 Thank you for helping improve fusion plasma simulation and control.
 
@@ -520,7 +532,7 @@ When contributing, target the appropriate subsystem and follow existing patterns
 within that directory.
 
 | Subsystem | Files | Scope |
-|-----------|-------|-------|
+| ----------- | ------- | ------- |
 | `core/` | 118 | GS equilibrium, transport, GK three-path, MHD stability, disruptions, edge physics, neural surrogates, JAX solvers, scenario simulation, 3D geometry, UQ |
 | `control/` | 54 | PID, H-infinity, mu-synthesis, NMPC, SNN, RL, free-boundary tracking, disruption mitigation, burn control, flight sim, HiL |
 | `phase/` | 10 | Kuramoto UPDE solver, adaptive K_nm, GK-to-UPDE bridge, plasma coupling, Lyapunov guard |

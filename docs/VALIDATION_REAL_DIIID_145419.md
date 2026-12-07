@@ -22,7 +22,7 @@ applicable DOE/GA terms (in progress via the collaboration channel).
 ## Reference and provenance
 
 | item | value |
-|---|---|
+| --- | --- |
 | Reference | `g145419.02100` — DIII-D shot 145419, t = 2100 ms |
 | Content | EFIT equilibrium reconstruction, 129×129 grid, Ip = 1.508 MA |
 | Source | openly redistributed by General Atomics inside the [`omas`](https://pypi.org/project/omas/) PyPI package (`omas/samples/g145419.02100`) |
@@ -50,7 +50,7 @@ lanes rerun on every invocation**, not archived constants — and a runtime prov
 ## Results (three levels)
 
 | level | test | result |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **Operator satisfaction** (pure evaluation, no solve): does the real ψ with the g-file's own p′/FF′ satisfy our discretised GS operator? | deep-region residual **1.92 × 10⁻³ RMS** (relative to the Δ*ψ scale) |
 | 2 | **Coil-free sub-domain reproduction**: Dirichlet = real ψ on an empirically verified coil-free rectangle, our source inside | deep RMS **1.063 %** of the ψ span (deep max 1.604 %, axis 0.792 %) |
 | 3 | **Full-domain reproduction** (129², measured-external-source decomposition, Anderson(m=8), warm start) | deep RMS **1.908 %** of the ψ span (axis 1.202 %, global max 3.908 %, 21 iterations) |
@@ -143,7 +143,7 @@ values, strong and weak coil, 100 A–3 kA step sweep, hash-pinned environment) 
 `guarded_claim` field is derived from the worst small-step row of the actual run:
 
 | quantity | agreement with FD (measured, this artefact) |
-|---|---|
+| --- | --- |
 | profile gradients ∂/∂p′, ∂/∂FF′ | < 2 × 10⁻³ (33²), ~2.4 × 10⁻⁵ (65², preconditioned) |
 | coil-current gradients | **≤ 2.293 × 10⁻⁶ relative** at 100–300 A steps, on both the tested strong and weak coil |
 

@@ -10,6 +10,7 @@ This directory contains tools for reproducing and collecting benchmark results.
 ```
 
 This will:
+
 1. Record your hardware specs (CPU, RAM, OS, toolchain versions)
 2. Run all Criterion benchmarks (`cargo bench`)
 3. Copy raw Criterion JSON output
@@ -19,7 +20,7 @@ This will:
 ## What Gets Collected
 
 | File | Contents |
-|------|----------|
+| ------ | ---------- |
 | `hardware.txt` | CPU model, core count, RAM, OS, Rust/Python versions |
 | `cargo_bench_raw.jsonl` | Raw cargo bench output in JSON lines format |
 | `criterion_data/` | Full Criterion statistical analysis (mean, median, CI, plots) |
@@ -32,7 +33,7 @@ This will:
 native nonlinear gyrokinetic APIs on a compact fixed grid and writes:
 
 | File | Contents |
-|------|----------|
+| --- | --- |
 | `validation/reports/gk_nonlinear_solver_comparison.json` | NumPy/JAX Krook and Sugama timing plus transport diagnostics |
 | `validation/reports/gk_nonlinear_solver_comparison.md` | Human-readable benchmark table and Sugama moment residuals |
 
@@ -58,7 +59,7 @@ operator in their own language surfaces; package tests exercise manufactured
 the package build surface.
 
 | File | Contents |
-|------|----------|
+| ------ | ---------- |
 | `validation/polyglot/gs_picard_reference.toml` | Shared cross-language case definition |
 | `validation/reports/polyglot_gs_solver_comparison.json` | Hardware metadata, solver timings, and parity metrics |
 | `validation/reports/polyglot_gs_solver_comparison.md` | Human-readable timing and parity report |
@@ -85,7 +86,7 @@ final-profile readback. The checked-in local result records one cold sample,
 CPU affinity, governor state, and the complete numerical-parity result.
 
 | File | Contents |
-|------|----------|
+| ------ | ---------- |
 | `POLYGLOT_PERFORMANCE_CONTRACT.md` | Required correctness, timing, provenance, and disclosure fields for promoted polyglot backends |
 | `validation/reports/transport_polyglot_comparison.json` | Machine-readable raw samples, environment metadata, and gate result |
 | `validation/reports/transport_polyglot_comparison.md` | Human-readable side-by-side timing and correctness table |
@@ -109,7 +110,7 @@ final readback. The report also compares the JAX source gradient with a central
 finite-difference replay through the NumPy path.
 
 | File | Contents |
-|------|----------|
+| --- | --- |
 | `validation/reports/transport_jax_comparison.json` | Raw paired samples, JAX device metadata, parity, analytic accuracy, and gradient evidence |
 | `validation/reports/transport_jax_comparison.md` | Human-readable JAX/NumPy timing and correctness table |
 
@@ -126,7 +127,7 @@ Grad-Shafranov grids. The report records residual history, contraction, cycles,
 and single-run local timings.
 
 | File | Contents |
-|------|----------|
+| --- | --- |
 | `validation/reports/rust_multigrid_scaling.json` | Machine-readable convergence/scaling evidence and environment metadata |
 | `validation/reports/rust_multigrid_scaling.md` | Human-readable convergence/scaling report |
 
@@ -139,7 +140,7 @@ dedicated pinned-core runners before citing multigrid speedups.
 five canonical A2 dispatcher kernels through `core/_multi_compat.py` and writes:
 
 | File | Contents |
-|------|----------|
+| --- | --- |
 | `validation/reports/dispatcher_kernel_tiers_benchmark.json` | Selected tier, local timing row, output checksum, NumPy-floor proof, and `fallback_telemetry_validation` for each dispatch kernel |
 
 The timing rows are local non-isolated regression evidence. The accepted
@@ -152,7 +153,7 @@ one `multi_backend` fallback telemetry event per kernel while selecting NumPy.
 Three benchmark suites are defined in the Rust workspace:
 
 | Suite | Crate | What It Measures |
-|-------|-------|------------------|
+| ------- | ------- | ------------------ |
 | `sor_bench` | fusion-math | SOR step at 65x65 and 128x128, Chebyshev vs fixed |
 | `inverse_bench` | fusion-core | Full LM reconstruction (FD vs analytical Jacobian) |
 | `picard_bench` | fusion-core | Full-order Grad-Shafranov Picard/SOR and Picard/multigrid solves |
@@ -167,7 +168,7 @@ Rust 1.95.0, Python 3.12.3, NVIDIA GTX 1060 6GB present for JAX/CUDA
 comparisons. Rust benches used the release profile with fat LTO.
 
 | Benchmark | Scope | Criterion centre estimate |
-|-----------|-------|---------------------------|
+| ----------- | ------- | --------------------------- |
 | `picard_gs_solve/sor_33x33` | Full-order Grad-Shafranov SOR, 33x33 grid, 10 Picard iterations | 412.83 us |
 | `picard_multigrid_solve/multigrid_33x33` | Full-order Grad-Shafranov Picard multigrid, 33x33 grid, 10 Picard iterations | 844.59 us |
 | `vacuum_field_33x33_6coils` | Vacuum field from six ITER-like coils, 33x33 grid | 139.55 us |

@@ -24,7 +24,7 @@ repository. SPARC is a compact, high-field (B = 12.2 T) tokamak under constructi
 by CFS, designed to achieve Q > 2 in D-T plasmas.
 
 | File | Description | Grid | I_p (MA) | B_T (T) |
-|------|-------------|------|----------|---------|
+| ------ | ------------- | ------ | ---------- | --------- |
 | `lmode_vv.geqdsk` | L-mode lower single-null, vertical-vertical divertor | 129x129 | 8.5 | 12.2 |
 | `lmode_vh.geqdsk` | L-mode lower single-null, vertical-horizontal divertor | 129x129 | 8.5 | 12.2 |
 | `lmode_hv.geqdsk` | L-mode lower single-null, horizontal-vertical divertor | 129x129 | 8.5 | 12.2 |
@@ -36,7 +36,7 @@ by CFS, designed to achieve Q > 2 in D-T plasmas.
 | `device_description.json` | IMAS-format device description (coils, wall) | — | — | — |
 | `prd_popcon.csv` | Primary Reference Discharge POPCON data | — | — | — |
 
-**License:** See https://github.com/cfs-energy/SPARCPublic for terms.
+**License:** See <https://github.com/cfs-energy/SPARCPublic> for terms.
 
 ### Curated H-Mode Confinement Table
 
@@ -45,7 +45,7 @@ design points. Each row cites its own paper in the `source` column; the rows
 are not drawn from the ITPA global H-mode confinement database.
 
 | File | Description |
-|------|-------------|
+| --- | --- |
 | `hmode_confinement.csv` | Machine parameters and measured τ_E for 53 shots |
 | `ipb98y2_coefficients.json` | IPB98(y,2) scaling law coefficients and uncertainties |
 
@@ -58,7 +58,7 @@ For the ITPA global database itself see Verdoolaege et al., Nuclear Fusion 61
 Four ITER-scale validation configurations with different coil current optimisations:
 
 | File | Description |
-|------|-------------|
+| ------ | ------------- |
 | `../iter_validated_config.json` | Human-designed baseline (I_p = 15 MA) |
 | `../iter_analytic_config.json` | Analytically optimised coil currents |
 | `../iter_force_balanced.json` | Newton-Raphson force-balanced equilibrium |

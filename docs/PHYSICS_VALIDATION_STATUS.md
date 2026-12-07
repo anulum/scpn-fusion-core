@@ -1,6 +1,5 @@
 # Physics Validation Status
 
-
 ## Purpose and reading order
 
 This status sheet captures current physics-validation posture. Use it to identify what is accepted, what is blocked, and where additional evidence is still required.
@@ -18,7 +17,7 @@ modes of `validation/benchmark_vs_freegs.py`; the public-example reconstruction
 is a separate, narrower benchmark:
 
 | Mode | Gate | Status |
-|------|------|--------|
+| ------ | ------ | -------- |
 | Solov'ev analytic reference | psi_nrmse < 0.11 + all cases converged | **PASS** (`unconverged_case_count=0`) |
 | FreeGS strict, five synthetic cases | psi_nrmse < 0.005 + 5 more gates | **FAIL** (`unconverged_case_count=5`, last tracked manual run) |
 | FreeGS public-example same-case reconstruction | 7 fail-closed thresholds + 3-resolution convergence | **Accepted local evidence** (2 cases; not accepted full-fidelity) |
@@ -27,7 +26,7 @@ Latest manufactured-source artifact (`artifacts/freegs_benchmark.json`,
 2026-05-25):
 
 | Case | Psi NRMSE | q NRMSE | Axis Err (m) | Sep NRMSE | Converged |
-|------|-----------|---------|--------------|-----------|-----------|
+| ------ | ----------- | --------- | -------------- | ----------- | ----------- |
 | ITER-like | 0.000 | 0.000 | 0.000 | 0.000 | Yes |
 | SPARC-like | 0.000 | 0.000 | 0.000 | 0.000 | Yes |
 | Spherical-tokamak | 0.000 | 0.676 | 0.000 | 0.000 | Yes |
@@ -88,7 +87,7 @@ five-case strict lane or close external full-fidelity validation.
 ### Key Files
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `validation/benchmark_vs_freegs.py` | Manufactured-source and five-case strict benchmark driver |
 | `tests/test_freegs_benchmark.py` | Core benchmark contract tests |
 | `tests/test_freegs_benchmark_enhanced.py` | Enhanced benchmark tests |
@@ -107,7 +106,7 @@ five-case strict lane or close external full-fidelity validation.
 ### Current State: ALL GATES PASS
 
 | Metric | Value | Threshold | Status |
-|--------|-------|-----------|--------|
+| -------- | ------- | ----------- | -------- |
 | Shots validated | 53 | — | — |
 | Machines | 20 | — | — |
 | tau_E RMSE | 0.097 s | — | — |
@@ -122,6 +121,7 @@ Source: `src/scpn_fusion/core/scaling_laws.py`
 
 Coefficients (ITER Physics Basis, NF 39 2175, 1999; reprinted in Verdoolaege
 et al., NF 61 076006, 2021, Table 7, p. 18):
+
 - C=0.0562, alpha_Ip=0.93, alpha_BT=0.15, alpha_n=0.41, alpha_P=-0.69,
   alpha_R=1.97, alpha_kappa=0.78, alpha_eps=0.58, alpha_M=0.19
 
@@ -171,7 +171,7 @@ high-field inputs exceed the fit data range in Ip, BT, P_loss and M.
 ### Key Files
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `validation/validate_transport_itpa.py` | Standalone ITPA validation |
 | `validation/validate_real_shots.py` | Three-lane validation (eq, transport, disruption) |
 | `validation/benchmark_transport_uncertainty_envelope.py` | Contract benchmark |
@@ -203,7 +203,7 @@ Output: 129x129 poloidal flux psi(R,Z) grid.
 ### Current Accuracy
 
 | Metric | Value |
-|--------|-------|
+| -------- | ------- |
 | Test NRMSE (best) | 3.1e-5 |
 | Test NRMSE (worst) | 1.03e-4 |
 | Gate threshold | 0.05 (5%) |
@@ -252,7 +252,7 @@ standard artifact from the still-open high-fidelity GPU retraining campaign.
 ### Key Files
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `src/scpn_fusion/core/neural_equilibrium.py` | Architecture + train/predict |
 | `src/scpn_fusion/core/neural_equilibrium_training.py` | Training entrypoint |
 | `src/scpn_fusion/core/neural_equilibrium_kernel.py` | FusionKernel drop-in replacement |
@@ -270,7 +270,7 @@ standard artifact from the still-open high-fidelity GPU retraining campaign.
 ### Available Training Pipelines
 
 | Model | Script | Framework | Data Source | GPU Time | Status |
-|-------|--------|-----------|-------------|----------|--------|
+| ------- | -------- | ----------- | ------------- | ---------- | -------- |
 | Neural Transport (QLKNN) | `tools/train_neural_transport_qlknn.py` | JAX | Zenodo QLKNN-10D (500K-sample subset drawn here) | 1-2 h | Production |
 | FNO Spatial | `tools/train_fno_qlknn_spatial.py` | JAX | QLKNN oracle (200 equilibria) | 30-60 min | Production |
 | GS-Transport Surrogate | `src/.../gs_transport_surrogate_training.py` | NumPy | TransportSolver (5K samples) | 10-30 min | Production |
@@ -281,7 +281,7 @@ standard artifact from the still-open high-fidelity GPU retraining campaign.
 ### GPU Requirements
 
 | Resource | Minimum | Recommended |
-|----------|---------|-------------|
+| ---------- | --------- | ------------- |
 | VRAM | 6 GB | 24 GB (RTX A4000/A5000) |
 | CUDA | 12.x | 12.4 |
 | cuDNN | 9.x | 9.x |
@@ -318,6 +318,7 @@ python validation/full_validation_pipeline.py
 ### External Service Workflow
 
 For production FNO retraining on real gyrokinetic data:
+
 1. Export request: `python tools/export_fno_external_retrain_request.py`
 2. Service trains on GENE/CGYRO flux-tube runs externally.
 3. Import: `python tools/import_external_fno_weights.py --manifest ... --weights ...`
@@ -327,7 +328,7 @@ Runbook: local-only retraining operations log and `validation/task2_pretrained_s
 ### Pretrained Weights Status
 
 | Weight | Date | Accuracy | Depends on Corrected Physics? |
-|--------|------|----------|-------------------------------|
+| -------- | ------ | ---------- | ------------------------------- |
 | `mlp_itpa` | 2026-02-16 | RMSE 13.5% | No (ITPA scaling fit) |
 | `fno_eurofusion_jet` | 2026-02-16 | rel_L2=0.79 | No (retired, non-default) |
 | `neural_equilibrium_sparc` | 2026-02-16 | NRMSE <1e-4 | No (GS-only, no UPDE) |
@@ -353,7 +354,7 @@ Source: `validation/reference_data/provenance_manifest.json` (v2, 2026-03-05).
 ### Real Data (from published sources)
 
 | Dataset | Files | Source |
-|---------|-------|--------|
+| --------- | ------- | -------- |
 | SPARC equilibria | 8 EQDSK + 3 lmode GEQDSK | CFS/MIT public design data |
 | SPARC POPCON | 1 CSV | Published design tables |
 | SPARC device description | 1 JSON | Public design parameters |
@@ -365,7 +366,7 @@ Source: `validation/reference_data/provenance_manifest.json` (v2, 2026-03-05).
 ### Synthetic Data (generated in-repo)
 
 | Dataset | Files | Provenance Label |
-|---------|-------|------------------|
+| --------- | ------- | ------------------ |
 | DIII-D equilibria | 5 GEQDSK | `synthetic-v1` ("DIII-D-like") |
 | DIII-D disruption shots | 16 NPZ | `synthetic-v1` ("synthetic DIII-D-like") |
 | JET equilibria | 5 GEQDSK | `synthetic-v1` ("JET-like") |
@@ -374,7 +375,7 @@ Source: `validation/reference_data/provenance_manifest.json` (v2, 2026-03-05).
 ### Training Data Summary
 
 | Model | Trains On | Real? |
-|-------|-----------|-------|
+| ------- | ----------- | ------- |
 | Neural Transport (QLKNN) | Zenodo QLKNN-10D (500K-sample subset drawn here) | **Yes** (quasilinear gyrokinetic) |
 | Neural Equilibrium | 3 SPARC lmode GEQDSK | **Yes** (real CFS/MIT) |
 | MLP ITPA | 53-row curated H-mode CSV | **Partly** (measured rows plus ITER, ARC and SPARC design points) |

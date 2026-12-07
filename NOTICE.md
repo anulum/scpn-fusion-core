@@ -1,7 +1,7 @@
 # NOTICE — Licensing & Commercial Use
 
 © 1998–2026 Miroslav Šotek. All rights reserved.
-Contact: www.anulum.li | protoscience@anulum.li
+Contact: [www.anulum.li](https://www.anulum.li) | <protoscience@anulum.li>
 
 ## Dual Licensing
 
@@ -30,7 +30,7 @@ Contact [protoscience@anulum.li](mailto:protoscience@anulum.li) for terms.
 ## AGPL-3.0 Boundary Clarification
 
 | Use Case | License Required |
-|----------|-----------------|
+| ---------- | ----------------- |
 | Academic research with published results | AGPL-3.0 (free) |
 | Internal simulation not exposed as a service | AGPL-3.0 (free) |
 | SaaS / cloud service using SCPN Fusion Core | AGPL-3.0 (must release source) **or** Commercial |
@@ -40,7 +40,7 @@ Contact [protoscience@anulum.li](mailto:protoscience@anulum.li) for terms.
 ## Third-Party Components
 
 | Component | License | Location |
-|-----------|---------|----------|
+| ----------- | --------- | ---------- |
 | NumPy | BSD-3-Clause | runtime dependency |
 | SciPy | BSD-3-Clause | runtime dependency |
 | Pandas | BSD-3-Clause | runtime dependency |

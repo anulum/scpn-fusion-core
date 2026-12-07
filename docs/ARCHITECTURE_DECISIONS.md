@@ -21,7 +21,7 @@ physics claims.
 ## Decision Index
 
 | ID | Decision | Primary surfaces |
-|---|---|---|
+| --- | --- | --- |
 | ADR-001 | Keep module ownership split by responsibility | `core/`, `control/`, `io/`, `validation/`, `scpn/`, `phase/`, `hpc/`, `ui/` |
 | ADR-002 | Use fastest-first dispatch with a NumPy floor | `core/_multi_compat.py`, `scpn-fusion-rs/`, dispatcher benchmarks |
 | ADR-003 | Match solver algorithms to published physics contracts | `core/`, `validation/`, `docs/PHYSICS_METHODS_COMPLETE.md` |
@@ -115,7 +115,7 @@ contracts, and validation reports state the exact boundary that was tested. The
 main anchors are:
 
 | Solver family | Design choice | Reference/evidence anchor |
-|---|---|---|
+| --- | --- | --- |
 | Axisymmetric equilibrium | Grad-Shafranov operator with Picard/Newton/SOR/multigrid paths | Grad and Rubin (1958); Shafranov (1966); Solov'ev validation reports |
 | 1.5D transport | Crank-Nicolson-style implicit diffusion with explicit claim boundaries against TORAX artifacts | `validation/reports/torax_*`; transport conservation tests |
 | Confinement scaling | IPB98(y,2) as a non-surrogate confinement baseline | ITER Physics Basis, Nucl. Fusion 39 (1999) |

@@ -601,6 +601,18 @@
 
 ### Changed
 
+- Tier 0 v2 lint hooks (kit A, part 2). Pre-commit now runs yamllint
+  (strict), markdownlint-cli2 and taplo, and checks the commit message's
+  conventional form next to the trailer guard. The Markdown, YAML and TOML
+  files follow: about 3,780 Markdown findings are fixed. Code fences get a
+  `text` label, tables are aligned or compact, the study's Parts sit under
+  its title, and bold labels become headings. Generated Markdown (validation
+  reports, artefacts, `RESULTS.md` and the three "do not edit" docs) stays
+  with its generators, and the polyglot TOML parser fixtures stay byte-exact.
+  Nine over-long YAML lines are wrapped without changing their meaning.
+  Continuous reference numbering keeps MD029 off. The capability generator
+  writes its README table separator in the compact style.
+  `tests/test_lint_configuration.py` holds the contract.
 - The nine evidence artefacts bound to `requirements/full.txt`, and the transport
   report, are regenerated for the filelock 4.3.3 lock by the hosted
   refresh-validation-evidence workflow (run 47751026603, generator=all, on
@@ -1611,8 +1623,8 @@ MPI/multi-GPU parity remain fail-closed).
 - Replaced the carbon, neon, and argon cooling-curve peaks with values computed
   from the OpenADAS adf11 dataset (coronal charge-state balance of the line and
   recombination/continuum power): carbon 5.84e-32 W m^3 near 7 eV and neon
-  5.74e-32 W m^3 near 30 eV (adf11 *96), and argon 1.98e-31 W m^3 near 20 eV
-  (adf11 *89 — its global low-Te peak, which the high-Te-only Mavrin 2018 fit had
+  5.74e-32 W m^3 near 30 eV (adf11 \*96), and argon 1.98e-31 W m^3 near 20 eV
+  (adf11 \*89 — its global low-Te peak, which the high-Te-only Mavrin 2018 fit had
   missed). Tungsten keeps the cited Putterich 2010 value; the ADAS *89 cross-check
   (2.58e-31 near 1640 eV) confirms the peak location. Added
   `tools/compute_coronal_lz_from_adas.py` (parser + coronal balance for C/Ne/Ar/W)
@@ -2199,6 +2211,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Added schema v2 and fail-closed gate summary semantics to the native Grad-Shafranov operator/current-closure benchmark, preserving compatibility with the existing `passed` field while exposing `passes` and named gate evidence.
 
 ### Changed
+
 - Documentation/API hardening: Completed the queued control-module docstring cluster
   (`runaway_electron_model`, `rust_flight_sim_wrapper`, `rwm_feedback`,
   `rzip_model`, `safe_rl_controller`, `scenario_scheduler`, `shape_controller`)
@@ -2221,14 +2234,13 @@ MPI/multi-GPU parity remain fail-closed).
 ## [3.9.5] - 2026-05-24
 
 ### Changed
+
 - Physics hardening: integrated transport bootstrap current now uses the full Sauter path by default.
 - Physics hardening: Miller geometry metrics now include elongation and triangularity shear in radial derivatives.
 - Physics hardening: JAX gyrokinetic Bessel and equilibrium elliptic kernels now match SciPy reference contracts across operational domains.
 - Physics hardening: alpha slowing-down deposition now uses exact first-order relaxation to preserve non-negative deposited power.
 - Release readiness: metadata and release acceptance surfaces now target `v3.9.5`.
 
-
-### Changed
 - Validation governance hardening (Wave A): release preflight now enforces source P0/P1 issue-readiness drift checks and untested-module linkage guard checks.
 - Governance hardening: refreshed local-only release-readiness reporting from
   the current codebase snapshot and removed stale hard-coded readiness counts
@@ -2284,6 +2296,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Formatting: eliminated black, ruff-only formatting
 
 ### Added
+
 - Wave A scaffolding: `tools/coverage_guard.py` + `tools/coverage_guard_thresholds.json` with CI coverage regression gating and summary artifact upload.
 - Wave A scaffolding: source-priority readiness generator.
 - Wave A scaffolding: `tools/check_test_module_linkage.py` + allowlist policy file to block newly unlinked source modules.
@@ -2306,6 +2319,7 @@ MPI/multi-GPU parity remain fail-closed).
 ## [3.9.3] - 2026-05-21
 
 ### Changed
+
 - Physics hardening: runaway-electron evolution now enforces strict finite-domain contracts for step integration, replay evolution, and current-fraction reporting.
 - Physics hardening: MHD q-profile and stability criteria now enforce strict structural and physical-domain invariants (normalised-radius bounds, q-profile consistency, and fail-fast malformed-profile rejection across Mercier/ballooning/KS/full checks).
 - Physics hardening: extended MHD criteria (Troyon, NTM, RWM, peeling-ballooning) now enforce validated parameter domains with deterministic fail-fast rejection of malformed inputs.
@@ -2318,6 +2332,7 @@ MPI/multi-GPU parity remain fail-closed).
 ## [3.9.3] - 2026-03-14
 
 ### Added
+
 - Phase 5 physics: impurity transport, momentum transport, runaway electrons, Alfven eigenmodes, ELM model, pellet injection, plasma-wall interaction, kinetic EFIT
 - Phase 5 control: free-boundary tracking, state estimator (EKF), volt-second manager, RWM feedback, mu-synthesis
 - Phase 6 physics: disruption sequence, locked mode, plasma startup, L-H transition, MARFE, neural turbulence, orbit following, tearing mode coupling, VMEC-lite, blob transport
@@ -2332,16 +2347,19 @@ MPI/multi-GPU parity remain fail-closed).
 - Pre-commit scaffolding (`.pre-commit-config.yaml`) for Ruff, mypy, and Rust fmt/clippy parity checks.
 
 ### Fixed
+
 - Impurity neoclassical pinch Z-factor bug (Hirshman & Sigmar 1981)
 - Pellet injection core deposition index wraparound
 - neural_turbulence.py allow_pickle security violation
 
 ### Changed
+
 - Release delta baseline rebased (source_total: 15→50, p0p1: 13→43)
 - Promoted hardening-wave governance, coverage, and validation guardrails from the release track to the published 3.9.3 baseline.
 - Aligned packaging and release metadata to v3.9.3 across Python package metadata, citation, benchmark docs, and release readiness.
 
 ### Removed
+
 - Michal Reiprich from all authorship metadata
 - MIT OR Apache-2.0 license references (enforced AGPL-3.0 throughout)
 
@@ -2350,10 +2368,12 @@ MPI/multi-GPU parity remain fail-closed).
 ## [3.9.2] — 2026-02-24
 
 ### Fixed
+
 - Vacuum test: `_seed_plasma` early return + `solve_equilibrium` short-circuit for zero plasma current
 - CI stress test: install `pytest-timeout`, handle exit code 5 (no tests collected)
 
 ### Changed
+
 - Documentation: version refs, test count badge (1888 passed, 21 skipped)
 
 ---
@@ -2599,40 +2619,47 @@ MPI/multi-GPU parity remain fail-closed).
 ### Changed — v3.1.0: Phase 0 Physics Hardening
 
 #### P0.1 — TBR Realism (blanket_neutronics.py)
+
 - Added `port_coverage_factor` (default 0.80), `streaming_factor` (default 0.85), and `blanket_fill_factor` (default 1.0) to `calculate_volumetric_tbr()` and `MultiGroupBlanket.solve_transport()`
 - Corrected TBR now falls in Fischer/DEMO range [1.0, 1.4] instead of ideal 1.67
 - New `tbr_ideal` field preserved on `VolumetricBlanketReport` and 3-group result dicts
 - Validation against Fischer et al. (2015) and DEMO blanket studies
 
 #### P0.2 — Q-Scan Greenwald & Temperature Limits (fusion_ignition_sim.py)
+
 - Greenwald density limit enforced: `n_GW = I_p / (pi * a^2)`, scan points above 1.2x n_GW skipped
 - Temperature hard cap at 25 keV with `UserWarning` emission (was 100 keV)
 - Q ceiling at 15 (was unbounded, producing Q=98 artifacts from 0-D model)
 - `find_q10_operating_point()` now returns `n_greenwald` in result dict
 
 #### P0.6 — Energy Conservation Enforcement (integrated_transport_solver.py)
+
 - Per-timestep conservation diagnostic after Crank-Nicolson solve
 - `_last_conservation_error` attribute stores relative energy balance error
 - `enforce_conservation=True` parameter raises `PhysicsError` if error > 1%
 - New `PhysicsError(RuntimeError)` exception class
 
 #### P0.3 — Dashboard Auto-Flagging + Plots (rmse_dashboard.py)
+
 - `THRESHOLDS` dict with PASS/WARN/FAIL auto-flags for tau_E, beta_N, axis RMSE, FPR, TBR, Q
 - Auto-flag summary table at top of rendered markdown report
 - `render_plots()` generates matplotlib scatter plots (tau_E, beta_N) and bar charts (SPARC axis error)
 - Plots saved to `artifacts/` and embedded as relative links in markdown
 
 #### P0.4 — CI Gate Hardening (ci_rmse_gate.py)
+
 - Disruption FPR promoted from soft warn to hard fail (threshold 0.15, was 0.40)
 - TBR gate: fail if outside [1.0, 1.4] (new)
 - Q gate: fail if Q_peak > 15 (new)
 
 #### P0.5 — Issue Templates (.github/ISSUE_TEMPLATE/)
+
 - `feature_request.md` and `bug_report.md` converted to YAML form format (`.yml`)
 - Mandatory "Physics Reference" field (`required: true`) with DOI/arXiv + equation number
 - Old markdown templates removed
 
 #### Tests
+
 - 24 new tests in `tests/test_phase0_physics_fixes.py` across 3 classes:
   - `TestTBRCorrection` (11 tests): correction ratios, unit factors, fill factor, invalid inputs
   - `TestQScanLimits` (7 tests): Q ceiling, T cap, Greenwald limit, extreme low current
@@ -2646,12 +2673,14 @@ MPI/multi-GPU parity remain fail-closed).
 ### Added — v3.0.0: Rust SNN Bindings, Full-Chain UQ, Shot Replay
 
 #### Rust SNN via PyO3 (Task 3.1)
+
 - `PySnnPool` wrapping `SpikingControllerPool` with `step(error)`, `n_neurons`, `gain`, `window_size` getters
 - `PySnnController` wrapping `NeuroCyberneticController` with `step(measured_r, measured_z)`, `target_r/z` getters
 - Python-side wrappers in `_rust_compat.py`: `RustSnnPool`, `RustSnnController` with graceful fallback
 - 19 tests in `tests/test_snn_pyo3_bridge.py` (skip when Rust extension not compiled)
 
 #### Monte Carlo UQ Through Full Solver Chain (Task 3.2)
+
 - `quantify_full_chain(scenario, n_samples, seed, chi_gB_sigma, pedestal_sigma, boundary_sigma)`
   propagates uncertainty through equilibrium → transport → fusion power
 - `EquilibriumUncertainty`, `TransportUncertainty`, `FullChainUQResult` dataclasses
@@ -2660,22 +2689,26 @@ MPI/multi-GPU parity remain fail-closed).
 - 12 tests in `tests/test_uq_full_chain.py`
 
 #### FNO Turbulence Surrogate Deprecated (Task 3.3)
+
 - Module docstrings updated: EXPERIMENTAL → DEPRECATED/EXPERIMENTAL
 - Runtime `FutureWarning` on `FNO_Controller` initialization
 - Removed from default pipeline; will be retired in v4.0 unless real gyrokinetic data available
 - Trained on 60 synthetic Hasegawa-Wakatani samples only (relative L2 = 0.79)
 
 #### Shot Replay Streamlit Tab (Task 3.5)
+
 - 5th tab "Shot Replay" in `app.py` for measured vs simulated diagnostic overlay
 - Loads DIII-D disruption NPZ files from `validation/reference_data/disruption_shots/`
 - Plots Ip, ne, Te time traces with disruption predictor risk overlay
 - Disruption time marker and status display
 
 #### Paper Manuscripts Updated (Task 3.4)
+
 - Paper A (equilibrium solver): version refs v2.1.0, added v2.1.0 improvements section
 - Paper B (SNN controller): version refs v2.1.0, PyO3 bindings note, disruption recalibration note
 
 ### Changed
+
 - Version bumped to 3.0.0
 - FNO warning category changed from `UserWarning` to `FutureWarning`
 
@@ -2686,6 +2719,7 @@ MPI/multi-GPU parity remain fail-closed).
 ### Added — v2.1.0: Physics Hardening & Self-Consistent Transport
 
 #### Disruption Predictor Recalibration
+
 - Feature weight recalibration: instability indicators (std, slope) prioritised over
   raw amplitude (max_val) — safe high-power shots no longer trigger false alarms
 - Default risk threshold shifted from 0.65 to 0.50 (Pareto-optimal on 16-shot dataset)
@@ -2694,6 +2728,7 @@ MPI/multi-GPU parity remain fail-closed).
 - 7 new tests in `tests/test_disruption_threshold_sweep.py`
 
 #### GS-Transport Self-Consistency Loop
+
 - `TransportSolver.run_self_consistent()` outer iteration: transport → `map_profiles_to_2d()` →
   `solve_equilibrium()` → psi convergence check
 - Backward-compatible: `run_to_steady_state(self_consistent=True)` delegates to new loop
@@ -2701,6 +2736,7 @@ MPI/multi-GPU parity remain fail-closed).
 - 14 new tests in `tests/test_gs_transport_coupling.py`
 
 #### MHD Stability Expansion (2 → 5 criteria)
+
 - Kruskal-Shafranov: `q_edge > 1` external kink safety check
 - Troyon beta limit: `beta_N < g` with configurable no-wall (g=2.8) and ideal-wall (g=3.5) coefficients
 - NTM seeding: simplified Modified Rutherford equation with bootstrap-drive marginal island width
@@ -2709,12 +2745,14 @@ MPI/multi-GPU parity remain fail-closed).
 - 15 new tests in `tests/test_mhd_stability.py` (25 total)
 
 #### beta_N Estimator Calibration
+
 - `DynamicBurnModel` replaces hardcoded `FusionBurnPhysics` in validation dashboard
 - Profile peaking correction factor 1.446 (geometric mean of ITER/SPARC calibration)
 - ITER beta_N error: -96% → -2.8%; SPARC: -42% → +3.0%; RMSE: 1.26 → 0.042
 - CI gate tightened from 2.00 to 0.10
 
 #### FreeGS Blind Benchmark
+
 - `validation/benchmark_vs_freegs.py` with Solov'ev analytic fallback (no freegs dependency)
 - 3 test cases: ITER-like (R0=6.2m), SPARC-like (R0=1.85m), spherical tokamak (R0=0.85m)
 - PSI NRMSE threshold: 10%
@@ -2722,6 +2760,7 @@ MPI/multi-GPU parity remain fail-closed).
 - 27 new tests in `tests/test_freegs_benchmark.py` (+ 2 skipped when freegs absent)
 
 ### Changed
+
 - Disruption predictor thermal_term coefficients: max_val 0.55→0.03, std 0.35→0.55, slope 0.25→0.50
 - Disruption predictor state_term coefficients: mean 0.15→0.02, last 0.20→0.02
 - RESULTS.md updated with calibrated beta_N metrics and resolved-status flags
@@ -2734,6 +2773,7 @@ MPI/multi-GPU parity remain fail-closed).
 ### Added — v2.0.0: Publication-Grade Physics Validation
 
 #### Equilibrium Solver
+
 - Pure-Python geometric multigrid V-cycle (full-weighting restriction, bilinear prolongation, Red-Black SOR smoother) with toroidal GS* stencil
 - Python multigrid wired as default solver (replaces SOR) — 129x129 converges to <1e-6 in <500 V-cycles
 - PyO3 binding for Rust multigrid `multigrid_vcycle()` with Python fallback
@@ -2742,12 +2782,14 @@ MPI/multi-GPU parity remain fail-closed).
 - Neural surrogate retrained on expanded 18+ GEQDSK dataset
 
 #### Transport Physics
+
 - EPED-like pedestal model (Snyder 2009 simplified scaling) for H-mode boundary conditions
 - Gyro-Bohm transport calibration against ITPA H-mode confinement database (20 shots)
 - IPB98(y,2) uncertainty quantification with log-linear error propagation (Verdoolaege 2021)
 - Transport validation against ITPA CSV with RMSE dashboard integration
 
 #### Control & Disruption
+
 - Proper H-infinity synthesis via Riccati equations (Doyle-Glover-Khargonekar) replacing fixed-gain PID
 - Real DIII-D disruption shot data (5 disruptions + 5 safe controls)
 - Disruption predictor retrained on mixed real+synthetic data (>70% recall target)
@@ -2757,18 +2799,21 @@ MPI/multi-GPU parity remain fail-closed).
 - Petri net formal verification documentation
 
 #### Integration & IO
+
 - IMAS IDS conformance audit with JSON Schema validation
 - MDSplus automated download with NPZ caching
 - GitHub issue templates for shot replay requests
 - GitHub issue template for shot replay requests (`shot_replay_request.md`); Streamlit Shot Replay tab planned for v2.1
 
 #### Validation
+
 - `validate_real_shots.py` capstone validation (5 shots, equilibrium + transport + disruption)
 - Rust/Python parity test suite (relative tolerance < 1e-3)
 - RMSE regression gate in CI (tau_E RMSE, psi NRMSE thresholds)
 - HIL demo documentation with FPGA register map
 
 ### Changed
+
 - Default equilibrium solver changed from SOR to multigrid
 - Transport model uses gyro-Bohm scaling instead of constant chi_base=0.5
 - Version bumped to 2.0.0
@@ -2780,6 +2825,7 @@ MPI/multi-GPU parity remain fail-closed).
 ### Added
 
 #### 3D MHD and Exascale Readiness
+
 - VMEC fixed-boundary 3D equilibrium solver (Hirshman & Whitson 1983 variational approach)
   in `fusion-core/src/vmec_interface.rs`
 - BOUT++ coupling interface with Newton-iteration flux surface tracing, field-aligned metric
@@ -2791,6 +2837,7 @@ MPI/multi-GPU parity remain fail-closed).
 - GS residual L2 norm for convergence monitoring
 
 #### Physics and Transport
+
 - Coulomb collision operator (Fokker-Planck Monte Carlo with NRL Coulomb logarithm,
   Spitzer slowing-down time, critical velocity, pitch-angle Langevin scattering,
   deterministic xorshift64 PRNG) in `fusion-core/src/particles.rs`
@@ -2800,12 +2847,14 @@ MPI/multi-GPU parity remain fail-closed).
   banana/plateau/PS regimes, bootstrap current) in Rust and Python
 
 #### Validation and Experimental Data
+
 - DIII-D shot 187070 and JET shot 92436 synthetic Solov'ev GEQDSK validation profiles
   (10 files: L-mode, H-mode, negative triangularity, snowflake, DT, hybrid, high-Ip)
   on 129x129 grids with generation script and validation runner
 - DIII-D/JET validation runner with strict GS-operator and GEQDSK payload integrity contracts
 
 #### Documentation and Community
+
 - Sphinx documentation site (26 files): Furo-themed conf.py with autodoc, napoleon,
   mathjax, intersphinx; installation, quickstart, and 8 user guide chapters with
   physics equations; API reference for all 59+ Python modules across 8 subpackages
@@ -2821,6 +2870,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Coverage badge, Docker quickstart, pure-Python install, and data licensing in README
 
 #### Reactor Engineering Elevation (nine capabilities)
+
 - VMEC IO bridge for non-axisymmetric equilibrium interoperability
 - Hybrid kinetic-fluid alpha/runaway test-particle tracker with orbit/energy statistics
 - Synthetic forward diagnostics (interferometer phase, neutron count channels)
@@ -2834,6 +2884,7 @@ MPI/multi-GPU parity remain fail-closed).
 ### Changed
 
 #### SCPN Controller Optimisation (H5 wave)
+
 - Vectorized injection, action decode, and array-native stepping in SCPN controller
 - Internal marking state kept in NumPy arrays with compatibility accessors
 - Compiled feature-evaluation path removes per-tick dict churn
@@ -2845,6 +2896,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Precomputed transition-delay indices remove per-tick timing mask churn
 
 #### README Repositioning
+
 - Repositioned project identity as a **neuro-symbolic control framework** rather than a
   physics simulation suite competing with TRANSP/GENE/JINTRAC
 - Expanded Design Philosophy, Neuro-Symbolic Compiler section, simulation mode maturity
@@ -2852,6 +2904,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Honest benchmark claims: separated validated from projected performance numbers
 
 #### Runtime and Configuration
+
 - Experimental modes gated behind `--experimental` flag
 - Removed `sys.path` hacks from 20+ core/validation/test modules (replaced with package imports)
 - Realtime simulation entrypoint resolves config relative to script root with `--config` support
@@ -2865,6 +2918,7 @@ MPI/multi-GPU parity remain fail-closed).
 - GitHub Pages deployment gated behind explicit `DEPLOY_GH_PAGES` repo variable
 
 #### Licensing and Legal
+
 - AGPL-3.0-or-later added to all package manifests
 - SPARC MIT license notice and ITPA provenance disclaimer added
 - TestPyPI publish made best-effort in CI

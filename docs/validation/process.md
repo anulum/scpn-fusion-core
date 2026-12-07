@@ -23,7 +23,6 @@ hash establishes file identity only; it does not prove which solver generated
 that file. Retain the producing run's input, source revision and full logs
 separately. Never derive manufacturing or control permission from this report.
 
-
 ## Source-bound execution
 
 `validation.process_reference_run.run_process_reference` verifies all source and
@@ -51,7 +50,6 @@ MFILE or mocked solver is used. PROCESS is distributed by UKAEA under MIT;
 upstream notices remain with the separately installed package. The source
 manifest records the inspected license digest.
 
-
 ## Integration verification
 
 The optional workflow measures both adapter modules with branch coverage,
@@ -78,7 +76,6 @@ export COVERAGE_FILE=/path/to/new-coverage-directory/process.coverage
 
 Create the coverage directory before running. The JSON command retains diagnostics
 without enforcing the threshold; the final report command enforces the 100% gate.
-
 
 ## Power-accounting boundaries
 

@@ -45,5 +45,7 @@ jobs:
           export SCPN_REFERENCE_PYTHON="$RUNNER_TEMP/scpn-reference/bin/python"
           export COVERAGE_FILE="$RUNNER_TEMP/cfspopcon.coverage"
           "$RUNNER_TEMP/cfspopcon/bin/python" -m pytest integration_tests/cfspopcon/test_operating_map.py --cov=validation.cfspopcon_operating_map --cov-branch
-          "$RUNNER_TEMP/cfspopcon/bin/python" -m coverage run --append --branch --source=validation.cfspopcon_operating_map -m validation.cfspopcon_operating_map validation/reference_data/cfspopcon_uniform_dt.json "$RUNNER_TEMP/cfspopcon-map.json" --reference-python "$SCPN_REFERENCE_PYTHON"
+          "$RUNNER_TEMP/cfspopcon/bin/python" -m coverage run --append --branch --source=validation.cfspopcon_operating_map -m \
+            validation.cfspopcon_operating_map validation/reference_data/cfspopcon_uniform_dt.json "$RUNNER_TEMP/cfspopcon-map.json" \
+            --reference-python "$SCPN_REFERENCE_PYTHON"
           "$RUNNER_TEMP/cfspopcon/bin/python" -m coverage report --include=validation/cfspopcon_operating_map.py --fail-under=100

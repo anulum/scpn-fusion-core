@@ -1,6 +1,5 @@
 # Project Overview
 
-
 ## Orientation
 
 This overview provides the first-pass map of product scope, runtime layout, and evidence discipline. It helps readers distinguish the current release intent from full industrial-scale parity claims.
@@ -13,10 +12,10 @@ near real plant hardware?
 ## Current public state
 
 | Surface | Current public truth | Where to verify it |
-|---|---|---|
+| --- | --- | --- |
 | Tagged package release | `4.1.0` | `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md` |
 | Release focus | NumPy 2 and Python 3.11+ baseline; linear reduced-MHD eigenvalue solver, full runaway-electron kinetic solver, official TGLF runtime, coupled transport with a TORAX parity gate and autodiff, TORAX 1.4.3 contract, complete FAIR-MAST magnetic archive, cfspopcon/PROCESS/RustBCA integrations, DeepONet equilibrium surrogate, and QLKNN conformal certificates, on the 4.0.0 differentiable free-boundary equilibrium line | v4.1.0 release notes and `RESULTS.md` |
-| Static inventory | 13 Rust crates, 375 Python capability modules, 707 Python test files, and 71 public documentation pages | `docs/_generated/capability_snapshot.md` |
+| Static inventory | 13 Rust crates, 375 Python capability modules, 708 Python test files, and 71 public documentation pages | `docs/_generated/capability_snapshot.md` |
 | Full-fidelity status | Not complete; external same-case and production-scale rows remain fail-closed | `validation/reports/full_fidelity_end_to_end_campaign.md` |
 | Safety status | Research and assurance-roadmap material; no IEC 61508 or SIL certification claim | `docs/IEC_61508_ROADMAP.md` |
 
@@ -64,7 +63,7 @@ report, command, environment, threshold, and artifact.
 ## Choose the right path
 
 | Your question | Start here | Expected output |
-|---|---|---|
+| --- | --- | --- |
 | Can I run the package? | `docs/ONBOARDING.md` | A local smoke result plus a checksummed fail-closed evidence report |
 | Which Python or native API should I use? | `docs/API_OVERVIEW.md` | A module, stability expectation, and owning evidence surface |
 | Which claims are measured? | `RESULTS.md`, `docs/BENCHMARKS.md` | Metric-specific values with commands and artifact links |
@@ -175,14 +174,13 @@ core governance pattern across the repository.
 - `docs/IEC_61508_ROADMAP.md` for the functional-safety roadmap and the
   current certification boundary.
 
-
 ## How to read the maturity status
 
 The repository uses explicit maturity labels so readers can tell what is ready
 for local development and what still needs external parity evidence.
 
 | Label | Meaning |
-|---|---|
+| --- | --- |
 | Validated local contract | The implementation has repository-local tests, reports, or benchmark evidence for the stated scope. |
 | Diagnostic only | The output is useful for debugging or planning, but it is not an acceptance gate. |
 | Blocked parity gate | Required public same-case data, reference-solver output, thresholds, checksums, or hardware evidence are missing. |

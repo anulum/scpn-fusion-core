@@ -1,6 +1,5 @@
 # v4.1.0 Release Acceptance
 
-
 ## Evidence and governance meaning
 
 This checklist is the public release-control gate for repository-wide changes.

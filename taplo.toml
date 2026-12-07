@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — taplo (TOML) formatting configuration
+
+# Byte-exact TOML parser fixtures, several deliberately malformed.
+exclude = ["validation/polyglot/**"]
+
+[formatting]
+align_comments = true
+array_auto_collapse = false
+array_auto_expand = false
+column_width = 160
+indent_string = "    "

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — markdownlint-cli2 configuration
+
+config:
+  default: true
+  MD013: false
+  MD033: false
+  MD041: false
+  # References and milestones are numbered continuously across sections.
+  MD029: false
+  MD024:
+    siblings_only: true
+
+# Generated Markdown follows its generators, not this linter (each file says so in its first lines,
+# or its directory holds tool output); docs/internal is private and never tracked.
+ignores:
+  - "validation/reports/**"
+  - "artifacts/**"
+  - "docs/_generated/**"
+  - "RESULTS.md"
+  - "docs/PSI_GATE_ATTRIBUTION.md"
+  - "docs/SAFETY_TRACEABILITY_MATRIX.md"
+  - "docs/SURROGATE_UQ_CARDS.md"
+  - "docs/internal/**"
+  - "**/node_modules/**"
+  - "**/target/**"
+  - ".venv*/**"

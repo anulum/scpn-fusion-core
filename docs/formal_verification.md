@@ -1,6 +1,5 @@
 # Formal Verification of SCPN Controller Properties
 
-
 ## Verification purpose
 
 This file defines the formal-methods lane inside the project: which properties have machine-checkable coverage, where Lean and related tooling are currently applied, and how claims map to executable contracts.
@@ -52,9 +51,11 @@ certification, or the entire Python/Rust implementation.
 **Proof method**: Constructive (software-enforced clamp).
 
 Every `SCPNController.step()` call enforces:
+
 ```python
 marking = np.clip(marking, 0.0, 1.0)
 ```
+
 after the stochastic firing step. This guarantees boundedness by
 construction: the marking vector is bounded in the unit hypercube.
 
@@ -86,6 +87,7 @@ SPARC and ITER controller nets.
 The continuous marking space means exhaustive state enumeration is not
 applicable (unlike discrete Petri nets where coverability trees can
 prove liveness). A formal proof would require showing that:
+
 1. The stochastic firing rates are strictly positive for all enabled transitions.
 2. The marking dynamics are ergodic (irreducible Markov chain on the continuous state space).
 
@@ -95,6 +97,7 @@ prove liveness). A formal proof would require showing that:
 of the unit hypercube.
 
 **Argument**: Because:
+
 - The initial marking is in [0, 1]^n (guaranteed by construction).
 - Each firing step applies continuous (not discrete) changes.
 - The clamp to [0, 1] preserves connectivity.
@@ -137,6 +140,7 @@ This is verified by `HInfinityController.is_stable` property.
 ## 6. Gaps and Future Work
 
 ### Not Machine-Checked
+
 - Boundedness proof relies on software invariant (np.clip). A formal
   tool (Coq, Isabelle, TLA+) could verify the implementation matches
   the specification.
@@ -144,12 +148,14 @@ This is verified by `HInfinityController.is_stable` property.
   ergodicity for the continuous-marking Markov chain is future work.
 
 ### Coq Formalization (Future)
+
 - Encode the Petri net structure as an inductive type.
 - Prove boundedness via induction on step count.
 - Prove liveness via constructive witness (firing sequence).
 - Target: Coq proof artifact for paper submission.
 
 ### Machine-Checked Bounds
+
 - Consider interval arithmetic (MPFI) for guaranteed floating-point
   bounds on marking evolution.
 - Relevant for FPGA deployment where bit-exact properties matter.

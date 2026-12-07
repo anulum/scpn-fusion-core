@@ -1,6 +1,5 @@
 # First Machine-Checkable Safety Proof for a Tokamak Plasma Solver
 
-
 ## Publication context
 
 This public proof note records the first formal contract currently shipped in Lean for solver input rejection behavior. It is intentionally scoped to the validated boundary and not a complete proof of the full control stack.

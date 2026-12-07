@@ -56,6 +56,8 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          "$RUNNER_TEMP/process-env/bin/python" -m mypy --strict validation/process_power_report.py validation/process_reference_run.py integration_tests/process
+          "$RUNNER_TEMP/process-env/bin/python" -m mypy --strict validation/process_power_report.py validation/process_reference_run.py \
+            integration_tests/process
           "$RUNNER_TEMP/process-env/bin/python" -m ruff check validation/process_power_report.py validation/process_reference_run.py integration_tests/process
-          "$RUNNER_TEMP/process-env/bin/python" -m ruff check --select D --config 'lint.pydocstyle.convention="numpy"' validation/process_power_report.py validation/process_reference_run.py integration_tests/process
+          "$RUNNER_TEMP/process-env/bin/python" -m ruff check --select D --config 'lint.pydocstyle.convention="numpy"' \
+            validation/process_power_report.py validation/process_reference_run.py integration_tests/process

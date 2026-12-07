@@ -18,7 +18,7 @@ reasoning behind the durable design choices, see
 
 Every claim here is grounded in the source tree. Capability *maturity* (production-grade
 positioning, fidelity, what is reduced-order vs full-fidelity, and what is fail-closed) is
-governed by the dedicated evidence artifacts — see [Evidence and validation](#evidence-and-validation)
+governed by the dedicated evidence artifacts — see [Evidence and validation](#9-evidence-and-validation)
 — not by this map. Where a model is reduced-order or a path is dormant, this document says so.
 
 ---
@@ -29,7 +29,7 @@ governed by the dedicated evidence artifacts — see [Evidence and validation](#
 a distinct surface; the boundaries are explicit contracts rather than copied code.
 
 | Repository | Role | Owns |
-|---|---|---|
+| --- | --- | --- |
 | **`scpn-fusion-core`** (this repo) | **Physics-solver laboratory** | Broad physics kernels, numerical formulation, external-code validation campaigns, facility-data integration, Rust + GPU solver paths, 3D / stellarator / VMEC / free-boundary internals, neural-physics training, and the Petri→SNN control-compiler internals. |
 | `scpn-control` | Control-grade integration + facade | Bounded public control APIs, NMPC / controller-loop integration, replay/campaign metadata, HIL / CODAC / EPICS / WebSocket safety boundaries, traceable claim surfaces. Ports/wraps the control-loop subset of FUSION's physics. |
 | `scpn-quantum-control` | Quantum + phase-dynamics research | Quantum disruption classifiers, Qiskit/PennyLane execution, quantum Kuramoto/UPDE variants. |
@@ -50,7 +50,7 @@ multi-backend dispatch floor**, with a self-auditing validation layer. The
 generated capability manifest is the count source of truth for package, Rust,
 test, documentation, and workflow surfaces.
 
-```
+```text
                             ┌──────────────────────────── ENTRY POINTS ───────────────────────────┐
                             │  CLI (scpn-fusion, 27 modes)   ·   scpn-dashboard (Streamlit)        │
                             └──────────────────────────────────┬──────────────────────────────────┘
@@ -98,7 +98,7 @@ fail-closed and bypass fallback.
 
 A `BackendTier` priority enum orders accelerators fastest→slowest:
 
-```
+```text
 RUST (0) → GPU (1) → MOJO (2) → JULIA (3) → GO (4) → JAX (5) → NUMPY (6)
 ```
 
@@ -115,7 +115,7 @@ Rust-only extension symbols without a NumPy floor are resolved through
 **Currently registered tiers (verified):**
 
 | Kernel | Optional/native tier | NumPy tier | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `equilibrium_kernel` (class) | `RustAcceleratedKernel` | `FusionKernel` | drop-in swap; Grad-Shafranov solve |
 | `hall_mhd_discovery` (class) | `PyHallMHD` | `HallMHD` | reconciled reduced Hall-MHD; statistically equivalent seeded trajectories |
 | `shafranov_bv` | ✓ | ✓ | bit-exact parity |
@@ -152,7 +152,7 @@ on a discrete adapter the wgpu tier runs the identical 200-sweep workload 11.8x
 ### 3.2 Rust acceleration layer (`scpn-fusion-rs/`, 13 crates)
 
 | Crate | Responsibility | Backs (Python) |
-|---|---|---|
+| --- | --- | --- |
 | `fusion-types` | config / error / state / constants | (error conversion) |
 | `fusion-math` | FFT, multigrid, GMRES, SOR, Chebyshev, tridiagonal, interpolation, AMR, IGA, symplectic | `multigrid_vcycle` |
 | `fusion-core` | Grad-Shafranov kernel, equilibrium, current diffusion, transport, X-point, inversion, particles | `PyFusionKernel`, `PyTransportSolver`, `PyInverseSolver`, particle/Boris fns |
@@ -240,7 +240,7 @@ Python/Rust paths are the default.
 The repository can ingest the following external formats:
 
 | Format | Module(s) | Content |
-|---|---|---|
+| --- | --- | --- |
 | **GEQDSK / EQDSK** (EFIT) | `core/eqdsk.py`, `io/tokamak_archive_profiles` | poloidal flux ψ(R,Z), 1-D profiles (fpol, pres, q, pprime, ffprime), boundary/limiter |
 | **IMAS IDS (JSON)** | `io/imas_connector*` (facade + common/equilibrium/transport/digital_twin/storage) | equilibrium, core_profiles, core_transport, summary IDS structures |
 | **OMAS** (optional) | `io/imas_connector_omas` | bridge to ITER OMAS equilibrium and core-profile data structures (gated, soft import) |
@@ -261,7 +261,7 @@ contract is documented in
 ## 5. Outputs (emit seam)
 
 | Format | Producer | Content |
-|---|---|---|
+| --- | --- | --- |
 | **IMAS IDS (JSON)** | `io/imas_connector_storage.write_ids`, `validation/torax_imas_interchange.py` | serialized equilibrium/core_profiles/summary/core_transport IDS, including the tracked TORAX basic-config `core_profiles` fixture |
 | **GEQDSK** | `core/eqdsk.write_geqdsk` | EFIT-format equilibrium |
 | **Canonical JSON magnetic archive envelope** | `io/mast_magnetic_archive*` | complete FAIR-MAST object/array/archive-grid evidence with source and producer digests and review-only authority |
@@ -277,6 +277,7 @@ contract is documented in
 ## 6. Subsystem map (`core/`, `control/`, `diagnostics/`, `nuclear/`, `engineering/`)
 
 ### 6.1 Equilibrium
+
 - **`fusion_kernel.py` — `FusionKernel`**: non-linear **free-boundary Grad-Shafranov** solver,
   Picard iteration with under-relaxation; inner elliptic solves via Jacobi / SOR / **geometric
   multigrid V-cycle** (`fusion_kernel_iterative_solver` + `multigrid_solve`, Rust-parity).
@@ -300,6 +301,7 @@ contract is documented in
   `fieldline_3d` (tracing/Poincaré), `vmec_lite` (reduced-order spectral), `stellarator_geometry`.
 
 ### 6.2 Transport
+
 - **`integrated_transport_solver.py` — `IntegratedTransportSolver`**: 1.5-D transport orchestration;
   Rust tier (`PyTransportSolver`) with Python mixin fallback. Closures: TGLF (external),
   **QLKNN / neural** (`neural_transport`, MLP surrogate) with **out-of-distribution escalation**
@@ -330,6 +332,7 @@ contract is documented in
   `current_diffusion`, `current_drive` (ECCD/NBI), `blob_transport`.
 
 ### 6.3 Stability, disruption, FRC, edge
+
 - **MHD stability** (`stability_mhd` + `stability_mhd_extended`, `ballooning_solver`,
   `alfven_eigenmodes`, `ntm_dynamics`, `locked_mode`): seven criteria — Mercier, ballooning
   (ODE shooting), Kruskal-Shafranov, Troyon, NTM (Modified Rutherford), RWM, peeling-ballooning —
@@ -346,6 +349,7 @@ contract is documented in
   `divertor_thermal_sim`, `marfe`, `lh_transition`, `scaling_laws` IPB98(y,2)).
 
 ### 6.4 Control (`control/`)
+
 - **Classical / optimal**: H-infinity (`h_infinity_controller`), μ-synthesis (`mu_synthesis`),
   constrained NMPC (`nmpc_controller`, `fusion_nmpc_jax`), super-twisting sliding-mode
   (`sliding_mode_vertical`), gain-scheduled PID (`gain_scheduled_controller`), fault-tolerant
@@ -368,6 +372,7 @@ contract is documented in
   embedded LIF), CODAC/EPICS interface (`codac_interface`), state estimator (EKF), RZIP vertical model.
 
 ### 6.5 Diagnostics, nuclear, engineering
+
 - **`diagnostics/`**: forward models (interferometer, neutron, Thomson, ECE, soft X-ray,
   bolometer, CXRS), `synthetic_sensors` (magnetics/bolometer/interferometer), `tomography`
   (lsq_linear / SART / ridge inversion).
@@ -386,7 +391,7 @@ engine**.
 
 ### 7.1 Compilation pipeline (`scpn/`)
 
-```
+```text
 control spec
   → StochasticPetriNet  (structure.py)        places + transitions + arcs → sparse (W_in, W_out)
                                               + boundedness / liveness / topology verification
@@ -407,6 +412,7 @@ The runtime activation/marking/sampling kernels have a Rust fast-path
 `core/_multi_compat.py`) with a NumPy floor.
 
 ### 7.2 Phase-synchronisation engine (`phase/`)
+
 - **`kuramoto.py`**: Kuramoto-Sakaguchi mean-field step with an exogenous global driver Ψ;
   order parameter, Lyapunov V and exponent.
 - **`upde.py` + `knm.py` + `plasma_knm.py`**: multi-layer Unified Phase Dynamics with an
@@ -483,6 +489,7 @@ neuromorphic dependency).
 ## 9. Evidence and validation
 
 Self-auditing is a first-class architectural layer, not an afterthought:
+
 - `validation/` holds ~30 `benchmark_*.py` scripts and **152 generated reports** (`validation/reports/`,
   JSON + Markdown pairs) covering equilibrium parity (FreeGS), transport conservation, disruption
   replay/transfer, EPED domain contracts, FRC acceptance gates, end-to-end latency, and more.
@@ -514,7 +521,7 @@ unreviewed deployment claim in another repository.
 ### 10.1 Responsibility matrix
 
 | Boundary | FUSION owns | Sibling owns | Shared contract |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Solver-to-control | Physics kernels, solver configuration, accepted/blocked validation reports, backend dispatch telemetry | Control facade, replay campaign shape, controller safety envelope, HIL/CODAC/EPICS/WebSocket integration | Imported solver subset, deterministic replay metadata, report status, and claim boundary |
 | Solver-to-MIF | FRC equilibrium, Faraday recovery, pulsed-compression solver seams, and their evidence gates | Magneto-inertial workflow orchestration, pulsed-system kinematics, RTL/hardware-adjacent paths | FRC public symbols and validation status without duplicated solver mathematics |
 | Classical-to-quantum | Classical phase/disruption feature contracts and local evidence | Quantum circuit/model execution, quantum-specific benchmarks, hardware-provider metadata | Feature schemas, phase/replay inputs, and bounded comparison reports |

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — yamllint configuration
+
+extends: default
+
+rules:
+  document-start: disable
+  line-length:
+    max: 160
+    # A single unbreakable value, such as a pinned wheel URL, may overflow.
+    allow-non-breakable-inline-mappings: true
+  truthy:
+    check-keys: false
+  # The reusable ci-*.yml indent step lists by four spaces, the other workflows by six.
+  indentation:
+    indent-sequences: whatever
+  comments:
+    min-spaces-from-content: 1

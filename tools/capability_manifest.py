@@ -343,7 +343,7 @@ def render_markdown_snapshot(manifest: dict[str, Any]) -> str:
         f"### {manifest.get('project_label', 'Project')} Capability Inventory",
         "",
         "| Surface | Current inventory |",
-        "|---|---:|",
+        "| --- | ---: |",
     ]
     lines.extend(f"| {label} | {value} |" for label, value in rows)
     lines.extend(

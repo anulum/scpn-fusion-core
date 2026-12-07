@@ -122,7 +122,7 @@ reference gates.
 Different readers should not start in the same place:
 
 | Reader | First path | Outcome |
-|---|---|---|
+| --- | --- | --- |
 | New user | `README.md` -> `docs/PROJECT_OVERVIEW.md` -> `docs/sphinx/quickstart.rst` | Understand the product and run a smoke command. |
 | Contributor | `docs/ONBOARDING.md` -> `docs/API_OVERVIEW.md` -> relevant tests | Know where code, docs, and evidence must change together. |
 | Fusion-domain reviewer | `docs/BENCHMARKS.md` -> `validation/reports/` | Verify claim boundaries before citing numbers. |
@@ -132,7 +132,7 @@ Different readers should not start in the same place:
 ## 4. Learn the repository by surface
 
 | Surface | Entry point |
-|---|---|
+| --- | --- |
 | Equilibrium | `docs/sphinx/userguide/equilibrium.rst` |
 | Transport | `docs/sphinx/userguide/transport.rst` |
 | Control | `docs/sphinx/userguide/control.rst` |
@@ -162,7 +162,7 @@ report that states pass, fail, blocked, or diagnostic-only status.
 ## 7. Choose a first contribution path
 
 | Path | First useful task | Evidence expected |
-|---|---|---|
+| --- | --- | --- |
 | Control | Add or harden a deterministic replay scenario | Trace checksum, controller inputs, outputs, and pass/fail criteria |
 | Equilibrium | Improve a GEQDSK or FreeGS comparison row | Source provenance, convention metadata, RMSE/current/axis metrics |
 | Gyrokinetics | Add a same-deck external output candidate | License, checksum, deck hash, converted JSON/NPZ artifact, blocked/accepted status |
@@ -181,7 +181,7 @@ turn it into public capability prose.
 ## 9. Common first-run outcomes
 
 | Outcome | Meaning | Next action |
-|---|---|---|
+| --- | --- | --- |
 | Minimal example converges | The local smoke path works | Continue to the evidence wrapper |
 | `repro --full` says `not_full_fidelity` | The fail-closed ledger is working and external rows remain blocked | Read the row-level blockers; do not relabel them as failures or passes |
 | `RUST_BACKEND` is `False` | Python fallback is active | Build the optional PyO3 extension only if the task needs it |

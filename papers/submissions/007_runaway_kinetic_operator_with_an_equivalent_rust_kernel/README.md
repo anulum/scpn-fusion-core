@@ -13,6 +13,7 @@ after release 4.1.0. The preprint has not been deposited or submitted.
 
 The manuscript shows that the NumPy and Rust implementations of the
 repository's finite-volume runaway-electron kinetic operator are equivalent:
+
 - the distribution, every tendency and the runaway density are bit-identical;
 - the moments agree to rounding.
 

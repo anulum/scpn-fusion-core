@@ -8,7 +8,6 @@ License: GNU AGPL v3 | Commercial licensing available
 
 # 3D Gap Audit and Phase 2 Trajectory Reset
 
-
 ## Context and placement
 
 This page is the operational gap log for the 3D trajectory lane. It records each gap, risk signal, and closure path so execution sequencing remains consistent between planner, code updates, and benchmark gates.
@@ -40,7 +39,7 @@ Conclusion: direction is correct, but work must be split into gated tracks with 
 ## Baseline 3D Gap Status
 
 | Gap ID | Status | Current State | Required Extension |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | G3D-01 | Done | Reduced VMEC-like flux-coordinate interface in `src/scpn_fusion/core/equilibrium_3d.py` | Evolve toward full 3D force-balance closure in later phase |
 | G3D-02 | Done | Reduced 3D field-line and Poincare diagnostics in `src/scpn_fusion/core/fieldline_3d.py` | Evolve toward self-consistent 3D field solve |
 | G3D-03 | Done | Reduced low-order toroidal closure in `scpn-fusion-rs/crates/fusion-core/src/transport.rs` | Evolve to full `(rho, theta, phi)` resolved transport |
@@ -55,7 +54,7 @@ Conclusion: direction is correct, but work must be split into gated tracks with 
 The following requested tasks are retained, but normalized to actual repository paths before execution.
 
 | Requested Path (non-existent) | Normalized Target Path(s) |
-|---|---|
+| --- | --- |
 | `scpn/neuro_symbolic_compiler.py` | `src/scpn_fusion/scpn/compiler.py`, `src/scpn_fusion/scpn/controller.py` |
 | `control/disruption_predictor.rs` | `scpn-fusion-rs/crates/fusion-ml/src/disruption.rs`, `src/scpn_fusion/control/disruption_predictor.py` |
 | `transport/toroidal_closure.rs` | `scpn-fusion-rs/crates/fusion-core/src/transport.rs`, `scpn-fusion-rs/crates/fusion-physics/src/turbulence.rs` |
@@ -67,13 +66,14 @@ The following requested tasks are retained, but normalized to actual repository 
 The following high-impact instruction packs have been normalized to existing repository paths.
 
 | Imported Pack | Canonical Path Mapping |
-|---|---|
+| --- | --- |
 | Control + simulation enhancement pack | `src/scpn_fusion/control/neural_surrogate_mpc.py`, `src/scpn_fusion/control/neuro_cybernetic_controller.py`, `src/scpn_fusion/control/spi_mitigation.py`, `src/scpn_fusion/control/tokamak_digital_twin.py`, `src/scpn_fusion/control/tokamak_flight_sim.py`, `src/scpn_fusion/control/advanced_soc_fusion_learning.py`, `src/scpn_fusion/control/analytic_solver.py`, `src/scpn_fusion/control/director_interface.py`, `src/scpn_fusion/control/disruption_predictor.py`, `src/scpn_fusion/control/fusion_control_room.py`, `src/scpn_fusion/control/fusion_optimal_control.py` |
 | HPC solver enhancement pack | `src/scpn_fusion/hpc/types.h`, `src/scpn_fusion/hpc/solver.cpp`, `src/scpn_fusion/hpc/hpc_bridge.py`, `tests/test_hpc_bridge.py` |
 | Nuclear enhancement pack | `src/scpn_fusion/nuclear/blanket_neutronics.py`, `src/scpn_fusion/nuclear/nuclear_wall_interaction.py`, `src/scpn_fusion/nuclear/pwi_erosion.py`, `src/scpn_fusion/nuclear/temhd_peltier.py`, `src/scpn_fusion/nuclear/__init__.py`, `tests/test_blanket_neutronics.py`, `tests/test_pwi_erosion.py`, `tests/test_temhd_peltier.py` |
 | SCPN compiler enhancement pack | `src/scpn_fusion/scpn/structure.py`, `src/scpn_fusion/scpn/compiler.py`, `src/scpn_fusion/scpn/contracts.py`, `src/scpn_fusion/scpn/controller.py`, `src/scpn_fusion/scpn/artifact.py`, `tests/test_controller.py`, `tests/test_snn_rl_tearing_mode_fault_benchmark.py`, `validation/snn_rl_tearing_mode_fault_benchmark.py` |
 
 Notes:
+
 - Source instruction documents under `src/scpn_fusion/*/Enhancement Plan*.md` are local coordination inputs and are not mirrored to GitHub.
 - Execution queue authority remains local coordination notes under `.coordination/` and is not mirrored in public-facing docs.
 

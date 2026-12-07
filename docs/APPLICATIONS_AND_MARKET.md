@@ -1,6 +1,5 @@
 # Applications and Market Context
 
-
 ## Positioning and readers
 
 This document translates solver and control capabilities into practical deployment contexts. It is intended to help operators, technical buyers, and collaborators interpret what is demonstrably ready versus what still requires parity evidence.
@@ -19,7 +18,7 @@ and a reference-code-backed evidence package.
 ## Primary application areas
 
 | Area | Practical use | Evidence needed before production use |
-|---|---|---|
+| --- | --- | --- |
 | Tokamak control R&D | Prototype controllers, replay campaigns, deterministic stress tests | Facility-specific HIL, actuator contracts, safety review |
 | Solver validation | Compare native kernels against public or partner reference outputs | Same-case decks, thresholds, checksums, grid convergence |
 | Accelerator benchmarking | Measure CPU, Rust, MPI, CUDA, and cloud GPU paths | Reproducible hardware metadata and archived artifacts |
@@ -34,7 +33,7 @@ expensive facility time is used. The strongest commercial value propositions
 are:
 
 | Value proposition | Why it matters |
-|---|---|
+| --- | --- |
 | Faster controller iteration | Teams can test logic, replay faults, and compare runtime behavior before committing to plant-specific integration. |
 | Evidence-backed funding decisions | Blocked rows show exactly which reference runs, licenses, hardware, or datasets are missing. |
 | Accelerator budget clarity | CPU, Rust, CUDA, MPI, and hardware metadata can be separated from unsupported performance prose. |
@@ -66,7 +65,7 @@ converted into a bounded evidence package. These packages are possible today;
 none is a plant-deployment certificate.
 
 | Evaluation package | Partner input | Repository output | Explicitly not included |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Controller replay | Scenario, actuator limits, telemetry schema | Deterministic trace, fault injections, timing taxonomy, pass/fail criteria | Facility authority or certified interlock |
 | Same-case solver comparison | Redistributable deck and trusted reference output | Native result, convention audit, error metrics, checksums, blocked/accepted verdict | A claim that the native solver replaces the reference code |
 | Accelerator study | Hardware target and representative workload | Reproducible CPU/Rust/CUDA/MPI measurements with environment metadata | Extrapolated cluster or plant throughput |
@@ -123,11 +122,10 @@ The repository is not yet full-fidelity end-to-end. Its current public value is
 a broad, inspectable control-and-validation platform with explicit blockers and
 a path to production-grade parity evidence.
 
-
 ## Market value by evidence package
 
 | Evidence package | Why it matters commercially |
-|---|---|
+| --- | --- |
 | Deterministic replay | Makes controller regressions auditable across software and hardware targets. |
 | Reference-solver parity manifests | Lets partners compare native kernels against trusted tools without vague claims. |
 | Formal proof artifacts | Creates a path toward safety-assurance arguments for high-consequence control software. |

@@ -60,7 +60,7 @@ command was not retained. File hashes bind the published arrays directly.
 `(10000, 16384)` and each row reshapes to a `128 x 128` flux field.
 
 | Index | Feature | Cohort role | Variation |
-|---:|---|---|---|
+| ---: | --- | --- | --- |
 | 0 | encoded plasma current | sampled input | 10,000 unique values |
 | 1 | `B_T` | fixed descriptor | constant 5.3 T |
 | 2 | `R_axis` | post-solve value | 36 grid values |
@@ -163,7 +163,7 @@ python tools/train_iter_surrogate.py \
 The selected epoch-10,000 model reports:
 
 | Held-out metric | Value |
-|---|---:|
+| --- | ---: |
 | Mean relative L2 | 3.0502% |
 | P95 relative L2 | 6.8996% |
 | Maximum relative L2 | 16.1436% |

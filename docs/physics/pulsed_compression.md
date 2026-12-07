@@ -1,6 +1,5 @@
 # MIF/FRC pulsed compression
 
-
 ## Context and scope
 
 This note captures the current pulsed-compression modeling contract in the project, including active assumptions, module coverage, and links to the validation commands that keep results reproducible.
@@ -150,9 +149,9 @@ Rust:
 
 ```rust
 use fusion_physics::compression::{
-	    run_pulsed_compression,
-	    run_voltage_driven_pulsed_compression,
-	    pulsed_compression_trajectory_diagnostics,
+    run_pulsed_compression,
+    run_voltage_driven_pulsed_compression,
+    pulsed_compression_trajectory_diagnostics,
     CoilGeometry,
     PulsedCompressionConfig,
     PulsedCompressionState,

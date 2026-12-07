@@ -19,7 +19,7 @@ and duplicate definitions fail. Valid quoted, dotted and inline table syntax
 has the same meaning as a normal table. There is no default permeability.
 
 | Fields | Units and admitted values |
-|---|---|
+| --- | --- |
 | `R_min`, `R_max` | metres; finite, `0 < R_min < R_max` |
 | `Z_min`, `Z_max` | metres; finite, `Z_min < Z_max` |
 | `Ip_target` | amperes; finite, including negative and zero current |
@@ -44,7 +44,7 @@ to stderr and emits no flux CSV. A numerical failure also fails; it never
 produces successful nonfinite CSV. Valid output has `NZ` rows and `NR` columns.
 
 | Language | Public loader / solver |
-|---|---|
+| --- | --- |
 | Python | `physical_case.case_from_toml`, `GradShafranovCase`, `jax_gs_solver.gs_solve_np` |
 | Go | `gssolver.CaseFromTOML`, `gssolver.Case`, `gssolver.Solve` |
 | Julia | `case_from_toml`, `GradShafranovCase`, `solve_grad_shafranov` |
@@ -113,7 +113,7 @@ strict public full solve. Internal native fixed-cycle kernel callers may retain
 typed interface; this does not alter the public Python contract.
 
 | Outcome | Public Python result |
-|---|---|
+| --- | --- |
 | Wrong delivered kind/dtype | `TypeError` |
 | Invalid domain, shape, geometry or address-space product | `ValueError` |
 | Accepted inputs cause nonfinite numerical arithmetic | `RuntimeError` |

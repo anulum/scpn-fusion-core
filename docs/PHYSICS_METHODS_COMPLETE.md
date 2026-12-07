@@ -8,7 +8,6 @@
 
 # SCPN Fusion Core — Physics Methods Reference
 
-
 ## Purpose
 
 This file is the consolidated index of implemented physics methods. It is for contributors aligning method selection, supported fidelity levels, and expected next validation steps.
@@ -39,7 +38,7 @@ where $\hat\psi = (\psi - \psi_{\rm axis})/(\psi_{\rm bdry} - \psi_{\rm axis})$.
 **Key files:**
 
 | File | Role |
-|:---|:---|
+| :--- | :--- |
 | `core/fusion_kernel.py` | 2D GS finite-difference solver, vacuum field, X-point finder |
 | `core/force_balance.py` | Newton-Raphson PF3/PF4 coil-current solver for 2D radial force-balance configs |
 | `core/analytic_solver.py` | Solov'ev analytic equilibrium (test and initialisation) |

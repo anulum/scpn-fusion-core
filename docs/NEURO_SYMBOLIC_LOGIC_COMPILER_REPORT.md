@@ -1,6 +1,5 @@
 # SCPN Fusion Core: Neuro-Symbolic Logic Compiler
 
-
 ## Report scope
 
 This report summarizes the neuro-symbolic compiler lane and records what parts are validated, what is experimental, and what remains to be promoted through parity or external validation contracts.
@@ -16,8 +15,8 @@ formal claims tied to controller artifacts and parity checks.
 **Author:** Miroslav Sotek,
 **Date:** February 10, 2026
 **CopyRights:** © 1998–2026 Miroslav Šotek. All rights reserved.
-**Contact us:** www.anulum.li protoscience@anulum.li
-**ORCID** https://orcid.org/0009-0009-3560-0851
+**Contact us:** [www.anulum.li](https://www.anulum.li) <protoscience@anulum.li>
+**ORCID** <https://orcid.org/0009-0009-3560-0851>
 **License** GNU AFFERO GENERAL PUBLIC LICENSE v3
 **Comercial Licensing** Available
 
@@ -31,7 +30,7 @@ formal claims tied to controller artifacts and parity checks.
 
 - [1. Executive Summary](#1-executive-summary)
 - [2. The Problem: Why a Neuro-Symbolic Logic Compiler?](#2-the-problem-why-a-neuro-symbolic-logic-compiler)
-  - [2.1 The Symbolic–Subsymbolic Gap](#21-the-symbolic-subsymbolic-gap)
+  - [2.1 The Symbolic–Subsymbolic Gap](#21-the-symbolicsubsymbolic-gap)
   - [2.2 The Fusion Reactor Control Problem](#22-the-fusion-reactor-control-problem)
   - [2.3 Why Petri Nets?](#23-why-petri-nets)
   - [2.4 Why Stochastic Computing?](#24-why-stochastic-computing)
@@ -114,7 +113,7 @@ Petri Nets are a natural formalism for concurrent, event-driven systems. They we
 Key properties that make them ideal for fusion control:
 
 | Property | Benefit for Fusion Control |
-|----------|---------------------------|
+| ---------- | --------------------------- |
 | **Formal semantics** | Control policies can be mathematically verified before deployment |
 | **Concurrency** | Multiple transitions can fire simultaneously, modelling parallel actuator commands |
 | **State explosion avoidance** | Continuous token densities (stochastic variant) avoid the exponential state-space of discrete Petri Nets |
@@ -129,7 +128,7 @@ The **stochastic** variant used here extends classical Petri Nets by allowing co
 Stochastic computing (SC) represents values as the probability of a 1-bit in a random bitstream. The fundamental advantage is operational simplicity:
 
 | Operation | Binary Logic | Stochastic Logic | Gate Reduction |
-|-----------|-------------|-----------------|----------------|
+| ----------- | ------------- | ----------------- | ---------------- |
 | Multiplication | ~300 gates | 1 AND gate | 300x |
 | Scaled Addition | ~100 gates | 1 MUX | 33x |
 | Division | ~500 gates | ~10 gates | 50x |
@@ -149,7 +148,7 @@ The entire W_in @ marking matrix-vector product becomes: **encode → AND → po
 
 ### 3.1 High-Level Pipeline
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                    HUMAN-AUTHORED SPECIFICATION                      │
 │                                                                     │
@@ -207,7 +206,7 @@ This is the central insight of the compiler. In a classical Petri Net, tokens ar
 **Therefore: tokens ARE bitstreams.**
 
 | Petri Net Concept | Stochastic Computing Equivalent |
-|-------------------|---------------------------------|
+| ------------------- | --------------------------------- |
 | Place with density 0.7 | Bitstream with P(bit=1) = 0.7 |
 | Place with density 1.0 | All-ones bitstream |
 | Place with density 0.0 | All-zeros bitstream |
@@ -263,7 +262,7 @@ This separation is intentional: `W_in` governs **firing conditions** (consumptio
 The builder enforces structural correctness at definition time:
 
 | Rule | Error Message | Rationale |
-|------|---------------|-----------|
+| ------ | --------------- | ----------- |
 | No duplicate node names | `"Node 'X' already exists"` | Prevents ambiguous arc references |
 | Arcs connect Place ↔ Transition only | `"Place<->Transition"` | Enforces bipartite graph structure |
 | Source and target must exist | `"Unknown node"` | Prevents dangling arcs |
@@ -302,7 +301,7 @@ StochasticLIFNeuron(
 
 The critical configuration choice is `tau_mem=1e6`. In the LIF update equation:
 
-```
+```text
 dv = -(v - v_rest) × (dt / tau_mem) + R × I × dt
 ```
 
@@ -312,7 +311,7 @@ This is intentional. The Petri Net transition semantics are instantaneous: a tra
 
 **Step 3 — Pre-encode weight bitstreams.** Each element of W_in and W_out is independently encoded as a Bernoulli bitstream of length L (default 1024) and packed into uint64 words:
 
-```
+```text
 W_in[t, p] = 0.7  →  generate_bernoulli_bitstream(0.7, 1024)
                    →  [1,0,1,1,1,0,1,1,...] (1024 uint8 bits)
                    →  pack_bitstream(bits) → [uint64, uint64, ..., uint64] (16 words)
@@ -330,7 +329,7 @@ The `CompiledNet` dataclass is the output of compilation and the input to runtim
 
 **`dense_forward(W_packed, input_probs)`** — The stochastic path:
 
-```
+```text
 For each input j:
     bits_j = generate_bernoulli_bitstream(input_probs[j], L)
     packed_j = pack_bitstream(bits_j)
@@ -349,7 +348,7 @@ This computes the stochastic estimate of `W @ input_probs`. The expected value e
 
 **`lif_fire(currents)`** — Threshold detection:
 
-```
+```text
 For each transition i:
     neuron[i].reset_state()         # v = 0
     fired[i] = neuron[i].step(current[i])  # 1 if current ≥ threshold, else 0
@@ -361,7 +360,7 @@ When sc_neurocore is absent, uses the explicit numpy threshold reference path: `
 
 A key design goal is that the compiler works with or without sc_neurocore:
 
-```
+```text
                     ┌─────────────────────────────┐
                     │     StochasticPetriNet       │
                     │       (always works)         │
@@ -409,13 +408,13 @@ Additionally, each transition t_j has a threshold θ_j ∈ ℝ₊.
 
 Given marking **m** ∈ [0, 1]^n, the activation vector **a** ∈ ℝ^k is:
 
-```
+```text
 a = W_in · m
 ```
 
 In the stochastic path, this is computed as:
 
-```
+```text
 For each j ∈ {1, ..., n}:
     B_j ~ Bernoulli(m_j, L)     — L-bit random stream with P(1) = m_j
     B_j^packed = pack(B_j)      — ceil(L/64) uint64 words
@@ -426,13 +425,13 @@ For each i ∈ {1, ..., k}:
 
 **Expected value:**
 
-```
+```text
 E[a_i] = Σ_j W_in[i,j] × m_j = (W_in · m)_i
 ```
 
 **Variance:**
 
-```
+```text
 Var(a_i) ≤ Σ_j W_in[i,j]² × m_j × (1 - m_j) / L
 ```
 
@@ -442,14 +441,14 @@ For L = 1024, the standard deviation of each activation element is bounded by ap
 
 The firing vector **f** ∈ {0, 1}^k is:
 
-```
+```text
 f_i = 1   if a_i ≥ θ_i
 f_i = 0   otherwise
 ```
 
 Implemented via LIF neurons with tau_mem → ∞ (no leak):
 
-```
+```text
 v ← 0                    (reset)
 v ← v + R × a_i × dt    (integrate: v = a_i since R=1, dt=1)
 f_i ← (v ≥ v_threshold)  (fire check)
@@ -459,18 +458,19 @@ f_i ← (v ≥ v_threshold)  (fire check)
 
 The state update follows the standard Petri Net firing rule, extended to continuous densities:
 
-```
+```text
 m' = clip(m - W_in^T · f + W_out · f,  0,  1)
 ```
 
 Where:
+
 - **W_in^T · f** is the consumption: tokens removed from input places of firing transitions
 - **W_out · f** is the production: tokens added to output places of firing transitions
 - **clip(·, 0, 1)** ensures densities remain in the valid bitstream probability range
 
 **Token conservation** holds when the net is conservative (every transition consumes and produces the same total weight):
 
-```
+```text
 Σ_p m'_p = Σ_p m_p   iff   1^T W_out = 1^T W_in^T   (column sums equal)
 ```
 
@@ -485,7 +485,7 @@ This property is verified in the test suite over 30 steps.
 The compiler imports sc_neurocore as a library without modification. The following primitives form the complete interface:
 
 | Primitive | Source Module | Role in Compiler |
-|-----------|--------------|------------------|
+| ----------- | -------------- | ------------------ |
 | `StochasticLIFNeuron` | `sc_neurocore.neurons.stochastic_lif` | Threshold detector per transition. Configured with tau_mem=1e6 (no leak), noise_std=0 (deterministic), resistance=1 (unity gain). |
 | `generate_bernoulli_bitstream(p, L, rng)` | `sc_neurocore.utils.bitstreams` | Generates L-bit stream with P(1) = p. Used to encode token densities and (at compile time) weight values. |
 | `bitstream_to_probability(bits)` | `sc_neurocore.utils.bitstreams` | Decodes bitstream to scalar: `mean(bits)`. Available for debugging. |
@@ -515,7 +515,7 @@ This flag gates all stochastic-path code. The `CompiledNet` dataclass stores `W_
 ### 6.3 Performance Characteristics
 
 | Operation | Float Path | Stochastic Path (L=1024) |
-|-----------|-----------|--------------------------|
+| ----------- | ----------- | -------------------------- |
 | Weight encoding | 0 (no precomputation) | O(nT × nP × L) at compile time |
 | Forward pass (per step) | O(nT × nP) matmul | O(nT × nP × L/64) AND+popcount |
 | Threshold detection | O(nT) comparison | O(nT) LIF step |
@@ -537,7 +537,7 @@ For small nets (nP, nT < 100), the float path is faster on CPU. The stochastic p
 The test suite (`tests/test_scpn_compiler.py`, 356 lines) is organised into three classes:
 
 | Class | Tests | Scope |
-|-------|-------|-------|
+| ------- | ------- | ------- |
 | `TestStochasticPetriNet` | 16 | Packet A: builder API, matrix shapes, sparsity patterns, validation errors |
 | `TestFusionCompiler` | 12 | Packet B: compiled artifacts, LIF config, packed shapes, forward passes |
 | `TestCyclicFlow` | 4 | Integration: 10-step cycle, 30-step token conservation, edge cases |
@@ -548,7 +548,7 @@ Tests requiring sc_neurocore are decorated with `@pytest.mark.skipif(not _HAS_SC
 
 The canonical verification uses a 3-place, 3-transition cyclic Petri Net modelling a traffic light:
 
-```
+```text
 Places:      Red (1.0)    Green (0.0)    Yellow (0.0)
 Transitions: T_r2g (θ=0.5)  T_g2y (θ=0.5)  T_y2r (θ=0.5)
 
@@ -558,7 +558,7 @@ Arcs (output):  T_r2g → Green, T_g2y → Yellow, T_y2r → Red
 
 **Expected W_in** (which place each transition reads):
 
-```
+```text
          Red  Green  Yellow
 T_r2g  [ 1.0   0.0    0.0 ]
 T_g2y  [ 0.0   1.0    0.0 ]
@@ -567,7 +567,7 @@ T_y2r  [ 0.0   0.0    1.0 ]
 
 **Expected W_out** (which place each transition writes):
 
-```
+```text
          T_r2g  T_g2y  T_y2r
 Red    [  0.0    0.0    1.0 ]
 Green  [  1.0    0.0    0.0 ]
@@ -577,7 +577,7 @@ Yellow [  0.0    1.0    0.0 ]
 **Expected state evolution** (verified over 10 steps):
 
 | Step | Red | Green | Yellow | Transition Fired |
-|------|-----|-------|--------|------------------|
+| ------ | ----- | ------- | -------- | ------------------ |
 | 0 | 1.0 | 0.0 | 0.0 | — |
 | 1 | 0.0 | 1.0 | 0.0 | T_r2g |
 | 2 | 0.0 | 0.0 | 1.0 | T_g2y |
@@ -589,7 +589,7 @@ The cycle is exact for the float path. Token mass is conserved at 1.0 across all
 
 ### 7.3 Test Results Summary
 
-```
+```text
 tests/test_scpn_compiler.py  ....  32 passed in 6.24s
 
 TestStochasticPetriNet:
@@ -625,7 +625,7 @@ TestCyclicFlow:
 The Logic Compiler creates a **Layer 2 controller** in the SCPN-Fusion-Core architecture. The Comprehensive Study (Part IV, Sections 20–23) establishes four deployment stages for neuromorphic control:
 
 | Stage | Platform | Latency | Status |
-|-------|----------|---------|--------|
+| ------- | ---------- | --------- | -------- |
 | 1. Software simulation | Python/Rust | ~1 ms | **Enabled by Packets A & B** |
 | 2. FPGA prototype | Alveo U250 | <1 μs | Enabled once Packets C & D connect to HDL gen |
 | 3. Neuromorphic chip | Loihi 2 / SpiNNaker 2 | <100 ns | Future |
@@ -662,7 +662,7 @@ The neuro-symbolic compilation approach has broader implications beyond fusion:
 ## 9. Design Decisions and Trade-offs
 
 | Decision | Rationale | Trade-off |
-|----------|-----------|-----------|
+| ---------- | ----------- | ----------- |
 | **scipy.sparse CSR** for W_in/W_out | Fusion control nets are typically sparse (each transition reads 1–5 places). CSR is efficient for sparse matrix-vector products. | Dense conversion needed for bitstream encoding (acceptable for nets < 1000 nodes). |
 | **Pre-packed weight bitstreams** | Weight encoding is expensive (O(L) per element). Pre-packing at compile time amortises this cost. | Higher memory: O(nT × nP × L/64) uint64 vs. O(nT × nP) float64. For a 16×16 net with L=1024: 32 KB packed vs. 2 KB float. |
 | **tau_mem = 1e6** (no leak) | Petri Net transitions are memoryless: they fire or don't on each step, with no temporal accumulation. | Cannot model transitions that "build up" over time. This is correct for standard PN semantics; temporal dynamics are the responsibility of the Packet C runtime clock. |
@@ -678,7 +678,7 @@ The neuro-symbolic compilation approach has broader implications beyond fusion:
 ## 10. File Inventory
 
 | File | Lines | Purpose |
-|------|-------|---------|
+| ------ | ------- | --------- |
 | `src/scpn_fusion/scpn/__init__.py` | 20 | Package exports: StochasticPetriNet, FusionCompiler, CompiledNet |
 | `src/scpn_fusion/scpn/structure.py` | 230 | **Packet A** — Builder API, sparse matrix compilation, validation |
 | `src/scpn_fusion/scpn/compiler.py` | 286 | **Packet B** — FusionCompiler, CompiledNet, dual execution paths |
@@ -688,6 +688,7 @@ The neuro-symbolic compilation approach has broader implications beyond fusion:
 **Commit:** `5c3b6d414` on branch `maop-development`
 
 **Dependencies:**
+
 - Required: numpy, scipy
 - Optional: sc_neurocore >= 2.1.0 (for stochastic path)
 - Test: pytest

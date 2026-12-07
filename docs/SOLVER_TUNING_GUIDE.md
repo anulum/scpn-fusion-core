@@ -28,7 +28,7 @@ The equilibrium solver uses under-relaxation to stabilise the nonlinear
 Picard iteration: `Psi = (1 - alpha) * Psi_old + alpha * Psi_new`.
 
 | Value | Behaviour | When to use |
-|-------|-----------|-------------|
+| ------- | ----------- | ------------- |
 | **0.02–0.05** | Very conservative, slow but stable | High-beta plasmas, strongly shaped equilibria, or when the solver diverges at higher values |
 | **0.08–0.12** | Default range (0.1 shipped in all configs) | Most ITER-class and medium-beta scenarios |
 | **0.15–0.25** | Aggressive, converges faster but may oscillate | Low-beta L-mode, small grids (33×33), or when speed matters more than robustness |
@@ -86,7 +86,7 @@ Grad-Shafranov solve instead of producing a controlled convergence failure.
 Recommended values:
 
 | Value | Behaviour | When to use |
-|-------|-----------|-------------|
+| ------- | ----------- | ------------- |
 | **1.0** | Most conservative Gauss-Seidel update | Debugging, difficult shaped cases |
 | **1.2–1.5** | Conservative SOR | Robust default for new validation cases |
 | **1.6–1.8** | Faster convergence on regular grids | Established fixed-boundary or benchmark cases |
@@ -102,7 +102,7 @@ pulls reconstructed profile parameters towards the initial guess when
 measurement data is sparse or noisy.
 
 | Value | Effect | When to use |
-|-------|--------|-------------|
+| ------- | -------- | ------------- |
 | **1e-4** (default) | Minimal regularisation; the solver requires a value > 0 | Clean synthetic data, many well-placed probes (> 16) |
 | **0.001–0.01** | Light regularisation | Moderate noise (SNR > 20 dB), standard probe layouts |
 | **0.01–0.1** | Moderate regularisation | High noise, few probes (8–12), or ill-conditioned geometries |
@@ -157,7 +157,7 @@ Levenberg-Marquardt step.
 ## 5. Grid Resolution vs Speed
 
 | Grid | Use case |
-|------|----------|
+| ------ | ---------- |
 | 33×33 | Quick scoping, parameter sweeps |
 | 65×65 | Standard production |
 | 128×128 | High-fidelity, publication figures |
@@ -184,7 +184,7 @@ Benchmarks").
 The Rust inverse module has two distinct surfaces:
 
 | Surface | Coordinates | Jacobian behavior |
-|---------|-------------|-------------------|
+| --- | --- | --- |
 | `reconstruct_equilibrium` | normalized probe flux | selectable closed-form mtanh or finite difference |
 | `reconstruct_equilibrium_with_kernel` | physical `(R, Z)` probes | full nonlinear forward-solve finite difference |
 
@@ -221,7 +221,7 @@ See [`docs/NEURAL_TRANSPORT_TRAINING.md`](NEURAL_TRANSPORT_TRAINING.md)
 for the full training pipeline. Key choices:
 
 | Parameter | Recommended | Range |
-|-----------|-------------|-------|
+| ----------- | ------------- | ------- |
 | Hidden layer 1 | 64 | 32–128 |
 | Hidden layer 2 | 32 | 16–64 |
 | Activation | tanh | tanh or ReLU |
@@ -241,7 +241,7 @@ inference time from ~5 µs to ~10 µs per point.
 ### Equilibrium diverges (NaN / residual blows up)
 
 | Symptom | Likely cause | Fix |
-|---------|-------------|-----|
+| --------- | ------------- | ----- |
 | NaN after 5–20 iterations | `relaxation_factor` too high for this plasma | Lower to `0.05` or even `0.02` |
 | Residual oscillates (up/down/up) | Under-relaxation fighting strong nonlinearity | Reduce `relaxation_factor` to `0.05`; increase `max_iterations` to 1000 |
 | Converges to wrong equilibrium | Initial vacuum field too far from target | Add more coils or adjust coil currents to give a better initial guess |
@@ -255,7 +255,7 @@ equilibria.
 ### Inverse reconstruction produces unphysical profiles
 
 | Symptom | Likely cause | Fix |
-|---------|-------------|-----|
+| --------- | ------------- | ----- |
 | Parameters hit bounds every iteration | Ill-conditioned Jacobian | Add `tikhonov = 0.01`–`0.1` |
 | One probe dominates the fit | Outlier / malfunctioning sensor | Exclude the probe before fitting; the solver has no robust loss (Section 4) |
 | Reconstruction oscillates between iterations | Underdetermined (too many params, too few probes) | Increase `tikhonov`; reduce `fd_step` if using very large perturbations |
@@ -264,7 +264,7 @@ equilibria.
 ### Transport surrogate gives wrong diffusivities
 
 | Symptom | Likely cause | Fix |
-|---------|-------------|-----|
+| --------- | ------------- | ----- |
 | chi_i = 0 everywhere | `grad_ti` below critical threshold | Check input normalisation (R/L_Ti, not ∇T_i in keV/m) |
 | Discontinuity at threshold | Fallback model uses hard cutoff | Switch to MLP weights (smooth transition) |
 | MLP output is negative | Bad training data | Retrain with clipped targets; or use `output_scale` to enforce positivity |
@@ -272,7 +272,7 @@ equilibria.
 ### Performance is slower than expected
 
 | Symptom | Likely cause | Fix |
-|---------|-------------|-----|
+| --------- | ------------- | ----- |
 | Solve much slower than the measured Rust timings | The compiled extension is not installed, so the Python kernel runs | Build the Rust backend: `maturin develop --release` |
 | Rust solve slower than its benchmark | Debug build (`cargo build` without `--release`) | Always use `--release` for benchmarks |
 | Profile evaluation slow with MLP | Using point-by-point loop instead of `predict_profile()` | Use `predict_profile(rho, te, ti, ne, q, s)` for vectorised batch |
@@ -280,6 +280,7 @@ equilibria.
 ### Recommended starting configurations
 
 **Conservative (never fails):**
+
 ```json
 {
     "solver": {
@@ -291,6 +292,7 @@ equilibria.
 ```
 
 **Production (fast + reliable for ITER-class):**
+
 ```json
 {
     "solver": {
@@ -302,6 +304,7 @@ equilibria.
 ```
 
 **Speed-optimised (parameter sweeps on 33×33):**
+
 ```json
 {
     "solver": {
@@ -317,7 +320,7 @@ equilibria.
 ## Quick Reference Card
 
 | Parameter | Location | Default | Safe range |
-|-----------|----------|---------|------------|
+| ----------- | ---------- | --------- | ------------ |
 | `relaxation_factor` | `solver` JSON | 0.1 | 0.02–0.25 |
 | `tikhonov` | `InverseConfig` | 1e-4 | > 0; 1e-4–1.0 |
 | `damping` | `InverseConfig` | 0.6 | (0, 1] |

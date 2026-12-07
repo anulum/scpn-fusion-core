@@ -48,28 +48,32 @@ Through a multi-dimensional sweep of the design space using the
 candidate:
 
 ### Geometry & Configuration
-*   **Major Radius (R)**: 0.965 m
-*   **Minor Radius (a)**: 0.482 m
-*   **Aspect Ratio (A)**: 2.0
-*   **Plasma Volume**: 4.4 m³
+
+* **Major Radius (R)**: 0.965 m
+* **Minor Radius (a)**: 0.482 m
+* **Aspect Ratio (A)**: 2.0
+* **Plasma Volume**: 4.4 m³
 
 ### Magnetics & Performance
-*   **On-Axis Field ($B_0$)**: 8.1 Tesla
-*   **Peak Coil Field ($B_{max}$)**: 21.6 Tesla
-*   **Fusion Power proxy ($P_{fusion}$)**: 5.3 MW reduced-order scanner output
+
+* **On-Axis Field ($B_0$)**: 8.1 Tesla
+* **Peak Coil Field ($B_{max}$)**: 21.6 Tesla
+* **Fusion Power proxy ($P_{fusion}$)**: 5.3 MW reduced-order scanner output
 
 ### Core Technologies
-1.  **REBCO HTS**: High-Temperature Superconductors [3] allowing for magnetic fields $>20$T.
-2.  **TEMHD Liquid Divertor**: Thermo-Electric Magnetohydrodynamic liquid metal
+
+1. **REBCO HTS**: High-Temperature Superconductors [3] allowing for magnetic fields $>20$T.
+2. **TEMHD Liquid Divertor**: Thermo-Electric Magnetohydrodynamic liquid metal
     divertor model used for the high heat-flux planning assumption ($>90$
     MW/m²); this document does not establish a qualified component.
-3.  **Detached Mode**: Operating in a highly-radiative detached state to protect the first wall.
+3. **Detached Mode**: Operating in a highly-radiative detached state to protect the first wall.
 
 ---
 
 ## 3. Engineering Implications
 
 ### Heat Flux Management
+
 The MVR-0.96 scanner case reports a divertor heat-load proxy of **95.7 MW/m²**.
 This value is a design-pressure signal for concept ranking. It does not
 demonstrate that a liquid lithium or tin divertor can survive the load; it marks
@@ -77,6 +81,7 @@ that any follow-on design would need a separately verified liquid-metal divertor
 materials, control, and safety case.
 
 ### Power Density
+
 The scanner reports a compact, high-power-density candidate relative to large
 tokamak reference scales. Use that comparison only as a trade-study signal; the
 document does not claim deployable modular fusion units.
@@ -86,9 +91,10 @@ document does not claim deployable modular fusion units.
 ## 4. Methodology: The Global Design Scanner
 
 These findings were generated using `global_design_scanner.py`, which evaluates millions of potential configurations against:
-1.  **Physics Constraints**: Beta limit, Greenwald density limit [4], and Lawson criterion.
-2.  **Engineering Constraints**: Magnet current density ($J_{crit}$), shielding thickness, and neutron fluence limits.
-3.  **Economic Constraints**: Normalized cost per MW of fusion power.
+
+1. **Physics Constraints**: Beta limit, Greenwald density limit [4], and Lawson criterion.
+2. **Engineering Constraints**: Magnet current density ($J_{crit}$), shielding thickness, and neutron fluence limits.
+3. **Economic Constraints**: Normalized cost per MW of fusion power.
 
 ---
 

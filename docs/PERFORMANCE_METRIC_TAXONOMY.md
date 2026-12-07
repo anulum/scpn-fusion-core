@@ -42,7 +42,7 @@ changes to algorithm quality.
 ## Control Latency Metrics
 
 | Metric ID | Scope | Includes | Excludes | Current headline value |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `control.pid_kernel_step_us` | Rust PID kernel microbenchmark | PID kernel compute only, when independently timed | Plant integration and complete-shot timing | No current guarantee from the historical stress campaign |
 | `control.historical_shot_amortised_step_us` | Historical complete-shot wall time divided by reported steps | Legacy controller-specific plant and shot-loop execution, aggregated across episodes | Same-work speedup, kernel-only timing and current performance promotion | Rust-PID 0.522531 us P50; Python PID 3431.3758333333335 us P50, on different plants and a non-isolated host |
 | `control.closed_loop_step_us` | End-to-end closed-loop control step | Sensor preprocessing, controller call, actuator lag, and explicitly selected plant update mode | Claims that mix reduced-order surrogate timing with full Grad-Shafranov equilibrium timing | PID p95: 0.023420 ms surrogate mode / 0.033363 ms full mode in `validation/reports/scpn_end_to_end_latency.md` |
@@ -58,7 +58,7 @@ zero-disruption guarantees. A fresh admissible cohort is required for promotion.
 ## Rust Equilibrium Metrics
 
 | Metric ID | Scope | Includes | Excludes | Current local value |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `equilibrium.rust_gs_solve_us` | Full-order Rust Grad-Shafranov equilibrium component | `fusion-core` Picard/SOR or Picard/multigrid solve on the configured grid | Reduced-order flight simulator, Python orchestration, EFIT inverse reconstruction | 412.83 us SOR / 844.59 us multigrid on 33x33 grid |
 | `equilibrium.rust_vacuum_field_us` | Full-order Rust vacuum-field component | Vacuum flux from six ITER-like coils on the configured grid | Plasma current iteration and inverse reconstruction | 139.55 us on 33x33 grid / 488.86 us on 65x65 grid |
 

@@ -194,7 +194,9 @@ jobs:
     - name: Verify distributed CI contracts
       run: |
         python tools/check_ci_workflow_ownership.py
-        python tools/check_definition_docstrings.py tools/check_ci_workflow_ownership.py tools/ci_test_shards.py tools/run_python_preflight.py tests/test_check_ci_workflow_ownership.py tests/test_ci_test_shards.py tests/test_ci_workflow_references.py tests/test_tools_run_python_preflight.py
+        python tools/check_definition_docstrings.py tools/check_ci_workflow_ownership.py tools/ci_test_shards.py tools/run_python_preflight.py \
+          tests/test_check_ci_workflow_ownership.py tests/test_ci_test_shards.py tests/test_ci_workflow_references.py \
+          tests/test_tools_run_python_preflight.py
         mkdir -p "$RUNNER_TEMP/ci-ownership-coverage"
         export COVERAGE_FILE="$RUNNER_TEMP/ci-ownership-coverage/.coverage"
         export COVERAGE_RCFILE="$PWD/tools/ci_workflow_coverage.ini"

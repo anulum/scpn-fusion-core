@@ -8,7 +8,6 @@
 
 # SCPN Fusion Core — Benchmark Comparison
 
-
 ## Benchmark purpose
 
 This comparison page is the contract for reproducible solver and runtime evidence. It separates accepted measurements from blocked lanes so external reference-parity requirements are not silently promoted.
@@ -36,7 +35,7 @@ contracts are actionable, but the solver is not marked full-fidelity until
 same-case external reference artefacts and quantitative comparisons exist.
 
 | Lane | Current status | Reproducibility command |
-|---|---|---|
+| --- | --- | --- |
 | GENE/CGYRO/GS2 nonlinear GK parity | Blocked: missing redistribution-permitted same-deck nonlinear external outputs and native same-case comparisons; the report now exposes both a fail-closed roadmap evidence-surface matrix and an evidence-package matrix covering manifest fields, public provenance/license, source checksums, converted JSON/NPZ artefacts, metadata checksums, native thresholds, grid convergence, and scaling so absent GENE, CGYRO, or GS2 outputs cannot be promoted to parity evidence | `python tools/gk_external_output_parity.py` |
 | Full electromagnetic / Maxwell fidelity | Blocked: compact `A_parallel`/`B_parallel` closure, local source-free Faraday/Ampere-Maxwell evolution, native same-case EM replay thresholds, local compact-EM grid-convergence evidence, and the EM evidence-gate matrix pass; sourced 5D kinetic-current coupling and external same-deck EM parity remain missing | `python validation/benchmark_gk_electromagnetic_fidelity.py` |
 | Production-scale decomposition | Blocked: deterministic radial/toroidal decomposition, reciprocal rank-neighbour graph checks, rank communication contracts, local halo-face integrity, executable local rank-tile reductions, local process-isolated CPU execution, optional real local 2D MPI face-and-corner halo execution, optional CUDA rank-tile reductions, local large-grid CPU evidence over `9,437,184` phase cells, declared distributed halo-volume accounting, explicit distributed scaling gate, and distributed-run acceptance manifest pass; cluster MPI and multi-GPU scaling evidence is missing | `python validation/benchmark_production_decomposition_contract.py` |
@@ -246,7 +245,7 @@ as unavailable: no implementation of the eigen-search exists in those
 languages.
 
 | Case | Unknowns | Assembly p50 | Search p50 | Search backend |
-|---|---:|---:|---:|---|
+| --- | ---: | ---: | ---: | --- |
 | 1-D cylinder 2/1, 200 elements per side | 1598 | 130.9 ms | 197.2 s | LAPACK QZ (dense) |
 | 1-D cylinder 2/1, 60 elements per side | 478 | 67.7 ms | 6.20 s | LAPACK QZ (dense) |
 | 1-D cylinder 2/1, 60 elements per side | 478 | 67.7 ms | 264.0 s | SuperLU + ARPACK |
@@ -349,7 +348,7 @@ iterations, and `omega = 1.3`. These numbers are end-to-end `solve_full`
 GPU timings, including upload, synchronised compute, and download.
 
 | Grid | CPU SOR median | GPU SOR `solve_full` median | Status |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `33x33` | `113.42 us` | `107.52 ms` | CPU faster; GPU launch/readback dominated |
 | `65x65` | `382.96 us` | `106.70 ms` | CPU faster; GPU launch/readback dominated |
 | `129x129` | `1.3942 ms` | `103.33 ms` | CPU faster; GPU launch/readback dominated |
@@ -440,7 +439,7 @@ actuator channels.
 Current taskset-affinity sensor-to-control rows:
 
 | Lane | Status | p50 loop | p95 loop | p99 loop | Boundary |
-|---|---|---:|---:|---:|---|
+| --- | --- | ---: | ---: | ---: | --- |
 | Python CPU | measured | `0.041568 ms` | `0.076077 ms` | `0.100267 ms` | `taskset_affinity_shared_workstation_cores` on CPUs `10,11` |
 | Rust native | measured | `0.023582 ms` | `0.030349 ms` | `0.034881 ms` | inherited taskset affinity in local release binary |
 | CUDA GPU | measured | `1.562348 ms` | `1.911913 ms` | `2.103508 ms` | shared, unreserved NVIDIA GeForce GTX 1070 Ti; local CuPy/CUDA path |
@@ -458,13 +457,13 @@ HIL rig, FPGA bitstream, plant CODAC, or actuator hardware timing claim.
 Simulated HIL sensor-to-actuator scaffold:
 
 | Hardware status | Actuators | p50 | p95 | p99 | Status |
-|---|---:|---:|---:|---:|---|
+| --- | ---: | ---: | ---: | ---: | --- |
 | simulated_host_adc_dac_loop | `256` | `209.979000 us` | `273.154650 us` | `336.719570 us` | pass |
 
 Actuator-count scaling through the competitor-relevant `>200` channel surface:
 
 | Actuators | CPU p95 | Rust p95 | CUDA p95 | Measured lanes |
-|---:|---:|---:|---:|---:|
+| ---: | ---: | ---: | ---: | ---: |
 | `2` | `0.138533 ms` | `0.032018 ms` | `1.692250 ms` | `3` |
 | `16` | `0.112619 ms` | `0.040907 ms` | `2.004491 ms` | `3` |
 | `64` | `0.228114 ms` | `0.053792 ms` | `1.632200 ms` | `3` |
@@ -474,7 +473,7 @@ Actuator-count scaling through the competitor-relevant `>200` channel surface:
 Reduced-order predictive-horizon timing:
 
 | Horizon | p95 forecast | p95 real-time factor | Status |
-|---:|---:|---:|---|
+| ---: | ---: | ---: | --- |
 | `50 ms` | `0.967393 ms` | `51.685x` | pass |
 | `100 ms` | `1.862350 ms` | `53.696x` | pass |
 
@@ -503,7 +502,7 @@ certified fault tolerance, certified REBCO/HTS quench protection, validated
 direct-energy conversion, finite-element analysis, or plant qualification.
 
 | Scenario | Status | Response | Evidence boundary |
-|---|---|---:|---|
+| --- | --- | ---: | --- |
 | vertical_excursion_vde | measured reduced-order pass | `0.150 s` | task14 fail-safe dropout replay |
 | disruption_risk_spike | measured reduced-order pass | `0.100 s` | task13 disruption-policy recovery replay |
 | sensor_dropout_noise | measured reduced-order pass | `0.250 s` | task14 diagnostics plus FDI monitor |
@@ -518,7 +517,7 @@ direct-energy conversion, finite-element analysis, or plant qualification.
 Key measured diagnostics:
 
 | Diagnostic | Value | Gate |
-|---|---:|---:|
+| --- | ---: | ---: |
 | first FDI sensor detection | `0.250 s` | `<= 0.300 s` |
 | actuator failover application | `0.420 s` | `<= 0.450 s` |
 | fault-controller max command L1 | `0.879` | `<= 3.250` |
@@ -534,7 +533,7 @@ Key measured diagnostics:
 | ELM cycles to fatigue | `1869515` | `>= 1000` |
 
 | Benchmark | Median |
-|---|---:|
+| --- | ---: |
 | `picard_gs_solve/sor_33x33` | `194.08 us` |
 | `picard_multigrid_solve/multigrid_33x33` | `408.26 us` |
 | `vacuum_field_33x33_6coils` | `73.153 us` |
@@ -592,7 +591,7 @@ not a speedup or isolated throughput claim. Go/Rust compilation is excluded;
 native CLI process startup is included.
 
 | Grid | Python | Go | Rust | Julia | Lean |
-|---|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: |
 | `17x17` | `66.153 ms` | `234.529 ms` | `19.471 ms` | `48760.162 ms` | `31566.578 ms` |
 
 The largest relative interior L2 difference from the independent NumPy solve
@@ -609,7 +608,7 @@ process invocation cost for CLI implementations, so Julia and Lean are
 startup-dominated in this mode.
 
 | Grid | Python | Go | Rust | Julia | Lean |
-|---|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: |
 | `17x17` | `1.983 ms` | `1.771 ms` | `1.257 ms` | `1387.005 ms` | `2145.238 ms` |
 | `33x33` | `2.393 ms` | `2.761 ms` | `1.527 ms` | `990.421 ms` | `645.246 ms` |
 | `65x65` | `4.030 ms` | `10.574 ms` | `3.018 ms` | `997.984 ms` | `670.504 ms` |
@@ -632,7 +631,7 @@ Julia by running `100` solves in a single long-lived process after `5`
 warm-up solves on the `65x65` case.
 
 | Language | Median | P95 |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Rust | `1.302658 ms` | `1.878885 ms` |
 | Julia | `1.663381 ms` | `3.752034 ms` |
 | Python | `3.680793 ms` | `4.109378 ms` |
@@ -650,7 +649,7 @@ synchronised `solve()` calls separately from a final download. This isolates
 GPU compute dispatch from per-run host/device transfer.
 
 | Grid | Runs | Persistent solve median | Persistent solve P95 | Final download |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | `129x129` | `100` | `0.760128 ms` | `2.940710 ms` | `0.053754 ms` |
 | `257x257` | `100` | `0.764012 ms` | `2.897592 ms` | `0.165949 ms` |
 | `513x513` | `50` | `0.861687 ms` | `3.009115 ms` | `0.343303 ms` |
@@ -663,7 +662,7 @@ The persistent-buffer result is the correct GPU throughput baseline. The
 CUDA-enabled JAX was installed and detected one `CudaDevice(id=0)`.
 
 | Case | NumPy elapsed | JAX/CUDA elapsed | Converged |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | `krook` | `0.055328 s` | `10.502120 s` | true |
 | `sugama` | `0.183470 s` | `2.906506 s` | true |
 | `sugama_electromagnetic_kinetic` | `0.113491 s` | `3.071873 s` | true |
@@ -675,7 +674,7 @@ required before any CUDA throughput claim.
 ### Equilibrium reconstruction gates
 
 | Contract | Status | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | Free-boundary coil/vacuum benchmark | PASS | `validation/reports/free_boundary_benchmark.json` |
 | Solov'ev manufactured-source FreeGS fallback | PASS | `artifacts/freegs_benchmark.json` on the GPU host |
 | Legacy raw GEQDSK strict FreeGS backend comparison | FAIL | FreeGS 0.8.2 scalar-derivative compatibility was patched in the benchmark harness; this older raw-GEQDSK benchmark now reaches FreeGS solve setup but still fails with no O-points or Picard non-convergence in all five configured cases. This is separate from the accepted public FreeGS strict-parity gate below. |
@@ -1024,7 +1023,7 @@ remain blocked.
 ## Solver Performance
 
 | Metric | SCPN Fusion Core (Rust) | SCPN (Python) | TORAX | DIII-D (PCS) |
-|--------|------------------------|---------------|-------|---------|
+| -------- | ------------------------ | --------------- | ------- | --------- |
 | **Control loop freq** | Metric-scoped controller-loop evidence; not physical HIL, FPGA, CODAC, or actuator-hardware timing | 100 Hz | 50 Hz | 4–10 kHz (physics loops) |
 | **Step compute time** | See `control.closed_loop_step_us` and `control.pid_kernel_step_us` in the taxonomy | 10 ms | ~1 ms | 100–250 μs |
 | **Equilibrium solver** | Picard + SOR / Multigrid | Jacobi + Picard | JAX autodiff | rtEFIT |
@@ -1034,7 +1033,7 @@ remain blocked.
 ## Feature Comparison
 
 | Feature | SCPN Fusion Core | TORAX | PROCESS | FREEGS |
-|---------|-----------------|-------|---------|--------|
+| --------- | ----------------- | ------- | --------- | -------- |
 | Grad-Shafranov equilibrium | Yes (multigrid) | Yes (spectral) | No | Yes (Picard) |
 | Free-boundary solve | Yes | Partial | No | Yes |
 | H-mode pedestal profiles | Yes (mtanh) | Yes (NN) | IPB98 scaling | No |
@@ -1066,7 +1065,7 @@ paper; not the ITPA global H-mode database of Verdoolaege et al., NF 61
 (2021), which holds 14 153 records from 19 tokamaks):
 
 | Machine | Shots | τ_E measured (s) | τ_E predicted (s) | Error (%) |
-|---------|-------|-----------------|-------------------|-----------|
+| --------- | ------- | ----------------- | ------------------- | ----------- |
 | JET | 3 | 0.15–0.85 | 0.14–0.82 | 5–8% |
 | DIII-D | 3 | 0.10–0.18 | 0.09–0.17 | 6–10% |
 | ASDEX-U | 3 | 0.05–0.12 | 0.05–0.11 | 4–9% |
@@ -1440,7 +1439,7 @@ Auxiliary-heating source normalisation (MW -> volumetric W/m^3 -> keV/s)
 is benchmarked with deterministic reconstruction checks:
 
 | Metric | Value | Command |
-|--------|-------|---------|
+| -------- | ------- | --------- |
 | Cases | 8 (single-ion + multi-ion, 4 powers) | `python validation/benchmark_transport_power_balance.py` |
 | Max relative power-balance error | 2.4e-16 | same |
 | Threshold | <= 1e-6 | same |
@@ -1454,7 +1453,7 @@ PID, super-twisting, and repository sliding-mode controller lanes, with a
 sensitive to missing control action.
 
 | Contract | Acceptance evidence | Command |
-|----------|---------------------|---------|
+| ---------- | --------------------- | --------- |
 | Deterministic replay | Repeat controller traces and RZIP state trajectory checksums must match | `python validation/vertical_control_replay_benchmark.py --strict` |
 | Actuator bounds | Commands are clipped after controller output and must respect amplitude and slew limits | same |
 | Post-disturbance relaxation | Primary controllers must reduce vertical displacement after the disturbance window ends | same |
@@ -1539,7 +1538,7 @@ external same-case free-boundary parity result, or plant-certified fault
 tolerance. Those blocked claims remain explicit in the generated report.
 
 | Contract | Acceptance evidence | Command |
-|----------|---------------------|---------|
+| ---------- | --------------------- | --------- |
 | Geometry | Aspect ratio, elongation, negative triangularity, plasma-current, field, and beta target are recorded with a scenario checksum | `python validation/high_beta_negative_triangularity_campaign.py --strict` |
 | Edge/ELM | Peeling-ballooning margin must remain positive and the bounded crash stress case must stay labelled as a reduced model | same |
 | Divertor | Liquid-metal TEMHD stability index and surface heat flux must remain within the reduced contract thresholds | same |
@@ -1587,7 +1586,7 @@ blocked rather than inferred.
 **Current production path (Picard + Red-Black SOR):**
 
 | Grid | Solver | Picard Iters | Inner SOR Iters | Time (Rust release) |
-|------|--------|-------------|-----------------|---------------------|
+| ------ | -------- | ------------- | ----------------- | --------------------- |
 | 33x33 | Picard+SOR | 3–5 | 50/iter | ~50 ms |
 | 65x65 | Picard+SOR | 5–8 | 50/iter | ~100 ms |
 | 128x128 | Picard+SOR | 8–12 | 50/iter | ~1 s |
@@ -1595,7 +1594,7 @@ blocked rather than inferred.
 **Multigrid V-cycle (wired into kernel, selectable via `set_solver_method("multigrid")`):**
 
 | Grid | Solver | Validation status | Report |
-|------|--------|-------------------|--------|
+| ------ | -------- | ------------------- | -------- |
 | 33x33 | Multigrid | residual history and contraction recorded | `validation/reports/rust_multigrid_scaling.md` |
 | 65x65 | Multigrid | residual history and contraction recorded | `validation/reports/rust_multigrid_scaling.md` |
 | 129x129 | Multigrid | residual history and contraction recorded | `validation/reports/rust_multigrid_scaling.md` |
@@ -1621,7 +1620,7 @@ response model; both accepted Jacobian modes route to full nonlinear
 forward-solve finite differences.
 
 | Configuration | Overhead per LM iter | Notes |
-|---------------|---------------------|-------|
+| --------------- | --------------------- | ------- |
 | Full-kernel default | 9 forward solves + damped least squares | baseline |
 | + Tikhonov (α=0.1) | same + N_PARAMS additions | negligible overhead |
 | **Total (1 LM iter, 65×65, release)** | **~0.8 s** | dominated by forward solve |
@@ -1634,7 +1633,7 @@ forward-solve finite differences.
 > comparison for context, not a head-to-head benchmark.
 
 | Metric | SCPN Fusion Core (Rust) | EFIT (literature) |
-|--------|------------------------|------|
+| -------- | ------------------------ | ------ |
 | Forward solve (65×65) | ~0.1 s | ~50 ms |
 | 1 LM iteration | ~0.8 s | ~0.4 s (Picard) |
 | Full reconstruction | ~4 s | ~2 s |
@@ -1652,6 +1651,7 @@ MLP surrogate for fast transport coefficient estimation. Pure NumPy inference
 — no TensorFlow/PyTorch overhead.
 
 Two weight sets are shipped:
+
 - `weights/neural_transport_qlknn.npz` — 14→1024→512→256→3 MLP (not gated)
   trained on QLKNN-10D (van de Plassche 2020, Zenodo DOI 10.5281/zenodo.3497066).
   Its record, `weights/neural_transport_qlknn.metrics.json`, gives test relative L2
@@ -1673,6 +1673,7 @@ accuracy of the surrogate depends entirely on training data quality and
 has not been validated against gyrokinetic output in this repository.
 
 Key properties:
+
 - Vectorised `predict_profile()`; notebook 06 times it against a point-by-point loop
 - SHA-256 weight checksums for reproducibility tracking
 - Transparent degradation to analytic model when no weights are available
@@ -2018,7 +2019,7 @@ modelling codes used in the fusion community. Runtimes are representative
 single-shot values on contemporary hardware (2024–2025 publications).
 
 | Code | Category | Solver | Transport | Grid | Typical Runtime | Language |
-|------|----------|--------|-----------|------|-----------------|----------|
+| ------ | ---------- | -------- | ----------- | ------ | ----------------- | ---------- |
 | **EFIT** | Reconstruction | Current-filament Picard | N/A | 65×65 | ~2 s | Fortran |
 | **P-EFIT** | Reconstruction | GPU-accelerated EFIT | N/A | 65×65 | <1 ms | Fortran+OpenACC |
 | **CHEASE** | Equilibrium | Fixed-boundary, cubic Hermite | N/A | 257×257 | ~5 s | Fortran |
@@ -2032,6 +2033,7 @@ single-shot values on contemporary hardware (2024–2025 publications).
 | **SCPN (Python)** | Full-stack | Picard + Jacobi | 1.5D + crit-gradient | 65×65 | ~40 s recon | Python |
 
 **References:**
+
 - Lao, L.L. et al. (1985). *Nucl. Fusion* 25, 1611 (EFIT).
 - Antepara, O. et al. (2023). Performance-portable GPU acceleration of EFIT. *Proc. SC '23 Workshops*, 1939 (doi 10.1145/3624062.3624607).
 - Lütjens, H. et al. (1996). *Comput. Phys. Commun.* 97, 219 (CHEASE).
@@ -2050,7 +2052,7 @@ Energy estimated at ~15 pJ/FLOP (AMD Zen 4 core, ~5 W at 300 GFLOP/s).
 ### FLOP and Memory Estimates
 
 | Component | Grid/Size | FLOP count | Memory (MB) | Est. Energy (mJ) | Notes |
-|-----------|-----------|-----------|-------------|-------------------|-------|
+| ----------- | ----------- | ----------- | ------------- | ------------------- | ------- |
 | SOR step (65×65) | 4,225 pts | ~0.1 MFLOP | 0.26 | ~0.002 | 5-pt stencil, 4 FLOP/pt |
 | Multigrid V-cycle (65×65) | 4 levels | ~2 MFLOP | 0.7 | ~0.03 | 3+3 smoothing + restrict + prolong |
 | Full equilibrium (65×65, 12 cycles) | — | ~24 MFLOP | 0.7 | ~0.4 | 12 V-cycles × 2 MFLOP |
@@ -2063,7 +2065,7 @@ Energy estimated at ~15 pJ/FLOP (AMD Zen 4 core, ~5 W at 300 GFLOP/s).
 ### Memory Bandwidth Utilisation
 
 | Component | Data moved (KB) | BW utilisation |
-|-----------|----------------|----------------|
+| ----------- | ---------------- | ---------------- |
 | SOR step 65×65 | 132 KB (2 arrays × 4225 × 8B × 2 pass) | <1% of 50 GB/s |
 | Multigrid V-cycle | ~300 KB (multi-level) | <1% |
 | MLP 1000-pt batch | 160 KB (input + output + weights) | <1% |
@@ -2081,7 +2083,7 @@ See `SCPN_FUSION_CORE_COMPREHENSIVE_STUDY.md` Section 28 for full details.
 ### Target Status
 
 | Target | Backend | Expected Speedup | Priority | Status |
-|--------|---------|-----------------|----------|--------|
+| -------- | --------- | ----------------- | ---------- | -------- |
 | SOR red-black sweep | wgpu compute shader | 20–50× (65×65), 100–200× (256×256) | P0 | Targeted |
 | Multigrid V-cycle | wgpu + host orchestration | target pending isolated evidence | P1 | Targeted |
 | Vacuum field (elliptic integrals) | wgpu | 5–10× | P2 | Targeted |
@@ -2100,7 +2102,7 @@ with CPU SIMD alternate path for systems without GPU support.
 ### Current State & Targets
 
 | Feature | Current State | Target | Effort | Prerequisite |
-|---------|--------------|--------|--------|-------------|
+| --------- | -------------- | -------- | -------- | ------------- |
 | Uniform multigrid | Production (V-cycle, 4 grid sizes) | — | Done | — |
 | AMR (h-refinement) | Python validation utility (`amr_patch.py`), offline only | Production quadtree, error-based tagging | ~4 weeks | Multigrid parity contract |
 | AMR error estimator | Gradient-threshold patch flagging, validation only | Gradient-jump + curvature indicators | ~1 week | AMR production lane |
@@ -2112,7 +2114,7 @@ with CPU SIMD alternate path for systems without GPU support.
 ### AMR Comparison with Community Codes
 
 | Code | AMR Type | Application |
-|------|---------|-------------|
+| ------ | --------- | ------------- |
 | NIMROD | Block-structured | 3D MHD |
 | JOREK | Bézier elements, h-p | 3D nonlinear MHD |
 | BOUT++ | Field-aligned, block | Edge turbulence |
@@ -2136,7 +2138,7 @@ below exercise Grad-Shafranov and vacuum-field work in `fusion-core`.
 Local run on 2026-05-24:
 
 | Parameter | Value |
-|-----------|-------|
+| ----------- | ------- |
 | **CPU** | Intel Core i5-11600K, 6C/12T |
 | **RAM** | 31.1 GB |
 | **OS** | Linux 6.17.0-29-generic x86_64, glibc 2.39 |
@@ -2146,7 +2148,7 @@ Local run on 2026-05-24:
 | **Command** | `cargo bench -p fusion-core --bench picard_bench`; `cargo bench -p fusion-core --bench vacuum_bench` |
 
 | Benchmark | Physics scope | Grid | Criterion centre estimate |
-|-----------|---------------|------|---------------------------|
+| ----------- | --------------- | ------ | --------------------------- |
 | `picard_gs_solve/sor_33x33` | Full-order Grad-Shafranov SOR solve, 10 Picard iterations | 33x33 | 412.83 us |
 | `picard_multigrid_solve/multigrid_33x33` | Full-order Grad-Shafranov Picard multigrid solve, 10 Picard iterations | 33x33 | 844.59 us |
 | `vacuum_field_33x33_6coils` | Vacuum flux from six ITER-like coils | 33x33 | 121.47 us |
@@ -2286,7 +2288,7 @@ Latest non-isolated regression rows, measured 2026-11-01 on the project compute 
 faster workstation, so the numbers are not comparable across the two hosts:
 
 | Row | Grid | Steps | Mean seconds |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Python `python_64_grid_256_steps` | 64 | 256 | 0.2539365856 |
 | Python `python_256_grid_256_steps` | 256 | 256 | 0.2532091584 |
 | Python `python_1024_grid_256_steps` | 1,024 | 256 | 0.3264783122 |
@@ -2351,7 +2353,7 @@ Latest non-isolated regression rows, measured 2026-11-01 on the project compute 
 faster workstation, so the numbers are not comparable across the two hosts:
 
 | Row | Workload | Mean seconds |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Python `python_1000_reports` | 1,000 reports | 0.0527577668 |
 | Python `python_10000_reports` | 10,000 reports | 0.5125333496 |
 | Python `python_100000_reports` | 100,000 reports | 5.1105931626 |
@@ -2378,7 +2380,7 @@ Local run on 2026-05-25 after aligning the Rust `fusion-math` SOR, multigrid,
 and GMRES kernels to the Python native convention `Delta*psi = source`:
 
 | Benchmark | Physics scope | Grid | Criterion centre estimate |
-|-----------|---------------|------|---------------------------|
+| ----------- | --------------- | ------ | --------------------------- |
 | `sor_step_33x33` | One red-black cylindrical GS SOR sweep | 33x33 | 3.37 us |
 | `sor_solve_33x33_500iter` | 500 red-black cylindrical GS SOR sweeps | 33x33 | 1.59 ms |
 | `sor_solve_65x65_500iter` | 500 red-black cylindrical GS SOR sweeps | 65x65 | 6.62 ms |

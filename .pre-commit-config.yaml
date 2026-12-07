@@ -10,7 +10,13 @@ repos:
     hooks:
       - id: check-merge-conflict
       - id: end-of-file-fixer
-        exclude: '(\.(npz|npy|pkl|pt|onnx|whl|tar\.gz|png|jpg|svg)$|^validation/polyglot/case_contract/cases/invalid_utf8\.toml$|^validation/reference_data/tglf_gacode_development_v2_fixture/runs/|^validation/reference_data/torax/torax_runtime_review_envelope_v1\.json$)'
+        exclude: |
+          (?x)(
+            \.(npz|npy|pkl|pt|onnx|whl|tar\.gz|png|jpg|svg)$
+            |^validation/polyglot/case_contract/cases/invalid_utf8\.toml$
+            |^validation/reference_data/tglf_gacode_development_v2_fixture/runs/
+            |^validation/reference_data/torax/torax_runtime_review_envelope_v1\.json$
+          )
       - id: trailing-whitespace
         exclude: '(\.(npz|npy|pkl|pt|onnx|whl|tar\.gz|png|jpg|svg)$|^validation/reference_data/tglf_gacode_development_v2_fixture/runs/)'
 
@@ -28,6 +34,27 @@ repos:
     hooks:
       - id: reuse
 
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo-format
+        # Byte-exact TOML parser fixtures, several deliberately malformed.
+        exclude: ^validation/polyglot/
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [build, chore, ci, docs, feat, fix, perf, refactor, release, revert, style, test]
   - repo: local
     hooks:
       - id: version-metadata-consistency

@@ -8,7 +8,6 @@
 
 # FRC n=1 Tilt-Mode Diagnostics
 
-
 ## Scope and interpretation
 
 This document is the operational context for tilt-mode analysis. It defines where this model path is used and how its outputs are constrained within the larger validation and evidence framework.
@@ -49,7 +48,7 @@ using the Steinhauer `s` parameter already carried by the accepted FRC
 equilibrium. The default threshold labels are:
 
 | Regime | Threshold |
-|---|---:|
+| --- | ---: |
 | diamagnetic FLR diagnostic | `s / E <= 1.7` |
 | gyroviscous FLR diagnostic | `s / E <= 2.2` |
 | combined FLR diagnostic | `s / E <= 2.8` |

@@ -241,7 +241,7 @@
       "license_redistributable": true,
       "source": "ITPA reference-data notes.",
       "source_type": "documentation",
-      "total_bytes": 1520
+      "total_bytes": 1523
     },
     {
       "file_count": 5,
@@ -348,7 +348,7 @@
       "license_redistributable": true,
       "source": "Repository-maintained reference-data documentation.",
       "source_type": "documentation",
-      "total_bytes": 30470
+      "total_bytes": 30477
     },
     {
       "file_count": 1,
@@ -583,8 +583,8 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "README.md",
-      "sha256": "be85519a6c2edcc78c1228b02a8770379718c3b74164082eca527574c7fdec84",
-      "size_bytes": 4536,
+      "sha256": "c8b1f4b46964b67526fdc65e73c2127ddaa12f97ac801796126ceb040e281a62",
+      "size_bytes": 4543,
       "source": "Repository-maintained reference-data documentation.",
       "source_type": "documentation"
     },
@@ -1346,8 +1346,8 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "itpa/README.md",
-      "sha256": "b8240e64ff2173b5ef51475f0f1d7b1ea05833a590839665829651c6264e3492",
-      "size_bytes": 1520,
+      "sha256": "f10e3d92dc465bcf1f5412ce74387152e18aa1d37806999c1165205d5b004f86",
+      "size_bytes": 1523,
       "source": "ITPA reference-data notes.",
       "source_type": "documentation"
     },
@@ -4903,7 +4903,7 @@
       "source_type": "derived_review_envelope"
     }
   ],
-  "generated_at_utc": "2026-12-07T03:03:08.579753+00:00",
+  "generated_at_utc": "2026-12-07T06:09:00.576263+00:00",
   "license_registry": [
     {
       "attribution_required": true,

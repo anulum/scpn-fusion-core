@@ -8,7 +8,6 @@
 
 # Axisymmetric Pulsed Hall-MHD
 
-
 ## Context
 
 This page records pulsed Hall-MHD use assumptions and model coverage so readers can distinguish supported use cases from conceptual extensions before interpreting results as production evidence.

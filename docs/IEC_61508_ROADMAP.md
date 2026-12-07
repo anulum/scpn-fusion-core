@@ -45,7 +45,7 @@ assessment-ready in any release or deployment section.
 ## Current status
 
 | Area | Current repository state | IEC 61508 gap |
-|---|---|---|
+| --- | --- | --- |
 | Requirements | Public docs describe control, replay, validation, and evidence boundaries. A generated safety traceability matrix ([SAFETY_TRACEABILITY_MATRIX.md](SAFETY_TRACEABILITY_MATRIX.md)) links each safety requirement to hazards, implementation, tests, Lean proofs, and evidence, with a CI drift check. | Need independent review of requirement completeness and hazard coverage beyond the declared set. |
 | Hazard analysis | Safety interlocks and fail-closed gates exist as engineering contracts. | Need formal hazard analysis, failure-mode analysis, and allocation of safety integrity requirements. |
 | Architecture | Control compiler, runtime guards, deterministic replay, and validation reports are separated. | Need safety architecture diagrams, independence arguments, and defensive partitioning evidence. |
@@ -57,7 +57,7 @@ assessment-ready in any release or deployment section.
 ## Safety lifecycle mapping
 
 | IEC 61508 lifecycle concern | Repository deliverable | Required hardening |
-|---|---|---|
+| --- | --- | --- |
 | Concept and scope | Public project overview, roadmap, safety boundary docs. | Define exact safety functions and excluded surfaces. |
 | Hazard and risk analysis | Interlock contracts, disruption/fallback reports, fail-closed gates. | Produce a maintained hazard log and SIL allocation rationale. |
 | Safety requirements | Controller contracts, replay contracts, API docs. | Convert contracts into controlled safety requirements with unique IDs. |
@@ -78,7 +78,7 @@ it includes requirements, commands, artefacts, checksums, pass/fail thresholds,
 hardware metadata when relevant, and reviewer sign-off.
 
 | Package | Purpose | Acceptance condition |
-|---|---|---|
+| --- | --- | --- |
 | Safety requirements matrix | Links hazards, safety functions, implementation surfaces, tests, and evidence. | Every safety function has traceable requirements and verification rows. |
 | Deterministic replay dossier | Shows bit-for-bit replay across compiler and runtime lanes. | Same input artefact, seed, and telemetry stream reproduce identical outputs. |
 | Interlock proof dossier | Captures machine-checkable proof slices for safety guards. | Lean proofs build in CI and map to named runtime contracts. |
@@ -132,7 +132,7 @@ hardware metadata when relevant, and reviewer sign-off.
 ## Immediate repository actions
 
 | Action | Repository surface | Status |
-|---|---|---|
+| --- | --- | --- |
 | Add public IEC 61508 roadmap | `docs/IEC_61508_ROADMAP.md` | Complete in this documentation slice. |
 | Link roadmap from public entry points | `README.md`, `ROADMAP.md`, Sphinx index, project overview | Complete in this documentation slice. |
 | Add safety requirements matrix | `docs/safety/` or `validation/reports/` | Planned. |

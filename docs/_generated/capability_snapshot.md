@@ -4,7 +4,7 @@
 ### SCPN Fusion Core Capability Inventory
 
 | Surface | Current inventory |
-|---|---:|
+| --- | ---: |
 | Package version | 4.1.0 |
 | Public API exports | 2 |
 | Python capability source modules | 375 |
@@ -12,7 +12,7 @@
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 707 |
+| Python test files | 708 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 

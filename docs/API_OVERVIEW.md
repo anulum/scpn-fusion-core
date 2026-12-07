@@ -1,6 +1,5 @@
 # API Overview
 
-
 ## Purpose and reading guide
 
 This is the entry map for public interfaces before navigating generated API references. It shows where to begin for controller contracts, physics kernels, transport, and hardening surfaces.
@@ -18,7 +17,7 @@ Primary package: `scpn_fusion`
 Important surfaces:
 
 | Surface | Typical modules | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | Core equilibrium and transport | `scpn_fusion.core` | Grad-Shafranov solves, GEQDSK I/O, transport, scaling laws |
 | Control | `scpn_fusion.control` | PID, H-infinity, LQR, NMPC, replay, controller contracts |
 | SCPN compiler | `scpn_fusion.scpn` | Petri-net structures, compiler, artifacts, deterministic replay |
@@ -114,7 +113,7 @@ should enter through `validation/` scripts and report schemas before changing
 README or market-facing text.
 
 | Work type | API surface | Evidence surface |
-|---|---|---|
+| --- | --- | --- |
 | Control loop or replay | `scpn_fusion.control`, `scpn_fusion.scpn` | Replay reports, latency reports, controller tests |
 | Equilibrium or transport | `scpn_fusion.core` | GS, GEQDSK, transport, and benchmark reports |
 | Data interchange | `scpn_fusion.io` | Provenance records, checksums, source licenses |
@@ -124,7 +123,7 @@ README or market-facing text.
 ## Generated API reference map
 
 | Domain | Sphinx source |
-|---|---|
+| --- | --- |
 | Core physics and solvers | `docs/sphinx/api/core.rst` |
 | Control and replay | `docs/sphinx/api/control.rst` |
 | Neuro-symbolic compiler | `docs/sphinx/api/scpn.rst` |
@@ -140,7 +139,7 @@ otherwise.
 ## How to choose an API surface
 
 | Goal | Start with | Why |
-|---|---|---|
+| --- | --- | --- |
 | Build a controller loop | `scpn_fusion.control`, `scpn_fusion.scpn` | These modules expose controller contracts, replay metadata, and Petri-net/SNN compilation. |
 | Run or inspect physics kernels | `scpn_fusion.core` | Core modules hold equilibrium, transport, gyrokinetic, electromagnetic, MIF/FRC, and validation helpers. |
 | Connect external evidence | `validation/`, `scpn_fusion.io` | Validation scripts and I/O adapters carry provenance, schema, checksum, and pass/blocked status. |
@@ -249,11 +248,10 @@ envelope is review-only and non-actuating. Evidence and the exact claim boundary
 are tracked in
 `validation/reports/torax_runtime_contract.{json,md}`.
 
-
 ## API stability model
 
 | Surface | Stability expectation |
-|---|---|
+| --- | --- |
 | CLI smoke commands | Stable enough for demos and CI smoke tests; scientific claims still require validation reports. |
 | Python package APIs | Evolve with tests and changelog entries; public imports should keep backwards-compatible behavior when possible. |
 | Rust/PyO3 kernels | Optional acceleration path; Python fallbacks remain the compatibility baseline. |

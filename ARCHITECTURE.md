@@ -14,7 +14,7 @@ Equilibrium, transport, neural surrogates, gyrokinetic, MHD, disruptions, and
 edge physics.
 
 | Subarea | Key Modules | Count |
-|---------|-------------|-------|
+| --------- | ------------- | ------- |
 | GS equilibrium | `fusion_kernel`, `force_balance`, `eqdsk`, `amr_patch`, `neural_equilibrium` | 10 |
 | JAX solvers | `jax_gs_solver`, `jax_neural_equilibrium`, `jax_solvers` (Thomas + Crank-Nicolson) | 3 |
 | Transport | `integrated_transport_solver`, `jax_transport_solver`, `neural_transport`, `scaling_laws`, `neoclassical_transport` | 8 |
@@ -33,7 +33,7 @@ edge physics.
 Real-time plasma control: classical, robust, optimal, neural, and RL.
 
 | Subarea | Key Modules | Count |
-|---------|-------------|-------|
+| --------- | ------------- | ------- |
 | Classical | PID, LQR, fusion control room | 4 |
 | Robust | H-infinity, mu-synthesis, RWM feedback | 3 |
 | Optimal | `fusion_optimal_control`, `neural_surrogate_mpc`, `fusion_nmpc_jax` | 3 |
@@ -52,7 +52,7 @@ Real-time plasma control: classical, robust, optimal, neural, and RL.
 Phase dynamics subpackage bridging SCPN oscillator theory to plasma physics.
 
 | Module | Purpose |
-|--------|---------|
+| -------- | --------- |
 | `kuramoto_upde` | Unified Phase Dynamics Equation solver |
 | `adaptive_knm` | Adaptive coupling matrix K_nm |
 | `gk_upde_bridge` | Gyrokinetic-to-UPDE coupling |
@@ -65,7 +65,7 @@ Phase dynamics subpackage bridging SCPN oscillator theory to plasma physics.
 Neuro-symbolic Petri net compiler and runtime.
 
 | Module | Purpose |
-|--------|---------|
+| -------- | --------- |
 | `compiler` | SCPN Petri net → SNN compilation |
 | `contracts` | Formal verification contracts |
 | `controller` | SCPN-based control dispatch |
@@ -79,7 +79,7 @@ Neuro-symbolic Petri net compiler and runtime.
 Data I/O and archival.
 
 | Module | Purpose |
-|--------|---------|
+| -------- | --------- |
 | `imas_connector` | IMAS IDS read/write |
 | `imas_adapter` | IMAS data adaptation layer |
 | `tokamak_archive` | Multi-machine shot archive (DIII-D, JET, KSTAR) |
@@ -90,7 +90,7 @@ Data I/O and archival.
 ### Other Python Subsystems
 
 | Subsystem | Files | Key Modules |
-|-----------|-------|-------------|
+| ----------- | ------- | ------------- |
 | `diagnostics/` | 5 | Forward models, synthetic sensors, tomography |
 | `engineering/` | 4 | Balance of plant, CAD raytrace, thermal hydraulics |
 | `nuclear/` | 5 | Blanket neutronics, PWI erosion, tritium breeding |
@@ -99,7 +99,7 @@ Data I/O and archival.
 
 ## Rust Workspace — 11 Crates
 
-```
+```text
 scpn-fusion-rs/crates/
 ├── fusion-core/        Grad-Shafranov solver, vacuum field
 ├── fusion-control/     PID controller, flight-sim kernel
@@ -120,7 +120,7 @@ NumPy array interop.
 
 ## Data Flow
 
-```
+```text
 Python API  ──►  Rust Engine (PyO3)  ──►  WGPU compute shaders
     │                  │
     │                  ├──►  PID controller kernel (sub-µs latency)
@@ -140,7 +140,7 @@ IMAS connector  ──►  Tokamak data archive (DIII-D, JET, KSTAR)
 ## Build Targets
 
 | Target | Command |
-|--------|---------|
+| -------- | --------- |
 | Python package | `pip install -e ".[dev]"` |
 | Rust workspace | `cd scpn-fusion-rs && cargo build --release` |
 | Python ↔ Rust bridge | `cd scpn-fusion-rs/crates/fusion-python && maturin develop --release` |

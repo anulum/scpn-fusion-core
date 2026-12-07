@@ -51,7 +51,7 @@ move from a control idea to a reproducible evidence package without pretending
 that partial research kernels are already full production reference solvers.
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | What does it build? | Neuro-symbolic plasma-control loops, native solver kernels, validation reports, and benchmark artefacts. |
 | Who is it for? | Fusion-control researchers, validation engineers, accelerator teams, formal-methods contributors, and investors evaluating reproducible fusion software infrastructure. |
 | What is validated today? | Local controller contracts, reduced-order replay lanes, selected Grad-Shafranov/operator-source checks, native kernel benchmarks, formal proof slices, and fail-closed benchmark gates. |
@@ -98,7 +98,7 @@ implicit-function-theorem adjoint for exact gradients. Measured, evidence-bound
 status (details and artifact paths in [RESULTS.md](RESULTS.md)):
 
 | Measured fact | Value |
-|---------------|-------|
+| --------------- | ------- |
 | Warm-started, fully converged 129² FP64 solve (dedicated H100) | 13.0 ms |
 | Replication on the public head, fresh instance | 13.44 ms |
 | Batched per-solve, warm (B=16/64/256, H100) | 13.6 / 13.0 / 14.6 ms |
@@ -174,7 +174,7 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 ### SCPN Fusion Core Capability Inventory
 
 | Surface | Current inventory |
-|---|---:|
+| --- | ---: |
 | Package version | 4.1.0 |
 | Public API exports | 2 |
 | Python capability source modules | 375 |
@@ -182,7 +182,7 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 707 |
+| Python test files | 708 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 
@@ -226,7 +226,7 @@ before plant deployment.
 ## Documentation Map
 
 | Reader goal | Start here |
-|---|---|
+| --- | --- |
 | Understand the product and evidence boundary | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) |
 | Install and run the first commands | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) |
 | Find public APIs and extension points | [`docs/API_OVERVIEW.md`](docs/API_OVERVIEW.md) |
@@ -244,7 +244,7 @@ before plant deployment.
 ## Capability Surface
 
 | Layer | Capability |
-|-------|-----------|
+| ------- | ----------- |
 | **Core Physics** | Grad-Shafranov, transport (1.5D + QLKNN + FNO), GK three-path (native + 5 external codes), MHD stability (7 criteria), neoclassical, disruption chain, ELM/MARFE/L-H transition, runaway electrons, pellet injection, plasma-wall interaction, 3D equilibrium |
 | **Control** | PID, H-infinity, NMPC-JAX, SNN (Petri net compiler), gain-scheduled, fault-tolerant, safe RL (PPO), free-boundary tracking, burn control, RZIP, RWM feedback, mu-synthesis, detachment, density, volt-second management, state estimation (EKF) |
 | **Phase Dynamics** | Kuramoto UPDE solver, adaptive K_nm coupling, GK-to-UPDE bridge, plasma K_nm, Lyapunov guard, real-time monitoring, WebSocket streaming |
@@ -285,7 +285,7 @@ docker compose up --build    # Streamlit dashboard at localhost:8501
 ## Key Results
 
 | Metric | Value | Reproducibility |
-|--------|-------|-----------------|
+| -------- | ------- | ----------------- |
 | Historical Rust-PID aggregate latency | **0.522531 us P50**, separate-plant observation; not kernel timing or a current guarantee | [Historical evidence](papers/submissions/002_neuromorphic_vertical_stability_control/evidence/historical_controller_latency.json) |
 | Closed-loop HIL latency | **24.5 us P50** legacy collect-results row | `RESULTS.md`; re-run with `python validation/collect_results.py` |
 | Taskset-affinity CPU sensor-to-control latency | **0.076077 ms P95** on logical CPUs 10,11 of a shared workstation; the cores were not reserved; not shielded cpuset evidence | `validation/reports/scpn_end_to_end_latency.md` records the exact command |
@@ -327,7 +327,7 @@ Full numbers: [`RESULTS.md`](RESULTS.md) — re-run `python validation/collect_r
 SCPN exposes three gyrokinetic transport lanes with explicit fidelity limits:
 
 | Path | Fidelity | Speed | Module |
-|------|----------|-------|--------|
+| ------ | ---------- | ------- | -------- |
 | **A: External GK** | Reference when installed | minutes to CPU-hours | `gk_tglf`, `gk_gene`, `gk_gs2`, `gk_cgyro`, `gk_qualikiz` |
 | **B: Native GK** | Linear transport plus nonlinear 5D operator contracts | ~0.3 s/surface for linear eigenvalue; local nonlinear benchmark in `validation/reports/gk_nonlinear_solver_comparison.md` | `gk_eigenvalue`, `gk_quasilinear`, `gk_nonlinear` |
 | **C: Hybrid Surrogate+GK** | Adaptive | ~24 ns/point | `gk_ood_detector` + `gk_corrector` + `gk_scheduler` + `gk_online_learner` |
@@ -350,6 +350,7 @@ and `python tools/generate_claims_evidence_map.py --check` for public claim
 evidence.
 
 Top limitations:
+
 - No GENE/CGYRO-class full nonlinear 5D turbulence campaign in-loop; native nonlinear GK is a bounded NumPy/JAX research solver with explicit invariant benchmarks.
 - No full 3D nonlinear MHD stack in-loop (external coupling required for that fidelity).
 - Free-boundary equilibrium/inverse reconstruction is not yet EFIT-grade; public SPARC GEQDSK operator-source rows pass, while profile-source/free-boundary reconstruction and FreeGS/FreeGSNKE strict-parity evidence remains tracked with row-level debug traces.
@@ -540,7 +541,7 @@ and hardware-specific timing evidence exist.
 ## Competitive Position
 
 | Capability | SCPN Fusion Core | TORAX | FUSE | FreeGS | DREAM |
-|-----------|:---:|:---:|:---:|:---:|:---:|
+| ----------- | :---: | :---: | :---: | :---: | :---: |
 | Free-boundary GS solve | Public GEQDSK operator-source gate passes; FreeGSNKE public machine metadata is indexed; FreeGS public-example vacuum convention passes; profile-source/free-boundary reconstruction gate remains open with the per-file blocker attribution published in [docs/PSI_GATE_ATTRIBUTION.md](docs/PSI_GATE_ATTRIBUTION.md); solver credibility is established independently by the Solov'ev analytic suite (`validation/validate_grad_shafranov_solovev.py`); not EFIT-grade inverse reconstruction | N | N | Y | N |
 | 1.5D coupled transport | **Y** | Y | Y | N | N |
 | Neural transport surrogate | **Y** (QLKNN-10D) | N | N | N | N |
@@ -566,7 +567,7 @@ Full analysis: [`docs/competitive_analysis.md`](docs/competitive_analysis.md)
 
 ## Core Innovation: Neuro-Symbolic Compiler
 
-```
+```text
 Petri Net (places + transitions + contracts)
     |
     v  compiler.py -- structure-preserving mapping
@@ -585,7 +586,7 @@ hardware-compatible latencies. The physics modules provide a realistic plant
 model for the controller to operate against.
 
 | Property | How |
-|----------|-----|
+| ---------- | ----- |
 | Formal verification | Contract checking preserves Petri net invariants (boundedness, liveness, reachability) |
 | Hardware targeting | Same Petri net compiles to NumPy, SC-NeuroCore (FPGA), or neuromorphic silicon |
 | Explicit backend policy | Production solver lanes fail closed; reference backends require explicit opt-in |
@@ -602,7 +603,7 @@ solver work can begin.
 Evidence boundary:
 
 | Item | Evidence |
-|------|----------|
+| ------ | ---------- |
 | Lean project | `scpn-fusion-lean/` |
 | First theorem | `scpn-fusion-lean/SafetyProof.lean` |
 | PID bounded-output proof | `scpn-fusion-lean/PIDBoundedOutput.lean` |
@@ -644,7 +645,7 @@ cohort is required before any current controller-performance promotion.
 Passing the claim-integrity checks does not mean passing a performance gate.
 
 | Controller | Historical physics/control scope | Aggregate P50 | Aggregate P95 | Historical disruption output |
-|-----------|------------------------|------------|------------|-----------------|
+| ----------- | ------------------------ | ------------ | ------------ | ----------------- |
 | **Rust-PID** | Reduced-order linearised plasma surrogate in Rust | **0.52 us** | 0.67 us | **0%** |
 | PID (Python) | Python flight-sim path with Grad-Shafranov equilibrium work | 3,431 us | 3,624 us | 0% |
 | H-infinity | Python flight-sim research lane | diagnostic only | diagnostic only | blocked: stale scalar-plant artifact |
@@ -679,7 +680,7 @@ part of production release acceptance criteria.
 <details>
 <summary><strong>Architecture</strong></summary>
 
-```
+```text
 scpn-fusion-core/
 +-- src/scpn_fusion/              # Python package
 |   +-- core/                     # Plasma physics: GS, transport, GK, MHD, disruptions
@@ -753,8 +754,9 @@ cargo bench                      # Criterion benchmarks
 <summary><strong>Physics Modules</strong></summary>
 
 ### Equilibrium & Stability
+
 | Module | Physics |
-|--------|---------|
+| -------- | --------- |
 | `fusion_kernel` | Nonlinear Grad-Shafranov solves with Picard/SOR/multigrid plus external-coil vacuum/free-boundary boundary coupling |
 | `jax_gs_solver` | JAX-differentiable GS solver (Picard + damped Jacobi) |
 | `force_balance` | Force balance verification (J x B = grad p) |
@@ -763,8 +765,9 @@ cargo bench                      # Criterion benchmarks
 | `elm_model` | Peeling-ballooning boundary + Chirikov overlap + RMP suppression |
 
 ### Transport
+
 | Module | Physics |
-|--------|---------|
+| -------- | --------- |
 | `integrated_transport_solver` | 1.5D coupled (Te, Ti, ne, current diffusion) |
 | `jax_solvers` | JAX Thomas + Crank-Nicolson (differentiable, batched via vmap) |
 | `neural_transport` | QLKNN-10D surrogate (test rel_L2=0.094) |
@@ -773,8 +776,9 @@ cargo bench                      # Criterion benchmarks
 | `impurity_transport` | Hirshman & Sigmar neoclassical pinch (multi-species) |
 
 ### Gyrokinetic Three-Path
+
 | Module | Physics |
-|--------|---------|
+| -------- | --------- |
 | `gk_eigenvalue` | Native linear GK solver (ballooning, Sugama collisions) |
 | `gk_quasilinear` | Mixing-length saturation -> chi_i, chi_e, D_e |
 | `gyrokinetic_transport` | TGLF-10 input, ITG/TEM/ETG mode identification |
@@ -782,8 +786,9 @@ cargo bench                      # Criterion benchmarks
 | `gk_ood_detector` + `gk_corrector` + `gk_scheduler` | Hybrid surrogate validation |
 
 ### Disruption & Edge Physics
+
 | Module | Physics |
-|--------|---------|
+| -------- | --------- |
 | `disruption_sequence` | Full chain: thermal quench -> current quench -> RE -> halo currents |
 | `runaway_electrons` | Connor & Hastie primary + Rosenbluth & Putvinski avalanche + Smith hot-tail |
 | `pellet_injection` | Parks & Turnbull 1978 NGS ablation + drift displacement |
@@ -795,8 +800,9 @@ cargo bench                      # Criterion benchmarks
 | `blob_transport` | SOL filament propagation + cross-field diffusion |
 
 ### Advanced
+
 | Module | Physics |
-|--------|---------|
+| -------- | --------- |
 | `alfven_eigenmodes` | TAE/RSAE continuum + fast-particle drive |
 | `tearing_mode_coupling` | Multi-mode nonlinear interaction + disruption triggering |
 | `orbit_following` | Alpha particle guiding-center orbits + confinement time |
@@ -812,7 +818,7 @@ cargo bench                      # Criterion benchmarks
 <summary><strong>Control Modules</strong></summary>
 
 | Category | Modules |
-|----------|---------|
+| ---------- | --------- |
 | **Classical** | PID (Python and Rust), H-infinity (Riccati synthesis), gain-scheduled, sliding-mode vertical |
 | **Optimal** | NMPC-JAX (SQP), MPC (gradient trajectory), optimal control |
 | **Learning** | Safe RL (Lagrangian PPO scaffold), controller tuning (offline/library Bayesian helper for PID and reduced H-infinity parameter search); no public PPO-vs-MPC/PID victory curve is claimed |
@@ -831,7 +837,7 @@ cargo bench                      # Criterion benchmarks
 <summary><strong>Tutorial Notebooks</strong></summary>
 
 | Notebook | Description |
-|----------|-------------|
+| ---------- | ------------- |
 | **`neuro_symbolic_control_demo_v2`** | **Golden Base v2** — formal proofs + closed-loop + replay |
 | `01_compact_reactor_search` | MVR-0.96 compact reactor optimizer |
 | `02_neuro_symbolic_compiler` | Petri net -> SNN compilation pipeline |
@@ -850,7 +856,7 @@ cargo bench                      # Criterion benchmarks
 <summary><strong>Validation Data</strong></summary>
 
 | Dataset | Source | Contents |
-|---------|--------|----------|
+| --------- | -------- | ---------- |
 | **SPARC GEQDSK** | [SPARCPublic](https://github.com/cfs-energy/SPARCPublic) (MIT) | 8 public EFIT equilibria (B=12.2 T, Ip up to 8.7 MA); operator-source rows pass, while profile-source/free-boundary reconstruction rows remain open with row-level debug traces |
 | **H-mode confinement table** | Repository-curated; each row cites its own paper (`source` column) | 53 shots from 24 machines, including ITER, ARC and SPARC design points; not the ITPA global H-mode database of Verdoolaege et al., NF 61 (2021), which holds 14 153 records from 19 tokamaks |
 | **DIII-D disruptions** | Reference profiles (16 shots) | Locked mode, VDE, tearing, density, beta |
@@ -877,7 +883,7 @@ All numbers are internal measurements. Reproduce with `cargo bench` and
 `python validation/collect_results.py`.
 
 | Metric | Value | Source |
-|--------|-------|--------|
+| -------- | ------- | -------- |
 | SOR step @ 65x65 | us-range | `sor_bench.rs` |
 | GMRES(30) @ 65x65 | ~45 iters | `gmres_bench.rs` |
 | Rust multigrid V-cycle scaling | local convergence/scaling report; not a production speedup claim | `validation/reports/rust_multigrid_scaling.md` |
@@ -892,7 +898,7 @@ All numbers are internal measurements. Reproduce with `cargo bench` and
 ### Community context (not direct comparisons)
 
 | Code | Category | Typical Runtime |
-|------|----------|-----------------|
+| ------ | ---------- | ----------------- |
 | GENE | 5D gyrokinetic | ~10^6 CPU-h |
 | JINTRAC | Integrated modelling | ~10 min/shot |
 | TORAX | Integrated (JAX) | ~30 s (GPU) |
@@ -909,6 +915,7 @@ test, workflow, documentation, and Rust workspace counts are generated from
 the top of this README plus `docs/_generated/capability_snapshot.md`.
 
 Validation artifacts:
+
 - Claims evidence map and release readiness checks are generated by repository tools.
 - Benchmark and acceptance reports live under `validation/reports/`.
 - The generated full-fidelity validation ledger is tracked at

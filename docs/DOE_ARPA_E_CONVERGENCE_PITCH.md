@@ -6,12 +6,13 @@ ORCID: https://orcid.org/0009-0009-3560-0851
 License: GNU AGPL v3 | Commercial licensing available
 -->
 
-# AI-Digital Twin Convergence for Fusion Energy:
-# The SCPN-Fusion-Core Framework
+# AI-Digital Twin Convergence for Fusion Energy
+
+## The SCPN-Fusion-Core Framework
 
 **Principal Investigator:** Miroslav Sotek, Anulum
 **ORCID:** [0009-0009-3560-0851](https://orcid.org/0009-0009-3560-0851)
-**Contact:** protoscience@anulum.li | [www.anulum.li](https://www.anulum.li)
+**Contact:** <protoscience@anulum.li> | [www.anulum.li](https://www.anulum.li)
 **Proposed Duration:** 36 months
 **Proposed Budget:** $7.5M ($2.5M/year)
 **Target Programs:** DOE ARPA-E (GAMOW, BETHE successors), DOE FES, DOE SCGSR
@@ -62,6 +63,7 @@ simulation, validation, and controller testing with explicit evidence records.
 SCPN-Fusion-Core provides a research framework for making that thesis testable.
 
 **Key differentiators over existing tools:**
+
 - **Measured Rust/Python acceleration lanes** where benchmark artifacts record
   the same-work comparison and its scope
 - **AI-native from inception** — neural equilibrium, FNO turbulence, SNN control, and ML disruption prediction are core modules, not afterthoughts
@@ -91,7 +93,7 @@ certification, procurement, or facility-adoption decisions.
 ### 2.1 ARPA-E GAMOW Alignment (Galvanizing Advances in Market-aligned fusion for an Overabundance of Watts)
 
 | SCPN-Fusion-Core Capability | GAMOW Technical Area | Readiness | Key Metric |
-|:----|:----|:---:|:----|
+| :---- | :---- | :---: | :---- |
 | Compact reactor optimizer (MVR-0.96) | Enabling technologies for compact fusion | TRL 3-4 | R = 0.965 m, A = 2.0, P_fus = 5.3 MW |
 | TEMHD liquid metal divertor model | Plasma-material interface solutions | TRL 3 | Heat flux handling > 90 MW/m^2 |
 | Global design scanner with physics/engineering/economic constraints | Systems analysis for commercial viability | TRL 4 | Sweeps millions of configurations in hours |
@@ -101,7 +103,7 @@ certification, procurement, or facility-adoption decisions.
 ### 2.2 ARPA-E BETHE Alignment (Breakthroughs Enabling Thermonuclear-fusion Energy)
 
 | SCPN-Fusion-Core Capability | BETHE Technical Area | Readiness | Key Metric |
-|:----|:----|:---:|:----|
+| :---- | :---- | :---: | :---- |
 | Grad-Shafranov solver with multigrid preconditioning | Core plasma performance modeling | TRL 5 | Converges on all 8 SPARC GEQDSKs |
 | IPB98(y,2) confinement scaling implementation | Confinement prediction and validation | TRL 5 | 3-10% error vs. ITPA database (JET, DIII-D, C-Mod) |
 | Neural equilibrium surrogate | Rapid scenario scanning | TRL 3-4 | Millisecond inference vs. seconds for full solve |
@@ -111,7 +113,7 @@ certification, procurement, or facility-adoption decisions.
 ### 2.3 DOE FES Program Milestones
 
 | SCPN-Fusion-Core Capability | FES Milestone Area | Contribution |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | VMEC-compatible boundary state interface | Stellarator optimization (Priority Research Direction) | Fourier boundary exchange with external VMEC workflows |
 | Hall-MHD spectral simulation (Rust) | Turbulence and transport (FES FY26-28 priorities) | Drift-Alfven turbulence with zonal flow generation on 64x64 grid |
 | BOUT++ coupling interface | Edge physics and scrape-off-layer (ITER urgent needs) | 3D MHD stability integration pathway |
@@ -121,7 +123,7 @@ certification, procurement, or facility-adoption decisions.
 ### 2.4 DOE ASCR / Exascale Computing Alignment
 
 | SCPN-Fusion-Core Capability | ASCR Priority | Contribution |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | wgpu GPU compute shaders | Portable GPU programming models | Cross-vendor GPU acceleration without CUDA lock-in |
 | MPI 2D domain decomposition with Rayon threading | Hybrid MPI+threads on exascale nodes | Deterministic domain partitioning + halo exchange primitives; Frontier/Aurora use remains future work |
 | Rust performance + safety guarantees | Memory-safe HPC (DOE software sustainability) | No undefined behavior, no data races, zero-cost abstractions |
@@ -143,6 +145,7 @@ for scenario scanning; it is not a qualified plant-control timing claim.
 **Solution:** A neural surrogate (`neural_equilibrium.py`, 530 lines) trained directly on real SPARC GEQDSK data. The architecture uses a SimpleMLP with the canonical 12-dimensional equilibrium descriptor (`I_p`, `B_t`, `R_axis`, `Z_axis`, `pprime_scale`, `ffprime_scale`, `simag`, `sibry`, `kappa`, `delta_upper`, `delta_lower`, `q95`), He initialization, and ReLU activations, combined with a MinimalPCA (pure NumPy SVD, no sklearn dependency) for flux-surface geometry compression.
 
 **Key design decisions:**
+
 - No pickle persistence — model weights stored as `.npz` with `allow_pickle=False` for security and cross-platform reproducibility
 - Training on real experimental data via `train_from_geqdsk()` with profile perturbations, not synthetic data only
 - Explicit escalation to full physics solve when surrogate confidence is below threshold
@@ -158,8 +161,9 @@ for scenario scanning; it is not a qualified plant-control timing claim.
 **Solution:** A Fourier Neural Operator (Li et al., ICLR 2021) that operates in spectral space with 12 Fourier modes, trained on multi-regime turbulence data spanning ITG, TEM, and ETG instabilities with SPARC-relevant parameter ranges.
 
 **Multi-regime training pipeline:**
+
 - `SPARC_REGIMES` parameter dictionary: adiabaticity alpha, gradient drive kappa, viscosity nu, nonlinear damping, spectral cutoff k_c for each regime
-- Modified Hasegawa-Wakatani dispersion with regime-dependent growth: gamma = kappa * k_y * k^2 / (alpha + k^2)^2 - nu * k^4
+- Modified Hasegawa-Wakatani dispersion with regime-dependent growth: gamma = kappa \* k_y \* k^2 / (alpha + k^2)^2 - nu \* k^4
 - Per-regime validation breakdown and spectral character verification
 - Weights stored at `weights/fno_turbulence_sparc.npz` (multi-regime)
 
@@ -172,6 +176,7 @@ plasma-facing components. Prediction windows before thermal quench are required
 before mitigation systems can act.
 
 **Solution:** A two-stage pipeline:
+
 1. **Tearing mode simulator** based on the modified Rutherford equation: island growth dw/dt = Rutherford_rate(Delta_prime, w, w_sat) with stochastic noise injection and configurable trigger thresholds (w_disruption = 8.0)
 2. **Transformer classifier** (d_model=32, n_heads=4, n_layers=2, d_ff=64) operating on fixed-length time series (SEQ_LEN=100) of island width measurements with measurement noise (sigma=0.05)
 
@@ -187,7 +192,7 @@ separate hardware and safety-evidence gate.
 
 **Solution:** The SCPN neuro-symbolic compilation pipeline:
 
-```
+```text
 Petri Net (control policy)
     |
     v
@@ -211,7 +216,7 @@ The pipeline compiles plasma control logic expressed as stochastic Petri nets in
 
 ### 3.5 Integrated AI Stack Data Flow
 
-```
+```text
                     ┌─────────────────────────────────┐
                     │    Real-Time Digital Twin Loop    │
                     └─────────┬───────────────────────┘
@@ -252,12 +257,14 @@ The pipeline compiles plasma control logic expressed as stochastic Petri nets in
 The SCPN-Fusion-Core digital twin (`tokamak_digital_twin.py`, Rust port in `fusion-control/src/digital_twin.rs`) implements a closed-loop simulation architecture where a physics plant model and an AI controller co-evolve in real time.
 
 **Plant model components:**
+
 - 2D thermal diffusion on a 40x40 grid with spatially varying diffusivity (D_base = 0.01, D_turb = 0.5 at magnetic islands)
 - Safety factor (q-profile) evolution coupled to temperature and current profiles
 - Ornstein-Uhlenbeck noise process (theta = 0.25, sigma = 0.05) for stochastic perturbations
 - Fault injection via single-bit floating-point manipulation for resilience testing
 
 **Controller components:**
+
 - MLP controller (hidden layer size 64, learning rate 1e-4) trained via reinforcement learning
 - Experience replay buffer for offline policy improvement
 - Chaos-monkey fault campaigns: bit-flip faults, sensor noise spikes, actuator saturation
@@ -287,12 +294,14 @@ The fusion control room (`fusion_control_room.py`) unifies all subsystems into a
 The digital twin framework enables two high-value applications for DOE-funded facilities:
 
 **Predictive maintenance:**
+
 - Continuous monitoring of plasma-facing component heat loads via Eich lambda_q model
 - Tritium breeding ratio tracking with Li-6 enrichment optimization
 - Neutron fluence accumulation and first-wall lifetime estimation
 - PWI erosion modeling for tungsten divertor targets
 
 **Scenario optimization:**
+
 - Global design scan across millions of parameter combinations (R, a, B_t, I_p, n_e, kappa, delta)
 - Physics constraints: beta limit, Greenwald density limit, Lawson criterion
 - Engineering constraints: magnet J_crit, shielding thickness, neutron fluence
@@ -306,7 +315,7 @@ The digital twin framework enables two high-value applications for DOE-funded fa
 ### 5.1 Current Performance Baseline
 
 | Component | Grid/Size | CPU Rust (release) | CPU Python | Projected GPU |
-|:----|:----|:---:|:---:|:---:|
+| :---- | :---- | :---: | :---: | :---: |
 | Equilibrium 65x65 | 4,225 pts | 100 ms | 5 s | ~2 ms |
 | Equilibrium 128x128 | 16,384 pts | 1 s | 30 s | ~15 ms |
 | Inverse reconstruction (5 LM iters) | 8 forward solves/iter | 4 s | 40 s | ~200 ms |
@@ -323,6 +332,7 @@ portable across multiple vendor stacks, while each performance claim remains
 bounded by the benchmark artifact that generated it.
 
 **Implemented:** Red-Black SOR compute shader (`gs_solver.wgsl`) for the Grad-Shafranov inner loop:
+
 - Workgroup size: 16x16 threads
 - Two-pass checkerboard sweep (red dispatch, then black dispatch)
 - Boundary-skipping interior iteration
@@ -331,7 +341,7 @@ bounded by the benchmark artifact that generated it.
 **Roadmap speedups on RTX 4090-class hardware:**
 
 | Target | Expected Speedup | Status |
-|:----|:---:|:---:|
+| :---- | :---: | :---: |
 | SOR red-black sweep (65x65) | 20-50x | Implemented |
 | SOR red-black sweep (256x256) | 100-200x | Implemented |
 | Multigrid V-cycle (65x65) | 10-30x | Phase 3 roadmap |
@@ -360,6 +370,7 @@ pub struct CartesianTile {
 ```
 
 **Design for exascale:**
+
 - **`decompose_2d()`**: 2D Cartesian (Z × R) partitioning with balanced load distribution
 - **`serial_halo_exchange_2d()`**: Four-face halo exchange (top, bottom, left, right) — 1:1 replacement target for rsmpi non-blocking Isend/Irecv
 - **`distributed_gs_solve()`**: Additive Schwarz domain decomposition with Rayon thread-parallel local Red-Black SOR sweeps, global convergence monitoring, and the exact 5-point GS stencil from `sor.rs`
@@ -372,7 +383,7 @@ pub struct CartesianTile {
 **Roadmap path to 10,000+ core deployment:**
 
 | Scale | Nodes | Cores | Grid Size | Projected Time/Step | Target Machine |
-|:----|:---:|:---:|:----|:---:|:----|
+| :---- | :---: | :---: | :---- | :---: | :---- |
 | Single node | 1 | 64 | 256x256 | ~10 ms | Dev workstation |
 | Small cluster | 16 | 1,024 | 512x512 | ~5 ms | University HPC |
 | Medium cluster | 128 | 8,192 | 1024x1024 | ~3 ms | DOE computing facility |
@@ -385,7 +396,7 @@ pub struct CartesianTile {
 ### 5.4 Memory Architecture for Exascale
 
 | Component | Memory per Node | Scaling |
-|:----|:---:|:----|
+| :---- | :---: | :---- |
 | Equilibrium state arrays (5 arrays, 256x256 f64) | 2.7 MB | Linear with grid |
 | Multigrid hierarchy (4 levels) | ~5 MB | 1.3x finest grid |
 | Krylov subspace (512-vector basis) | 0.5-1.0 GB | Fixed per inverse solve |
@@ -407,7 +418,7 @@ SPARCPublic dataset (CFS Energy). The table below reports that lane's current
 pass/block status; it is not an EFIT-grade inverse-reconstruction claim.
 
 | Label | Grid | B_T (T) | I_p (MA) | R_axis (m) | Axis Error R (m) | Axis Error Z (m) | q_95 | Topology Pass |
-|:----|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| :---- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | lmode_hv | 129x129 | -12.19 | -8.5 | 1.845 | 0.178 | 2.360 | 3.15 | In progress |
 | lmode_vh | 129x129 | -12.19 | -8.5 | 1.845 | 0.204 | 2.437 | 3.17 | In progress |
 | lmode_vv | 129x129 | -12.16 | -8.5 | 1.850 | 0.209 | 2.411 | 3.08 | In progress |
@@ -418,6 +429,7 @@ pass/block status; it is not an EFIT-grade inverse-reconstruction claim.
 | sparc_1349 | 61x129 | -12.2 | -8.0 | 1.872 | **0.003** | **0.009** | 3.45 | In progress |
 
 **Current reported results:**
+
 - All 8 equilibria converge successfully in the Picard + Red-Black SOR solver
   lane
 - Full-current SPARC shots (1305, 1310, 1315, 1349) achieve magnetic axis position errors of **2-7 mm** in R and **< 0.1 mm** in Z
@@ -427,7 +439,7 @@ pass/block status; it is not an EFIT-grade inverse-reconstruction claim.
 ### 6.2 ITER 15 MA Baseline Validation
 
 | Parameter | Reference | SCPN-FC Computed | Error |
-|:----|:---:|:---:|:---:|
+| :---- | :---: | :---: | :---: |
 | tau_E (IPB98(y,2)) | 3.7 s | 2.9-4.4 s (within 20% band) | < 20% |
 | P_fusion | 500 MW | Scaling-consistent | N/A |
 | Q | 10 | Consistent with tau_E | N/A |
@@ -437,7 +449,7 @@ pass/block status; it is not an EFIT-grade inverse-reconstruction claim.
 Validation against the repository's curated H-mode table (`validation/reference_data/itpa/hmode_confinement.csv`: 53 rows from 24 machines and design points, each row citing its own source). This is not the updated ITPA global H-mode confinement database of Verdoolaege et al., Nuclear Fusion 61, 076006 (2021), which holds 14 153 records from 19 tokamaks (p. 4):
 
 | Machine | Shots Validated | tau_E Error Range |
-|:----|:---:|:---:|
+| :---- | :---: | :---: |
 | JET | 3 | 5-8% |
 | DIII-D | 3 | 6-10% |
 | ASDEX Upgrade | 3 | 4-9% |
@@ -448,7 +460,7 @@ These errors are computed via the IPB98(y,2) scaling law implementation and repr
 ### 6.4 DIII-D L-Mode Sanity Check
 
 | Parameter | Value |
-|:----|:---:|
+| :---- | :---: |
 | I_p | 1.5 MA |
 | B_t | 2.1 T |
 | R | 1.67 m |
@@ -458,7 +470,7 @@ These errors are computed via the IPB98(y,2) scaling law implementation and repr
 
 The regression suite includes a confinement density metric (tau_E / V_plasma) that verifies SPARC's high-field compact advantage over ITER:
 
-```
+```text
 confinement_density = tau_E / (2 * pi^2 * R * a^2 * kappa)
 ```
 
@@ -485,6 +497,7 @@ Covered by 17 unit tests in `test_psi_pointwise_rmse.py`.
 
 **Hall-MHD Spectral Turbulence (reduced-order model):**
 The `fusion-physics/src/hall_mhd.rs` module implements a reduced Hall-MHD model with spontaneous zonal flow generation on a 64x64 spectral grid. The model couples vorticity (stream function phi_k) and magnetic flux (psi_k) evolution with:
+
 - Larmor radius / Hall scale: rho_s = 0.1
 - De-aliasing via 2/3 rule in spectral space
 - Energy and zonal flow diagnostic histories
@@ -534,7 +547,7 @@ This preserves the computational efficiency of SCPN-FC for real-time control whi
 ### 7.3 Path to Stellarator Optimization
 
 | Milestone | Timeline | Deliverable |
-|:----|:---:|:----|
+| :---- | :---: | :---- |
 | 3D field-line tracing in stellarator geometry | Month 6 | Poincare section generator from VMEC boundary |
 | Spectral stellarator equilibrium solver | Month 12 | Variational 3D force balance (fixed boundary) |
 | Neoclassical transport in non-axisymmetric geometry | Month 18 | 1/nu regime optimization for W7-X parameters |
@@ -542,6 +555,7 @@ This preserves the computational efficiency of SCPN-FC for real-time control whi
 | Full stellarator digital twin | Month 30 | Integrated 3D equilibrium + transport + coil optimizer |
 
 **Target stellarator machines for validation:**
+
 - **Wendelstein 7-X** (Max Planck IPP): 5 field periods, B = 2.5 T, optimized for neoclassical transport
 - **HSX** (University of Wisconsin): 4 field periods, QHS configuration, US-based experimental access
 - **NCSX parameters** (Princeton, archived): Compact stellarator reference for US DOE context
@@ -553,7 +567,7 @@ This preserves the computational efficiency of SCPN-FC for real-time control whi
 ### 8.1 Feature Comparison
 
 | Feature | SCPN-FC | EFIT | CORSICA | TRANSP | OMFIT | TORAX | FREEGS |
-|:----|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| :---- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Language | Rust+Python | Fortran | Fortran/C | Fortran | Python | Python/JAX | Python |
 | License | AGPL-3.0 | Restricted | DOE-only | DOE-only | Open | Apache-2.0 | Apache-2.0 |
 | Equilibrium solver | Picard+SOR/MG | Current filaments | Fixed-boundary | Spectral | Wrappers | JAX spectral | Picard |
@@ -600,7 +614,7 @@ needs proprietary deployment terms.
 ### 8.3 Performance Comparison vs. Community Codes
 
 | Code | Category | Typical Runtime | Language |
-|:----|:----|:---:|:----|
+| :---- | :---- | :---: | :---- |
 | EFIT | Reconstruction | ~2 s (65x65) | Fortran |
 | P-EFIT (GPU) | Reconstruction | < 1 ms (65x65) | Fortran+OpenACC |
 | CHEASE | Equilibrium | ~5 s (257x257) | Fortran |
@@ -623,7 +637,7 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 ### Year 1: Validated Digital Twin for SPARC (Months 1-12)
 
 | Quarter | Milestone | Deliverable | Success Metric |
-|:---:|:----|:----|:----|
+| :---: | :---- | :---- | :---- |
 | Q1 | Neural equilibrium trained on full SPARC dataset | `neural_equilibrium.npz` weights | < 5% relative L2 error vs. GEQDSK reference |
 | Q1 | Disruption predictor validated on synthetic SPARC scenarios | Classification accuracy report | > 95% accuracy with 30+ ms warning |
 | Q2 | Digital twin operational for SPARC baseline (I_p = 8.7 MA, B = 12.2 T) | Real-time SPARC digital twin demo | Closed-loop control at 1 kHz |
@@ -633,7 +647,8 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 | Q4 | DIII-D and JET GEQDSK validation (5+5 shots) | Extended validation database | Axis error < 10 mm on experimental shots |
 | Q4 | Solov'ev analytic equilibrium benchmark (10 cases) | Analytic comparison report | Manufactured solution error < 1e-6 |
 
-**Year 1 Budget: $2.5M**
+#### Year 1 Budget: $2.5M
+
 - PI (0.5 FTE): $125K
 - 2 Postdoctoral researchers: $200K
 - 1 Graduate student (DOE SCGSR fellow): $60K
@@ -648,7 +663,7 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 ### Year 2: Exascale Deployment and Real-Time Integration (Months 13-24)
 
 | Quarter | Milestone | Deliverable | Success Metric |
-|:---:|:----|:----|:----|
+| :---: | :---- | :---- | :---- |
 | Q5 | MPI domain decomposition wired to rsmpi | Scaling benchmarks on 128+ cores | Parallel-efficiency report at 128 ranks |
 | Q5 | BOUT++ two-way coupling operational | Coupled workflow documentation | ELM stability boundaries from BOUT++ fed back to digital twin |
 | Q6 | Frontier (AMD MI250) benchmark attempt | Frontier benchmark report | Reported 1024x1024 equilibrium solve latency |
@@ -663,7 +678,7 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 ### Year 3: Compact Reactor Optimization and Technology Transfer (Months 25-36)
 
 | Quarter | Milestone | Deliverable | Success Metric |
-|:---:|:----|:----|:----|
+| :---: | :---- | :---- | :---- |
 | Q9 | AI-guided compact reactor design optimization | Pareto-front design database (> 10,000 configurations) | Candidate designs with explicit reduced-order and external-evidence boundaries |
 | Q9 | Stellarator optimization capability | QA/QH metric predictor | Neoclassical transport within 2x of W7-X measured values |
 | Q10 | Technology-transfer package for private fusion companies | API documentation, deployment guides, Docker images | Pilot feedback from at least 2 private fusion entities |
@@ -682,7 +697,7 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 ### 10.1 Three-Year Summary
 
 | Category | Year 1 | Year 2 | Year 3 | Total |
-|:----|:---:|:---:|:---:|:---:|
+| :---- | :---: | :---: | :---: | :---: |
 | **Senior Personnel** | | | | |
 | PI (M. Sotek, 0.5 FTE) | $125,000 | $128,750 | $132,613 | $386,363 |
 | **Postdoctoral Researchers** | | | | |
@@ -760,6 +775,7 @@ it does not itself shorten a commercialization timeline without external program
 adoption and hardware evidence.
 
 **Specific contributions to climate goals:**
+
 - The compact reactor optimizer ranks smaller reduced-order candidates for
   follow-on external physics, engineering, and economic checks.
 - Disruption-prediction experiments can support future availability and
@@ -783,7 +799,7 @@ Consortium and the SULI program.
 ### 11.5 Technology Transfer Pathway
 
 | Year | Activity | Target Audience |
-|:---:|:----|:----|
+| :---: | :---- | :---- |
 | 1 | Open-source release with DOI (Zenodo) | Academic community |
 | 1-2 | PyPI package distribution with pre-built wheels | Researchers, educators |
 | 2 | API documentation and developer guides | Private fusion companies |
@@ -863,7 +879,7 @@ Consortium and the SULI program.
 ### Crate Architecture (Rust Workspace)
 
 | Crate | Purpose | Lines of Code (est.) |
-|:----|:----|:---:|
+| :---- | :---- | :---: |
 | `fusion-types` | Shared data types, error handling, constants | ~800 |
 | `fusion-math` | Linear algebra, FFT, SOR, multigrid, interpolation, elliptic integrals, GMRES, IGA, symplectic | ~3,000 |
 | `fusion-core` | Grad-Shafranov kernel, transport, inverse solver, pedestal, AMR, MPI, VMEC, particles, JIT | ~5,000 |
@@ -880,7 +896,7 @@ Consortium and the SULI program.
 ### Python Package (46 Modules)
 
 | Subpackage | Modules | Description |
-|:----|:---:|:----|
+| :---- | :---: | :---- |
 | `core/` | 20 | Plasma physics engines (GS, transport, heating, turbulence, MHD, neural) |
 | `control/` | 12 | Controllers (PID, MPC, SNN, flight sim, digital twin, control room) |
 | `nuclear/` | 5 | Neutronics, wall interaction, erosion, TEMHD |
@@ -905,4 +921,4 @@ Consortium and the SULI program.
 
 ---
 
-*This document was prepared for submission to DOE ARPA-E and FES program solicitations. For the latest version of the SCPN-Fusion-Core framework, visit [github.com/anulum/scpn-fusion-core](https://github.com/anulum/scpn-fusion-core). For inquiries regarding commercial licensing or research collaboration, contact protoscience@anulum.li.*
+*This document was prepared for submission to DOE ARPA-E and FES program solicitations. For the latest version of the SCPN-Fusion-Core framework, visit [github.com/anulum/scpn-fusion-core](https://github.com/anulum/scpn-fusion-core). For inquiries regarding commercial licensing or research collaboration, contact <protoscience@anulum.li>.*

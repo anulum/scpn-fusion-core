@@ -1,6 +1,5 @@
 # Benchmark Figures — Static Export
 
-
 ## Usage scope
 
 This file is the static companion for benchmark visualizations. It documents representative values only and should be paired with current run commands or notebooks for hardware-specific reproductions.
@@ -20,7 +19,7 @@ run the notebook for live measurements on your hardware.
 
 ## Figure 1: Forward Solve Scaling (Bar Chart)
 
-```
+```text
 Forward Solve Time (ms)           Est. LM Iteration (ms)
                                   (8 forward solves)
  ┌──────────────────────┐         ┌──────────────────────┐
@@ -38,7 +37,7 @@ Forward Solve Time (ms)           Est. LM Iteration (ms)
 **Data (Python NumPy backend):**
 
 | Grid | Forward Solve | 1 LM Iteration (8×) |
-|------|--------------|---------------------|
+| ------ | -------------- | --------------------- |
 | 33×33 | ~0.8 s | ~6.4 s |
 | 49×49 | ~2.5 s | ~20 s |
 | 65×65 | ~5 s | ~40 s |
@@ -46,7 +45,7 @@ Forward Solve Time (ms)           Est. LM Iteration (ms)
 **Data (Rust release backend):**
 
 | Grid | Forward Solve | 1 LM Iteration (8×) |
-|------|--------------|---------------------|
+| ------ | -------------- | --------------------- |
 | 33×33 | 2 ms | 16 ms |
 | 65×65 | 100 ms | 800 ms |
 | 128×128 | 950 ms | 7.6 s |
@@ -56,7 +55,7 @@ Forward Solve Time (ms)           Est. LM Iteration (ms)
 ## Table 1: Inverse Reconstruction Config Variants
 
 | Configuration | Overhead per LM iter | Notes |
-|---------------|---------------------|-------|
+| --------------- | --------------------- | ------- |
 | Default (LS) | 8 forward solves + Cholesky | baseline |
 | + Tikhonov (α=0.1) | same + N_PARAMS additions | negligible overhead |
 | **Total (1 LM iter, 65×65, release)** | **~0.8 s** | dominated by forward solve |
@@ -67,7 +66,7 @@ Forward Solve Time (ms)           Est. LM Iteration (ms)
 ## Table 2: EFIT Comparison
 
 | Metric | SCPN Fusion Core (Rust) | EFIT (Fortran) |
-|--------|------------------------|----------------|
+| -------- | ------------------------ | ---------------- |
 | Forward solve (65×65) | ~100 ms | ~50 ms |
 | 1 LM iteration | ~0.8 s | ~0.4 s (Picard) |
 | Full reconstruction | ~4 s (5 LM iters) | ~2 s (converged) |
@@ -91,7 +90,7 @@ public report rows.
 > inference latency only, not physics accuracy.
 
 | Method | Single-point | 100-pt profile | 1000-pt profile |
-|--------|-------------|----------------|-----------------|
+| -------- | ------------- | ---------------- | ----------------- |
 | Critical-gradient (numpy) | ~2 µs | ~0.2 ms | ~2 ms |
 | MLP surrogate (numpy, H=64/32) | ~5 µs | ~0.05 ms | ~0.3 ms |
 
@@ -102,7 +101,7 @@ QuaLiKiz ~1 s/point, QLKNN ~10 µs/point (van de Plassche 2020).
 
 ## Figure 2: Ion Thermal Diffusivity — Analytic Reference vs MLP (Line Plot)
 
-```
+```text
 chi_i [m²/s]
   ^
   │                                  ╱ Analytic reference
@@ -133,7 +132,7 @@ the gyrokinetic-level response including saturation effects.
 ## Table 4: Vectorised vs Point-by-Point Speedup
 
 | Evaluation Strategy | 1000-pt profile | Relative |
-|--------------------|-----------------|----------|
+| -------------------- | ----------------- | ---------- |
 | MLP vectorised (`predict_profile`) | ~0.3 ms | 1× (baseline) |
 | MLP point-by-point loop | ~30 ms | ~100× slower |
 | Analytic reference vectorised | ~2 ms | ~7× slower |
@@ -191,7 +190,7 @@ Profile model & mtanh (7 params) & Spline ($\sim$20 params) \\
 ## Table 5: Extended Community Baseline Comparison
 
 | Code | Category | Solver | Transport | Grid | Typical Runtime | Language |
-|------|----------|--------|-----------|------|-----------------|----------|
+| ------ | ---------- | -------- | ----------- | ------ | ----------------- | ---------- |
 | **EFIT** | Reconstruction | Current-filament Picard | N/A | 65×65 | ~2 s | Fortran |
 | **P-EFIT** | Reconstruction | GPU-accelerated EFIT | N/A | 65×65 | <1 ms | Fortran+OpenACC |
 | **CHEASE** | Equilibrium | Fixed-boundary, cubic Hermite | N/A | 257×257 | ~5 s | Fortran |
@@ -234,7 +233,7 @@ SCPN (Python) & Full-stack & Picard+SOR & 1.5D+crit-grad & $65\times65$ & $\sim$
 ## Table 6: Computational Power Metrics
 
 | Component | Grid/Size | FLOP count | Memory (MB) | Est. Energy (mJ) | Notes |
-|-----------|-----------|-----------|-------------|-------------------|-------|
+| ----------- | ----------- | ----------- | ------------- | ------------------- | ------- |
 | SOR step (65×65) | 4,225 pts | ~0.1 MFLOP | 0.26 | ~0.002 | 5-pt stencil, 4 FLOP/pt |
 | Multigrid V-cycle (65×65) | 4 levels | ~2 MFLOP | 0.7 | ~0.03 | 3+3 smoothing + restrict + prolong |
 | Full equilibrium (65×65, 12 cycles) | — | ~24 MFLOP | 0.7 | ~0.4 | 12 V-cycles × 2 MFLOP |
@@ -273,7 +272,7 @@ Crit-gradient (1000-pt) & 0.02\,MFLOP & 0.06 & 0.0003 & Vectorised \\
 
 ## Figure 3: Community Code Runtime Comparison (log scale)
 
-```
+```text
 Runtime (seconds, log scale)
                     1e-6  1e-3  0.1   1     10    100   1e3   1e4   ...  1e9
                     │     │     │     │     │     │     │     │          │
@@ -314,7 +313,7 @@ Four-panel comparison of three solver configurations from
 [`SOLVER_TUNING_GUIDE.md` §8](SOLVER_TUNING_GUIDE.md#8-common-pitfalls--tuning-tips):
 
 | Panel | Content |
-|-------|---------|
+| ------- | --------- |
 | **Top-left** | Convergence history (residual vs iteration, log scale) |
 | **Top-right** | Wall-time bar chart (total solve time per configuration) |
 | **Bottom-left** | Midplane normalised Psi profile overlay |
@@ -323,7 +322,7 @@ Four-panel comparison of three solver configurations from
 ### Table 8: Tuned Parameters vs Defaults
 
 | Configuration | Grid | alpha | max_iter | tol | Notes |
-|---------------|------|-------|----------|-----|-------|
+| --------------- | ------ | ------- | ---------- | ----- | ------- |
 | **Defaults** | 65×65 | 0.10 | 100 | 1e-6 | Balanced speed & accuracy |
 | **Conservative** | 65×65 | 0.05 | 1000 | 1e-8 | Publication-quality convergence |
 | **Speed-optimised** | 33×33 | 0.20 | 200 | 1e-4 | Parameter sweeps, design scans |

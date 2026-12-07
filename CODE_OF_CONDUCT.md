@@ -49,7 +49,7 @@ an individual is officially representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be
-reported to the project maintainers at **protoscience@anulum.li**.
+reported to the project maintainers at **<protoscience@anulum.li>**.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

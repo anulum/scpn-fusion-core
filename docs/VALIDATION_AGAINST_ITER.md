@@ -1,6 +1,5 @@
 # Validation Against ITER and Reference Machines
 
-
 ## Evidence role
 
 This document defines the ITER and reference-machine validation baseline and its role in regression control. It distinguishes reproducible baseline checks from full external parity obligations.
@@ -80,7 +79,7 @@ Compact high-field scenario:
 
 The regression suite uses IPB98(y,2):
 
-```
+```text
 tau_E = 0.0562 * I_p^0.93 * B_t^0.15 * n_e19^0.41 * P_loss^-0.69
         * R^1.97 * kappa^0.78 * epsilon^0.58 * M^0.19
 ```
@@ -153,7 +152,7 @@ false failures from minor model-choice differences.
 To compare machines of very different physical size, the regression test uses
 confinement density:
 
-```
+```text
 confinement_density = tau_E / V
 V = 2 * pi^2 * R * a^2 * kappa
 ```

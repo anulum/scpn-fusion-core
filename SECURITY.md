@@ -2,24 +2,24 @@
 
 ## Supported Versions
 
-| Version | Supported          | Notes |
-|---------|--------------------|-------|
-| 4.1.0   | :white_check_mark: | Current stable - NumPy 2 and Python 3.11+ baseline; linear reduced-MHD eigenvalue solver, full runaway-electron kinetic solver, official TGLF runtime, coupled transport with TORAX parity gate, TORAX 1.4.3 contract, complete FAIR-MAST magnetic archive, cfspopcon/PROCESS/RustBCA integrations, DeepONet equilibrium surrogate and QLKNN conformal certificates; Cholesky SPD solves, bounded NumPy archive loading and patched dependency locks |
-| 4.0.0   | :white_check_mark: | Previous stable - differentiable predictive free-boundary equilibrium line (compiled + batched forward, adjoint, real-DIII-D validation, IMAS bridge) with fail-closed input hardening |
-| 3.11.0  | :white_check_mark: | Previous stable - control/transport/surrogate/equilibrium feature wave (safety shield, TGLF surrogate, Petri-to-SNN interlock, PB-KBM pedestal, Solov'ev exact suite) with modular-decomposition and validation-evidence passes |
-| 3.10.1  | :white_check_mark: | Previous stable - CI publication, dependency-maintenance, and release-surface alignment wave |
-| 3.10.0  | :white_check_mark: | Previous stable - runtime, Studio federation, documentation, and CI/LFS publishing wave |
-| 3.9.11  | :white_check_mark: | Previous stable - documentation, security-lock, and repository-hygiene wave |
-| 3.9.10  | :white_check_mark: | Previous stable - documentation, release-evidence, and CI hygiene wave |
-| 3.9.9   | :white_check_mark: | Previous stable - physics hardening and release-evidence wave |
-| 3.9.4   | :white_check_mark: | Previous stable - hardening/governance wave |
-| 3.9.3   | :white_check_mark: | Previous stable — validation-first release line |
-| 3.1.0   | :x:                | Superseded (Phase 0 physics hardening) |
-| 3.0.0   | :x:                | Superseded (Rust SNN, full-chain UQ, shot replay) |
-| 2.0.0   | :x:                | Superseded (multigrid, gyro-Bohm, H-inf controller) |
-| 2.1.0   | :x:                | Superseded (GEQDSK, Sauter bootstrap, Spitzer) |
-| 1.0.2   | :x:                | Superseded (initial public release) |
-| < 1.0   | :x:                | Pre-release / unreleased |
+| Version | Supported | Notes |
+| --- | --- | --- |
+| 4.1.0 | :white_check_mark: | Current stable - NumPy 2 and Python 3.11+ baseline; linear reduced-MHD eigenvalue solver, full runaway-electron kinetic solver, official TGLF runtime, coupled transport with TORAX parity gate, TORAX 1.4.3 contract, complete FAIR-MAST magnetic archive, cfspopcon/PROCESS/RustBCA integrations, DeepONet equilibrium surrogate and QLKNN conformal certificates; Cholesky SPD solves, bounded NumPy archive loading and patched dependency locks |
+| 4.0.0 | :white_check_mark: | Previous stable - differentiable predictive free-boundary equilibrium line (compiled + batched forward, adjoint, real-DIII-D validation, IMAS bridge) with fail-closed input hardening |
+| 3.11.0 | :white_check_mark: | Previous stable - control/transport/surrogate/equilibrium feature wave (safety shield, TGLF surrogate, Petri-to-SNN interlock, PB-KBM pedestal, Solov'ev exact suite) with modular-decomposition and validation-evidence passes |
+| 3.10.1 | :white_check_mark: | Previous stable - CI publication, dependency-maintenance, and release-surface alignment wave |
+| 3.10.0 | :white_check_mark: | Previous stable - runtime, Studio federation, documentation, and CI/LFS publishing wave |
+| 3.9.11 | :white_check_mark: | Previous stable - documentation, security-lock, and repository-hygiene wave |
+| 3.9.10 | :white_check_mark: | Previous stable - documentation, release-evidence, and CI hygiene wave |
+| 3.9.9 | :white_check_mark: | Previous stable - physics hardening and release-evidence wave |
+| 3.9.4 | :white_check_mark: | Previous stable - hardening/governance wave |
+| 3.9.3 | :white_check_mark: | Previous stable — validation-first release line |
+| 3.1.0 | :x: | Superseded (Phase 0 physics hardening) |
+| 3.0.0 | :x: | Superseded (Rust SNN, full-chain UQ, shot replay) |
+| 2.0.0 | :x: | Superseded (multigrid, gyro-Bohm, H-inf controller) |
+| 2.1.0 | :x: | Superseded (GEQDSK, Sauter bootstrap, Spitzer) |
+| 1.0.2 | :x: | Superseded (initial public release) |
+| < 1.0 | :x: | Pre-release / unreleased |
 
 Only the latest `3.x` release receives security fixes. Upgrade with:
 
@@ -32,7 +32,7 @@ pip install --upgrade scpn-fusion
 If you discover a security vulnerability in SCPN Fusion Core, please report it
 responsibly:
 
-1. **Email:** protoscience@anulum.li
+1. **Email:** <protoscience@anulum.li>
 2. **Subject:** `[SECURITY] SCPN Fusion Core — <brief description>`
 3. **Do not** open a public GitHub issue for security vulnerabilities.
 
@@ -54,12 +54,14 @@ configuration. Security concerns are primarily:
 ## Hardening Measures in Place
 
 ### Input Validation (v1.0.2 — v3.11.0)
+
 Over 30 hardening commits add runtime guards across all physics and control
 modules: array shape/dtype checks, non-finite rejection, range clamping,
 and constructor parameter validation. See the git log for commits prefixed
 with `Harden`.
 
 ### Physics Constraint Enforcement (v3.1.0+)
+
 - Greenwald density limit rejects unphysical density points in Q-scan
 - Temperature capped at 25 keV with warning emission
 - Q factor capped at 15 to prevent 0-D model artifacts
@@ -68,6 +70,7 @@ with `Harden`.
 - CI gates: hard fail on FPR > 15%, TBR outside range, Q > 15
 
 ### Dependency Auditing
+
 - **Rust:** `cargo audit` runs in CI on every push (added in commit `a582ef13`).
   Known advisory RUSTSEC-2025-0020 (pyo3 <0.24) was patched by upgrading to
   pyo3 0.24.
@@ -114,6 +117,7 @@ with `Harden`.
   excluded from version control.
 
 ### File-Loader Bounds
+
 - JSON, G-EQDSK, and NumPy archive production loaders enforce 10 MiB size
   gates before parsing untrusted files.
 - NumPy archive loaders use `allow_pickle=False` through a shared bounded
@@ -122,6 +126,7 @@ with `Harden`.
   allocation.
 
 ### Native Library Loading
+
 - The optional HPC solver bridge refuses existing native libraries unless
   their SHA-256 digest matches trusted metadata from
   `SCPN_SOLVER_LIB_SHA256`, `SCPN_SOLVER_TRUST_MANIFEST`, or a `.sha256`
@@ -132,6 +137,7 @@ with `Harden`.
   environments are not accepted.
 
 ### Dashboard Browser Headers
+
 - The Streamlit dashboard installs response security headers in the Tornado
   request handler path, including Content-Security-Policy,
   X-Content-Type-Options, X-Frame-Options, and Referrer-Policy.
@@ -139,11 +145,13 @@ with `Harden`.
   Streamlit runtime configuration.
 
 ### Fuzzing
+
 - Atheris-compatible fuzz targets are available for GEQDSK, FusionKernel JSON
   configuration, and disruption-shot NPZ loading under `fuzz/`.
 - See `docs/security/FUZZING.md` for commands and target scope.
 
 ### RNG Isolation
+
 Global NumPy RNG state is never mutated by library code. All stochastic
 modules use scoped `numpy.random.Generator` instances seeded explicitly,
 preventing cross-module interference. See commits prefixed with `Scope`
@@ -162,7 +170,7 @@ analysis integration, audit reports) are welcome.
 ## Disclosure Timeline
 
 | Date | Event |
-|------|-------|
+| ------ | ------- |
 | 2026-02-12 | v1.0.0 initial release |
 | 2026-02-12 | pyo3 0.23 → 0.24 security upgrade (RUSTSEC-2025-0020) |
 | 2026-02-12 | `cargo audit` added to CI |

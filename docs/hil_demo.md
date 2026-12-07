@@ -57,25 +57,25 @@ claim.
 The SNN controller exposes a memory-mapped register interface compatible
 with the Rust `fusion-control/src/snn.rs` implementation.
 
-| Offset  | Width | Name                  | R/W | Description                                  |
-|---------|-------|-----------------------|-----|----------------------------------------------|
-| 0x0000  | 32    | CTRL_STATUS           | R   | Bit 0: ready, Bit 1: running, Bit 2: error  |
-| 0x0004  | 32    | CTRL_COMMAND          | W   | Bit 0: start, Bit 1: reset, Bit 2: inject   |
-| 0x0008  | 32    | CTRL_CONFIG           | R/W | Bit 0: enable_TMR, Bit 1: enable_bitflip    |
-| 0x000C  | 32    | TIMESTEP_COUNT        | R   | Number of completed SNN timesteps            |
-| 0x0010  | 32    | ERROR_FLAGS           | R   | Bit 0: TMR_mismatch, Bit 1: watchdog_timeout|
-| 0x0020  | 32x8  | NEURON_STATE[0..7]    | R   | LIF neuron membrane potentials (Q16.16 fixed)|
-| 0x0040  | 32x8  | NEURON_SPIKE[0..7]    | R   | Spike status (1 bit per neuron)              |
-| 0x0060  | 32x4  | INPUT_CURRENT[0..3]   | W   | Input sensor currents (Q16.16 fixed-point)   |
-| 0x0070  | 32x4  | OUTPUT_COMMAND[0..3]  | R   | Actuator commands (Q16.16 fixed-point)       |
-| 0x0080  | 32    | SYNAPSE_WEIGHT_ADDR   | W   | Address for weight read/write                |
-| 0x0084  | 32    | SYNAPSE_WEIGHT_DATA   | R/W | Weight value at addressed location           |
-| 0x0088  | 32    | WEIGHT_COUNT          | R   | Total number of synaptic weights             |
-| 0x0100  | 32    | TMR_VOTER_STATUS      | R   | Triple Modular Redundancy voter output       |
-| 0x0104  | 32    | BITFLIP_INJECT_ADDR   | W   | Address for bit-flip fault injection         |
-| 0x0108  | 32    | BITFLIP_INJECT_BIT    | W   | Bit index for fault injection                |
-| 0x0200  | 32    | LATENCY_CYCLES        | R   | Last inference latency in clock cycles       |
-| 0x0204  | 32    | LATENCY_WORST         | R   | Worst-case latency observed                  |
+| Offset | Width | Name | R/W | Description |
+| --- | --- | --- | --- | --- |
+| 0x0000 | 32 | CTRL_STATUS | R | Bit 0: ready, Bit 1: running, Bit 2: error |
+| 0x0004 | 32 | CTRL_COMMAND | W | Bit 0: start, Bit 1: reset, Bit 2: inject |
+| 0x0008 | 32 | CTRL_CONFIG | R/W | Bit 0: enable_TMR, Bit 1: enable_bitflip |
+| 0x000C | 32 | TIMESTEP_COUNT | R | Number of completed SNN timesteps |
+| 0x0010 | 32 | ERROR_FLAGS | R | Bit 0: TMR_mismatch, Bit 1: watchdog_timeout |
+| 0x0020 | 32x8 | NEURON_STATE[0..7] | R | LIF neuron membrane potentials (Q16.16 fixed) |
+| 0x0040 | 32x8 | NEURON_SPIKE[0..7] | R | Spike status (1 bit per neuron) |
+| 0x0060 | 32x4 | INPUT_CURRENT[0..3] | W | Input sensor currents (Q16.16 fixed-point) |
+| 0x0070 | 32x4 | OUTPUT_COMMAND[0..3] | R | Actuator commands (Q16.16 fixed-point) |
+| 0x0080 | 32 | SYNAPSE_WEIGHT_ADDR | W | Address for weight read/write |
+| 0x0084 | 32 | SYNAPSE_WEIGHT_DATA | R/W | Weight value at addressed location |
+| 0x0088 | 32 | WEIGHT_COUNT | R | Total number of synaptic weights |
+| 0x0100 | 32 | TMR_VOTER_STATUS | R | Triple Modular Redundancy voter output |
+| 0x0104 | 32 | BITFLIP_INJECT_ADDR | W | Address for bit-flip fault injection |
+| 0x0108 | 32 | BITFLIP_INJECT_BIT | W | Bit index for fault injection |
+| 0x0200 | 32 | LATENCY_CYCLES | R | Last inference latency in clock cycles |
+| 0x0204 | 32 | LATENCY_WORST | R | Worst-case latency observed |
 
 ### Fixed-Point Format
 
@@ -96,29 +96,29 @@ def q16_16_to_float(x: int) -> float:
 
 Maps to the SNN neuron pool in `fusion-control/src/snn.rs`:
 
-| FPGA Pin Group  | SNN Signal           | Physical Meaning                |
-|-----------------|---------------------|---------------------------------|
-| INPUT[0]        | vertical_error      | Z_plasma - Z_target [m]        |
-| INPUT[1]        | radial_error        | R_plasma - R_target [m]        |
-| INPUT[2]        | beta_n_error        | beta_N - beta_N_target          |
-| INPUT[3]        | q95_error           | q95 - q95_target                |
-| OUTPUT[0]       | pf_coil_upper_A     | Upper PF coil current command   |
-| OUTPUT[1]       | pf_coil_lower_A     | Lower PF coil current command   |
-| OUTPUT[2]       | ohmic_coil_A        | Ohmic heating coil command      |
-| OUTPUT[3]       | gas_valve_sccm      | Gas puffing rate command        |
+| FPGA Pin Group | SNN Signal | Physical Meaning |
+| --- | --- | --- |
+| INPUT[0] | vertical_error | Z_plasma - Z_target [m] |
+| INPUT[1] | radial_error | R_plasma - R_target [m] |
+| INPUT[2] | beta_n_error | beta_N - beta_N_target |
+| INPUT[3] | q95_error | q95 - q95_target |
+| OUTPUT[0] | pf_coil_upper_A | Upper PF coil current command |
+| OUTPUT[1] | pf_coil_lower_A | Lower PF coil current command |
+| OUTPUT[2] | ohmic_coil_A | Ohmic heating coil command |
+| OUTPUT[3] | gas_valve_sccm | Gas puffing rate command |
 
 ## 4. Expected Latency Budget
 
-| Stage                          | Cycles  | Time (@ 250 MHz) |
-|--------------------------------|---------|-------------------|
-| Input register capture         | 2       | 8 ns              |
-| Input scaling (Q16.16 -> LIF)  | 4       | 16 ns             |
-| LIF neuron update (8 neurons)  | 16      | 64 ns             |
-| Synapse weight multiply-accumulate | 64  | 256 ns            |
-| Output decode                  | 4       | 16 ns             |
-| TMR voter                      | 3       | 12 ns             |
-| Output register write          | 2       | 8 ns              |
-| **Total**                      | **95**  | **380 ns**        |
+| Stage | Cycles | Time (@ 250 MHz) |
+| --- | --- | --- |
+| Input register capture | 2 | 8 ns |
+| Input scaling (Q16.16 -> LIF) | 4 | 16 ns |
+| LIF neuron update (8 neurons) | 16 | 64 ns |
+| Synapse weight multiply-accumulate | 64 | 256 ns |
+| Output decode | 4 | 16 ns |
+| TMR voter | 3 | 12 ns |
+| Output register write | 2 | 8 ns |
+| **Total** | **95** | **380 ns** |
 
 Worst-case with bit-flip recovery: ~1.5 us (TMR re-vote + pipeline flush).
 

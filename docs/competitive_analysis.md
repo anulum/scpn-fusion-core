@@ -1,5 +1,3 @@
-# ──────────────────────────────────────────────────────────────────────
-
 ## Purpose
 
 This comparison note summarizes how SCPN-FUSION-CORE is positioned relative to peer tooling across control, throughput, and validation posture, with explicit emphasis on traceable evidence and claim boundaries.
@@ -11,9 +9,12 @@ This document is used to separate practical engineering claims from marketing sh
 The intended use is to help contributors, collaborators, and evaluators decide whether a claim is supported by local reproducibility data, shared benchmark artifacts, and externally verifiable acceptance rules. Entries should be read together with `docs/BENCHMARKS.md` and the relevant files under `validation/reports/` before using any result in proposals or planning documents.
 
 # SCPN Fusion Core — Competitive Analysis
-# Contact: www.anulum.li | protoscience@anulum.li
-# License: GNU AGPL v3 | Commercial licensing available
-# ──────────────────────────────────────────────────────────────────────
+
+Contact: [www.anulum.li](https://www.anulum.li) | <protoscience@anulum.li>
+
+License: GNU AGPL v3 | Commercial licensing available
+
+---
 
 **Last updated:** 2026-11-15
 
@@ -32,7 +33,7 @@ same-work speedup pairs.
 ## 1. Real-Time Control Loop
 
 | Code | Control Freq | Step Latency | Language | Source |
-|------|-------------|-------------|----------|--------|
+| ------ | ------------- | ------------- | ---------- | -------- |
 | **SCPN (Rust reduced-order kernel)** | **~2 MHz** | **0.52 us P50 / 0.70 us P99** | Rust | Committed Rust-extension campaign artifact |
 | **SCPN (controller loop, surrogate plant)** | **PID 42.7 kHz; SNN 4.28 kHz (1/p95)** | **PID p95 0.023420 ms; SNN p95 0.233691 ms** | Python harness; SNN on the Rust backend | `validation/reports/scpn_end_to_end_latency.md` (2026-11-15, taskset on CPUs 10,11 of a shared workstation) |
 | **SCPN (controller loop, full-mode plant)** | **PID 30.0 kHz; SNN 4.58 kHz (1/p95)** | **PID p95 0.033363 ms; SNN p95 0.218182 ms** | Python harness; SNN on the Rust backend | `validation/reports/scpn_end_to_end_latency.md` (2026-11-15, taskset on CPUs 10,11 of a shared workstation) |
@@ -63,7 +64,7 @@ SCPN ships three fidelity tiers for transport, selectable per-surface and per-ti
 ### 2.1 Three-Path Gyrokinetic Architecture
 
 | Path | Fidelity | Speed | Modules |
-|------|----------|-------|---------|
+| ------ | ---------- | ------- | --------- |
 | **A: Critical-gradient + QLKNN-10D** | Surrogate | ~24 ns/point (MLP), ~1.5--5.5 us/step (1.5D) | `neural_transport`, `integrated_transport_solver` |
 | **B: Native linear GK eigenvalue** | High | ~0.3 s/surface | `gk_eigenvalue`, `gk_quasilinear` (Miller geometry, Sugama collisions) |
 | **C: External full GK** | Production GK when installed | Minutes to CPU-hours (code-dependent) | `gk_gene`, `gk_cgyro`, `gk_gs2`, `gk_tglf`, `gk_qualikiz` |
@@ -81,7 +82,7 @@ corrections when a caller supplies an accepted correction model.
 ### 2.2 Competitive Comparison
 
 | Code | Type | Runtime | Physics | Source |
-|------|------|---------|---------|--------|
+| ------ | ------ | --------- | --------- | -------- |
 | GENE / CGYRO | Nonlinear GK | 10^5--10^6 CPU-hours | 5D Vlasov | Jenko 2000; Belli 2008 |
 | JINTRAC + QuaLiKiz | Full integrated | ~217 hours (16 cores) | First-principles turbulence | TU/e 2021 |
 | JINTRAC + QLKNN | NN surrogate | ~2 hours (1 core) | ML surrogate | van de Plassche 2020 |
@@ -103,7 +104,7 @@ solver uses the response-matrix formulation with Miller geometry
 ## 3. Equilibrium Reconstruction
 
 | Code | Grid | Method | Runtime | Source |
-|------|------|--------|---------|--------|
+| ------ | ------ | -------- | --------- | -------- |
 | EFIT (Fortran) | 65x65 | Current-filament Picard | ~2 s full recon | Lao 1985 |
 | P-EFIT (GPU) | 65x65 | GPU-accelerated Picard | <1 ms per iter | no traceable source |
 | CHEASE (Fortran) | 257x257 | Fixed-boundary cubic Hermite | ~5 s | Lutjens 1996 |
@@ -127,7 +128,7 @@ gates.
 Y = implemented and tested. N = not present. P = partial.
 
 | Capability | SCPN | TORAX | FUSE | FreeGS | DREAM | PROCESS |
-|------------|------|-------|------|--------|-------|---------|
+| ------------ | ------ | ------- | ------ | -------- | ------- | --------- |
 | **Equilibrium** | | | | | | |
 | Fixed-boundary GS | Y | Y (spectral) | Y | Y (Picard) | N | N |
 | Free-boundary GS | Y (Green's + coil opt) | P | Y | Y | N | N |
@@ -194,7 +195,7 @@ Y = implemented and tested. N = not present. P = partial.
 ## 5. Where Competitors Lead
 
 | Area | Detail | Who Does It Better |
-|------|--------|-------------------|
+| ------ | -------- | ------------------- |
 | JAX GPU training | TORAX trains end-to-end on GPU with JAX; SCPN uses JAX solvers but training was done offline on a GPU | TORAX |
 | Production gyrokinetics | GENE and GS2 are gold-standard nonlinear 5D Vlasov codes with decades of validation against experiment. SCPN's native production path remains linear/reduced-order; full nonlinear production fidelity is reached through external solver decks and site installations. | GENE, GS2, CGYRO |
 | Runaway electron physics | DREAM solves the full kinetic RE distribution including hot-tail, Dreicer, avalanche, and synchrotron radiation loss. SCPN's Fokker-Planck RE model covers the primary mechanisms but with reduced-order approximations. | DREAM |
@@ -206,7 +207,7 @@ Y = implemented and tested. N = not present. P = partial.
 ### Previously Listed Gaps -- Now Closed
 
 | Former Weakness | Resolution | Module |
-|----------------|-----------|--------|
+| ---------------- | ----------- | -------- |
 | No autodiff | JAX-differentiable GS solver with `jax.grad` through Picard+SOR | `core/jax_equilibrium_solver.py` |
 | No GPU equilibrium | JAX solver targets GPU via XLA; wgpu compute shader for Rust path | `core/jax_equilibrium_solver.py`, `fusion-gpu/gs_solver.wgsl` |
 | No RL integration | Gymnasium v0.29+ compliant `TokamakEnv` with SB3/RLlib support | `control/gym_tokamak_env.py` |
@@ -219,7 +220,7 @@ Y = implemented and tested. N = not present. P = partial.
 ## 6. Codebase Metrics
 
 | Metric | Value |
-|--------|-------|
+| -------- | ------- |
 | Python modules (src/) | 277 |
 | Lines of Python (src/) | 73,552 |
 | Rust crates | 12 |
@@ -277,7 +278,7 @@ from repeated GS solves, with supervisory bounded recovery, disturbance
 
 The GK three-path design is central to SCPN's transport strategy:
 
-```
+```text
                     ┌─────────────────────────────────────────────┐
                     │           gk_scheduler                      │
                     │  Selects fidelity per surface per timestep  │
@@ -332,6 +333,6 @@ scheduler consumer is added with separate acceptance tests.
 - Staebler, G.M. et al. (2007). *Phys. Plasmas* 14, 055909 (TGLF).
 - Bourdelle, C. et al. (2007). *Phys. Plasmas* 14, 112501 (QuaLiKiz).
 - Candy, J. & Waltz, R.E. (2003). *J. Comput. Phys.* 186, 545 (CGYRO).
-- FreeGS: https://github.com/freegs-plasma/freegs
-- FreeGSNKE: https://docs.freegsnke.com/
+- FreeGS: <https://github.com/freegs-plasma/freegs>
+- FreeGSNKE: <https://docs.freegsnke.com/>
 - Gym-TORAX: *arXiv:2510.11283*

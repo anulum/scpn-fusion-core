@@ -67,10 +67,10 @@ a producer role or constitute admission to a Studio/SPO runtime contract.
 ## Upstream attribution
 
 cfspopcon is Copyright Commonwealth Fusion Systems, distributed under the MIT
-license: https://github.com/cfs-energy/cfspopcon/blob/main/LICENSE.
+license: <https://github.com/cfs-energy/cfspopcon/blob/main/LICENSE>.
 This integration calls its public APIs rather than vendoring its implementation.
 The source manifest records the license hash. Model descriptions and source
-references are available at https://github.com/cfs-energy/cfspopcon.
+references are available at <https://github.com/cfs-energy/cfspopcon>.
 
 ## Focused verification
 

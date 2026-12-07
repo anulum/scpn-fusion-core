@@ -1,6 +1,5 @@
 # FRC Faraday recovery
 
-
 ## Scope
 
 This document defines the Faraday recovery lane and its coupling assumptions in the current physics stack. It is intended for model owners and reviewers assessing recovery behavior under fast transient conditions.
