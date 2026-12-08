@@ -617,6 +617,8 @@
 
 ### Changed
 
+- zip moves from 9.8.2 to 9.9.0 in `scpn-fusion-rs/Cargo.lock` and
+  `scpn-fusion-rs/fuzz/Cargo.lock`; no other crate changes.
 - The XMP sidecar of the README artwork (`docs/assets/repo_header.xmp`)
   drops one subject entry and the source digests of the private master
   illustration and emblem; it keeps the title, the description, the
