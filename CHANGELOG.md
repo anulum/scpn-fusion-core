@@ -617,6 +617,10 @@
 
 ### Changed
 
+- The metadata of `docs/assets/repo_header.png` is the house set (title,
+  author, description, copyright and licence, and a comment naming the
+  collection and the repository) instead of the tool and provenance text it
+  carried; the pixel data and every other chunk are unchanged.
 - Tier 0 v2 lint hooks (kit A, part 2). Pre-commit now runs yamllint
   (strict), markdownlint-cli2 and taplo, and checks the commit message's
   conventional form next to the trailer guard. The Markdown, YAML and TOML
