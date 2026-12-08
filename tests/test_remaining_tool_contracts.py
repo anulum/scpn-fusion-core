@@ -226,6 +226,15 @@ def test_benchmark_plot_loader_filters_metrics_and_writes_png(
     output = tmp_path / "latency.png"
     tool.plot_controller_latency(data, output)
     assert output.read_bytes().startswith(b"\x89PNG")
+    # The figure carries the house metadata set and no tool name.
+    from PIL import Image, PngImagePlugin
+
+    with Image.open(output) as image:
+        assert isinstance(image, PngImagePlugin.PngImageFile)
+        text = dict(image.text)
+    expected = tool._figure_metadata("controller_latency_comparison")
+    assert text == {key: value for key, value in expected.items() if value is not None}
+    assert "Software" not in text
 
 
 def test_qlknn_converter_writes_deterministic_offline_splits(

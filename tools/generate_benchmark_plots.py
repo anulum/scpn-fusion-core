@@ -59,6 +59,46 @@ FloatArray = NDArray[np.float64]
 CampaignData = dict[str, dict[str, float]]
 
 
+# House PNG metadata of each figure: no tool name; ``Software: None`` drops the entry
+# matplotlib would add. Keyed by figure, since a caller may choose the file name.
+_FIGURE_TEXT: dict[str, tuple[str, str]] = {
+    "controller_latency_comparison": (
+        "SCPN-FUSION-CORE — controller latency comparison",
+        "P50/P95/P99 controller latency bar chart from the stress-test campaign report.",
+    ),
+    "fno_suppression": (
+        "SCPN-FUSION-CORE — FNO turbulence suppression",
+        "Turbulence field heatmap and energy time series.",
+    ),
+    "snn_trajectory": (
+        "SCPN-FUSION-CORE — SNN trajectory tracking",
+        "SNN controller trajectory tracking with the tracking error.",
+    ),
+}
+_FIGURE_AUTHOR = "Miroslav Šotek, ANULUM"
+_FIGURE_COPYRIGHT = (
+    "1996-2026 Miroslav Šotek <protoscience@anulum.li>; 2020-2026 Miroslav Šotek "
+    "<protoscience@anulum.li>. Licence AGPL-3.0-or-later; commercial licensing: "
+    "protoscience@anulum.li."
+)
+_FIGURE_COMMENT = (
+    "SCPN Reactor Systems figure. Repository: https://github.com/anulum/scpn-fusion-core"
+)
+
+
+def _figure_metadata(key: str) -> dict[str, str | None]:
+    """Return the house PNG metadata of figure ``key``, in the house order."""
+    title, description = _FIGURE_TEXT[key]
+    return {
+        "Title": title,
+        "Author": _FIGURE_AUTHOR,
+        "Description": description,
+        "Copyright": _FIGURE_COPYRIGHT,
+        "Comment": _FIGURE_COMMENT,
+        "Software": None,
+    }
+
+
 def _apply_dark_theme(fig: Figure, ax_or_axes: Axes | Sequence[Axes]) -> None:
     """Apply dark theme to figure and axes."""
     fig.patch.set_facecolor(DARK_BG)
@@ -171,7 +211,13 @@ def plot_controller_latency(data: CampaignData, output: Path) -> None:
             )
 
     fig.tight_layout()
-    fig.savefig(str(output), dpi=DPI, facecolor=DARK_BG, bbox_inches="tight")
+    fig.savefig(
+        str(output),
+        dpi=DPI,
+        facecolor=DARK_BG,
+        bbox_inches="tight",
+        metadata=_figure_metadata("controller_latency_comparison"),
+    )
     plt.close(fig)
     size_kb = output.stat().st_size / 1024
     print(f"  [latency] Saved {output.name} ({size_kb:.0f} KB)")
@@ -223,7 +269,13 @@ def plot_fno_suppression(output: Path) -> None:
     ax2.legend(fontsize=10, facecolor=DARK_BG, edgecolor=GRID_COLOR, labelcolor=DARK_FG)
 
     fig.tight_layout()
-    fig.savefig(str(output), dpi=DPI, facecolor=DARK_BG, bbox_inches="tight")
+    fig.savefig(
+        str(output),
+        dpi=DPI,
+        facecolor=DARK_BG,
+        bbox_inches="tight",
+        metadata=_figure_metadata("fno_suppression"),
+    )
     plt.close(fig)
     size_kb = output.stat().st_size / 1024
     print(f"  [fno] Saved {output.name} ({size_kb:.0f} KB)")
@@ -265,7 +317,13 @@ def _plot_fno_synthetic(output: Path) -> None:
     ax2.legend(fontsize=10, facecolor=DARK_BG, edgecolor=GRID_COLOR, labelcolor=DARK_FG)
 
     fig.tight_layout()
-    fig.savefig(str(output), dpi=DPI, facecolor=DARK_BG, bbox_inches="tight")
+    fig.savefig(
+        str(output),
+        dpi=DPI,
+        facecolor=DARK_BG,
+        bbox_inches="tight",
+        metadata=_figure_metadata("fno_suppression"),
+    )
     plt.close(fig)
     size_kb = output.stat().st_size / 1024
     print(f"  [fno] Saved {output.name} ({size_kb:.0f} KB, synthetic)")
@@ -381,7 +439,13 @@ def _plot_snn_data(
     ax2.set_xlabel("Time (s)", fontsize=12, fontweight="bold")
 
     fig.tight_layout()
-    fig.savefig(str(output), dpi=DPI, facecolor=DARK_BG, bbox_inches="tight")
+    fig.savefig(
+        str(output),
+        dpi=DPI,
+        facecolor=DARK_BG,
+        bbox_inches="tight",
+        metadata=_figure_metadata("snn_trajectory"),
+    )
     plt.close(fig)
     size_kb = output.stat().st_size / 1024
     print(f"  [snn] Saved {output.name} ({size_kb:.0f} KB)")

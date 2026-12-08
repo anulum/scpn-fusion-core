@@ -617,6 +617,15 @@
 
 ### Changed
 
+- The twelve tracked figures generated with the plotting library
+  (`docs/assets` benchmark figures, `docs/figures/tuned_vs_defaults.png` and
+  the figures of preprints 001 and 002) carry the house metadata set (title,
+  author, description, copyright and licence, and a comment naming the
+  collection and the repository) instead of the plotting library's name; the
+  pixel data and every other chunk are unchanged.
+  `tools/generate_benchmark_plots.py` writes the same set and drops that
+  name, and its contract test checks it. The preprint figure scripts, pinned
+  by the preprints' evidence manifests, are unchanged.
 - The metadata of `docs/assets/repo_header.png` is the house set (title,
   author, description, copyright and licence, and a comment naming the
   collection and the repository) instead of the tool and provenance text it
