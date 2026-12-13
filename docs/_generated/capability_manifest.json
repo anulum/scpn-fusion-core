@@ -3117,7 +3117,7 @@
     "python_capability_classes": 650,
     "python_capability_source_modules": 375,
     "rust_workspace_crates": 13,
-    "test_files": 710
+    "test_files": 711
   },
   "documentation": {
     "public_pages": [
@@ -3869,6 +3869,7 @@
       "tests/test_scpn_pid_mpc_benchmark.py",
       "tests/test_seccomp_profile.py",
       "tests/test_security_headers.py",
+      "tests/test_security_insights.py",
       "tests/test_security_runtime_policies.py",
       "tests/test_shape_controller.py",
       "tests/test_shielded_contract_comparison.py",

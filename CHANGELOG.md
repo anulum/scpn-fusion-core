@@ -61,6 +61,13 @@
 
 ### Added
 
+- `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
+  reporting route, the owner, the licence, the linked policies, the security
+  tools the workflows run and the release distribution points (GitHub release,
+  PyPI through the tag-triggered workflows), and `MAINTAINERS.md` with the bus
+  factor (one). `tests/test_security_insights.py` binds every fact the
+  document states to the repository; the generated capability records count
+  the new test.
 - A reproducible development container (`.devcontainer/devcontainer.json`,
   Tier 0 v2): the Python 3.12 base image and the Rust feature are pinned by
   digest, Rust is the workspace minimum (1.94), and the container installs the

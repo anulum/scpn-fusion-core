@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — OpenSSF Security Insights (schema 2.2.0)
+header:
+  schema-version: 2.2.0
+  last-updated: '2026-12-13'
+  last-reviewed: '2026-12-13'
+  url: https://raw.githubusercontent.com/anulum/scpn-fusion-core/main/SECURITY-INSIGHTS.yml
+  comment: >-
+    Machine-readable summary of the security policy, ownership and security tooling of this
+    repository. SECURITY.md is the authoritative policy.
+project:
+  name: "SCPN Fusion Core"
+  homepage: https://github.com/anulum/scpn-fusion-core
+  funding: https://github.com/sponsors/anulum
+  administrators:
+    - name: "Miroslav Šotek"
+      affiliation: ANULUM
+      email: protoscience@anulum.li
+      primary: true
+  repositories:
+    - name: scpn-fusion-core
+      url: https://github.com/anulum/scpn-fusion-core
+      comment: "SCPN Fusion Core, the only repository of this project."
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: "Miroslav Šotek"
+      email: protoscience@anulum.li
+      primary: true
+    policy: https://github.com/anulum/scpn-fusion-core/blob/main/SECURITY.md
+    comment: >-
+      Report privately by email; do not open public issues for vulnerabilities. The scope is in
+      SECURITY.md.
+  documentation:
+    code-of-conduct: https://github.com/anulum/scpn-fusion-core/blob/main/CODE_OF_CONDUCT.md
+    support-policy: https://github.com/anulum/scpn-fusion-core/blob/main/SECURITY.md#supported-versions
+repository:
+  url: https://github.com/anulum/scpn-fusion-core
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: "Miroslav Šotek"
+      affiliation: ANULUM
+      email: protoscience@anulum.li
+      primary: true
+  license:
+    url: https://github.com/anulum/scpn-fusion-core/blob/main/LICENSE
+    expression: AGPL-3.0-or-later
+  security:
+    assessments:
+      self:
+        comment: >-
+          No formal security self-assessment has been published. SECURITY.md states the reporting
+          route and the scope.
+    tools:
+      - name: "CodeQL"
+        type: SAST
+        rulesets:
+          - default
+        comment: "GitHub code scanning on push, pull request and a schedule (codeql.yml)."
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+      - name: "pip-audit"
+        type: SCA
+        rulesets:
+          - default
+        comment: >-
+          Known-vulnerability audit of the hash-locked Python dependency sets
+          (security-audit.yml).
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+      - name: "OSV-Scanner"
+        type: SCA
+        rulesets:
+          - default
+        comment: >-
+          Known-vulnerability scan of the locks against the OSV database (security-audit.yml).
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+      - name: "cargo-audit"
+        type: SCA
+        rulesets:
+          - default
+        comment: >-
+          RustSec advisory audit of the Cargo locks (ci-dependency-policy.yml,
+          security-audit.yml).
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+      - name: "OpenSSF Scorecard"
+        type: other
+        rulesets:
+          - default
+        comment: "Supply-chain posture analysis; the result is published (scorecard.yml)."
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+  documentation:
+    contributing-guide: https://github.com/anulum/scpn-fusion-core/blob/main/CONTRIBUTING.md
+    governance: https://github.com/anulum/scpn-fusion-core/blob/main/GOVERNANCE.md
+    security-policy: https://github.com/anulum/scpn-fusion-core/blob/main/SECURITY.md
+  release:
+    automated-pipeline: true
+    distribution-points:
+      - uri: https://github.com/anulum/scpn-fusion-core/releases/tag/v4.1.0
+        comment: "GitHub release v4.1.0 with its signed tag."
+      - uri: https://pypi.org/project/scpn-fusion/
+        comment: >-
+          Python Package Index; published by the tag-triggered workflow (publish.yml, wheels.yml).
+    changelog: https://github.com/anulum/scpn-fusion-core/blob/main/CHANGELOG.md
+    license:
+      url: https://github.com/anulum/scpn-fusion-core/blob/main/LICENSE
+      expression: AGPL-3.0-or-later
