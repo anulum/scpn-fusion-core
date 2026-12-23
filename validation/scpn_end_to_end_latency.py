@@ -50,6 +50,8 @@ from scpn_fusion.scpn.structure import StochasticPetriNet
 from scpn_fusion.control.hil_harness import run_sensor_to_actuator_hil_latency_campaign
 from validation.evidence_output import (
     add_evidence_output_arguments,
+    evidence_command,
+    evidence_label,
     resolve_evidence_outputs,
 )
 
@@ -451,7 +453,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
             return {
                 "status": "blocked_gpu_subprocess_timeout",
                 "backend": "cupy_cuda",
-                "command": " ".join(cmd),
+                "command": " ".join(evidence_command(cmd, root=ROOT)),
                 "timeout_s": GPU_SUBPROCESS_TIMEOUT_S,
                 "stderr_tail": stderr.decode("utf-8", errors="replace")[-2000:],
                 "p50_loop_ms": None,
@@ -462,7 +464,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
             return {
                 "status": "blocked_gpu_subprocess_failed",
                 "backend": "cupy_cuda",
-                "command": " ".join(cmd),
+                "command": " ".join(evidence_command(cmd, root=ROOT)),
                 "returncode": int(proc.returncode),
                 "stderr_tail": proc.stderr[-2000:],
                 "p50_loop_ms": None,
@@ -475,7 +477,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
             return {
                 "status": "blocked_invalid_gpu_json",
                 "backend": "cupy_cuda",
-                "command": " ".join(cmd),
+                "command": " ".join(evidence_command(cmd, root=ROOT)),
                 "reason": f"{type(exc).__name__}: {exc}",
                 "stdout_tail": proc.stdout[-2000:],
                 "p50_loop_ms": None,
@@ -483,13 +485,13 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
                 "p99_loop_ms": None,
             }
         if isinstance(payload, dict):
-            payload["command"] = " ".join(cmd)
+            payload["command"] = " ".join(evidence_command(cmd, root=ROOT))
             payload["ld_library_path_source"] = "project_venv_nvidia_wheels"
             return payload
         return {
             "status": "blocked_invalid_gpu_json",
             "backend": "cupy_cuda",
-            "command": " ".join(cmd),
+            "command": " ".join(evidence_command(cmd, root=ROOT)),
             "reason": "GPU subprocess did not emit a JSON object.",
             "p50_loop_ms": None,
             "p95_loop_ms": None,
@@ -706,7 +708,8 @@ def _preload_cuda_runtime_libraries() -> list[str]:
     Returns
     -------
     list[str]
-        Absolute library paths successfully loaded with global symbol visibility.
+        Labels of the libraries loaded with global symbol visibility, without
+        directories of the measuring machine.
     """
     purelib = Path(sysconfig.get_paths()["purelib"])
     candidates = sorted((purelib / "nvidia").glob("*/lib/*.so*"))
@@ -719,7 +722,7 @@ def _preload_cuda_runtime_libraries() -> list[str]:
             ctypes.CDLL(str(path), mode=mode)
         except OSError:
             continue
-        loaded.append(str(path))
+        loaded.append(evidence_label(path, root=ROOT))
     return loaded
 
 
@@ -1229,7 +1232,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
         return {
             "status": "blocked_rust_command_timeout",
             "backend": "rust_release",
-            "command": " ".join(cmd),
+            "command": " ".join(evidence_command(cmd, root=ROOT)),
             "timeout_s": RUST_SUBPROCESS_TIMEOUT_S,
             "runtime_seconds": float(time.perf_counter() - started),
             "stderr_tail": stderr.decode("utf-8", errors="replace")[-2000:],
@@ -1239,7 +1242,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
         return {
             "status": "blocked_rust_command_failed",
             "backend": "rust_release",
-            "command": " ".join(cmd),
+            "command": " ".join(evidence_command(cmd, root=ROOT)),
             "returncode": int(proc.returncode),
             "runtime_seconds": elapsed,
             "stderr_tail": proc.stderr[-2000:],
@@ -1250,7 +1253,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
         return {
             "status": "blocked_invalid_rust_json",
             "backend": "rust_release",
-            "command": " ".join(cmd),
+            "command": " ".join(evidence_command(cmd, root=ROOT)),
             "runtime_seconds": elapsed,
             "reason": f"{type(exc).__name__}: {exc}",
             "stdout_tail": proc.stdout[-2000:],
@@ -1259,11 +1262,11 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
         return {
             "status": "blocked_invalid_rust_json",
             "backend": "rust_release",
-            "command": " ".join(cmd),
+            "command": " ".join(evidence_command(cmd, root=ROOT)),
             "runtime_seconds": elapsed,
             "reason": "Rust benchmark did not emit a JSON object.",
         }
-    payload["command"] = " ".join(cmd)
+    payload["command"] = " ".join(evidence_command(cmd, root=ROOT))
     payload["runtime_seconds"] = elapsed
     return payload
 

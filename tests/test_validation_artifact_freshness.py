@@ -455,3 +455,33 @@ def test_disruption_artifact_matches_logic_and_data_corpus(
     assert provenance["logic_sources_sha256"] == _digest_paths(dependencies)
     assert provenance["disruption_data_file_count"] == len(data_files)
     assert provenance["disruption_data_sha256"] == _digest_paths(data_files)
+
+
+def test_reproduction_overview_matches_the_tracked_reports() -> None:
+    """Each digest and size in the ledger and in the overview is that of the tracked file."""
+    reports = REPO / "validation" / "reports"
+    ledger = json.loads(
+        (reports / "full_fidelity_validation_ledger.json").read_text(encoding="utf-8")
+    )
+    overview = json.loads((reports / "full_reproduction_evidence.json").read_text(encoding="utf-8"))
+    rows = [*ledger["source_reports"], *overview["artifacts"]]
+    assert len(rows) > 20
+    for row in rows:
+        content = (REPO / row["path"]).read_bytes()
+        assert row["sha256"] == hashlib.sha256(content).hexdigest(), row["path"]
+        assert row.get("bytes", len(content)) == len(content), row["path"]
+    recorded = overview.pop("evidence_payload_sha256")
+    payload = json.dumps(overview, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    assert recorded == hashlib.sha256(payload).hexdigest()
+    for name, count in (
+        ("full_fidelity_validation_ledger.md", 14),
+        ("full_reproduction_evidence.md", 17),
+    ):
+        listed = re.findall(
+            r"^\| `([^`]+)` \| `True` \| `([0-9a-f]{64})` \|",
+            (reports / name).read_text(encoding="utf-8"),
+            re.M,
+        )
+        assert len(listed) == count, name
+        for path, digest in listed:
+            assert digest == hashlib.sha256((REPO / path).read_bytes()).hexdigest(), path

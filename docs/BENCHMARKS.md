@@ -2143,7 +2143,7 @@ Local run on 2026-05-24:
 | **RAM** | 31.1 GB |
 | **OS** | Linux 6.17.0-29-generic x86_64, glibc 2.39 |
 | **Rust** | 1.95.0 |
-| **Python** | 3.12.3 (`/home/anulum/.local/bin/python`) |
+| **Python** | 3.12.3 |
 | **GPU** | NVIDIA GeForce GTX 1060 6GB, driver 580.159.03 |
 | **Command** | `cargo bench -p fusion-core --bench picard_bench`; `cargo bench -p fusion-core --bench vacuum_bench` |
 

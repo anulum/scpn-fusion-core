@@ -11,12 +11,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:  # pragma: no cover - import bootstrap
+    sys.path.insert(0, str(REPO_ROOT))
+
+from validation.evidence_output import evidence_label
+
 DEFAULT_MANIFEST = REPO_ROOT / "validation" / "reference_data" / "mast" / "independent_labels.json"
 DEFAULT_REPORT = REPO_ROOT / "validation" / "reports" / "mast_label_readiness.json"
 MANIFEST_VERSION = "mast-independent-disruption-labels-v1"
@@ -157,7 +163,7 @@ def build_report(
     )
     return {
         "status": "accepted" if not errors else "blocked_invalid_or_missing_independent_labels",
-        "manifest_path": str(manifest_path),
+        "manifest_path": evidence_label(manifest_path, root=REPO_ROOT),
         "manifest_version": payload.get("manifest_version") if payload else None,
         "shot_count": len(shots) if isinstance(shots, list) else 0,
         "disruptive_count": disruptive,
@@ -188,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
 
     payload: dict[str, Any] | None = None
     if not manifest_path.exists():
-        errors = [f"label manifest not found: {manifest_path}"]
+        errors = [f"label manifest not found: {evidence_label(manifest_path, root=REPO_ROOT)}"]
     else:
         try:
             payload = _load_json(manifest_path)

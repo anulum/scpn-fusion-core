@@ -66,6 +66,7 @@ def test_run_benchmark_passes_contract_invariants(tmp_path: Path) -> None:
     assert g["enabled_flags_pass"] is True
     assert g["disabled_flags_pass"] is True
     assert g["disabled_invariants_pass"] is True
+    assert g["disruption_dir"] == f"<external>/{shot_dir.name}"
 
 
 def test_render_markdown_contains_sections(tmp_path: Path) -> None:

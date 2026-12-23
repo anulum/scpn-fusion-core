@@ -349,6 +349,21 @@
 
 ### Fixed
 
+- Tracked reports and documents no longer name a directory of the machine that
+  measured them. `validation/evidence_output.py` has `evidence_label` and
+  `evidence_command`: a report names a file of the repository by its relative
+  path, and a file or program outside it by its name only. The disruption replay,
+  MAST label, MAST download, production decomposition and end-to-end latency
+  writers use them; before, a repeated run wrote the full path back. The stored
+  reports carry the same labels; no measured value changes. The full-fidelity
+  ledger and the reproduction overview follow with the new digest of the
+  decomposition report. `tests/test_public_paths.py` holds the rule for every
+  tracked file, with one exception: `validation/reports/stress_test_campaign.json`
+  keeps its bytes, because the evidence of paper 002 binds its digest.
+- `full_fidelity_validation_ledger` and `full_reproduction_evidence` recorded a
+  digest and a size of `freegs_public_example_reconstruction.json` that were not
+  those of the tracked file (since 2026-11-01). Both now match, and a test
+  compares every digest and size in the two records with the tracked files.
 - The OpenSSF Scorecard workflow pins `ossf/scorecard-action` v2.5.0 again
   (`fa7117db`). Since about 10:40 UTC on 2026-11-24, the v2.6.0 image index on
   ghcr.io lists platform manifests that return 404 (upstream

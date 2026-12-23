@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +43,51 @@ def add_evidence_output_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Write canonical tracked evidence defaults instead of local outputs.",
     )
+
+
+def evidence_label(path: str | Path, *, root: Path) -> str:
+    """Return the name of a file as a public report may carry it.
+
+    Parameters
+    ----------
+    path
+        File or directory; a relative path belongs to ``root``.
+    root
+        Root of the repository.
+
+    Returns
+    -------
+    str
+        Path relative to the repository, or ``<external>/<name>`` for a file
+        outside it, so that no directory of the measuring machine is published.
+    """
+    location = Path(os.path.normpath(root / path))
+    try:
+        return location.relative_to(root).as_posix()
+    except ValueError:
+        return f"<external>/{location.name}"
+
+
+def evidence_command(command: Sequence[str], *, root: Path) -> list[str]:
+    """Return a command line as a public report may carry it.
+
+    Parameters
+    ----------
+    command
+        Program and arguments as they were started.
+    root
+        Root of the repository.
+
+    Returns
+    -------
+    list[str]
+        The same command with files of the repository named relative to it and
+        programs outside it by their name only.
+    """
+    return [
+        evidence_label(part, root=root).removeprefix("<external>/") if os.path.isabs(part) else part
+        for part in command
+    ]
 
 
 def _absolute(path: Path, *, root: Path) -> Path:

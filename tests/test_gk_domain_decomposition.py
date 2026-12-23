@@ -288,8 +288,14 @@ def test_numpy_contract_matches_declared_range(version: str, supported: bool) ->
 
 
 def test_production_decomposition_contract_is_fail_closed() -> None:
+    """The report states what is missing and names no directory of this machine."""
     report = run_benchmark()
     write_reports(report)
+
+    for path in (decomposition_contract.JSON_REPORT, decomposition_contract.MD_REPORT):
+        text = path.read_text(encoding="utf-8")
+        assert str(ROOT) not in text
+        assert str(Path.home()) not in text
 
     assert report["schema"] == "production-decomposition-contract.v1"
     assert report["contract_pass"] is True

@@ -302,6 +302,8 @@ def test_cli_writes_blocked_report_when_manifest_missing(tmp_path: Path) -> None
     assert rc == 1
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["status"] == "blocked_invalid_or_missing_independent_labels"
+    assert report["manifest_path"] == "<external>/missing.json"
+    assert report["errors"] == ["label manifest not found: <external>/missing.json"]
 
 
 def test_cli_writes_blocked_report_for_non_object_json(tmp_path: Path) -> None:

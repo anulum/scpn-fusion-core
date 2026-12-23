@@ -350,8 +350,8 @@ def test_cli_resolves_repo_relative_paths(tmp_path: Path, monkeypatch: pytest.Mo
 
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert rc == 0
-    assert report["manifest_path"] == str(manifest_path)
-    assert report["cache_dir"] == str(tmp_path / "cache")
+    assert report["manifest_path"] == "labels.json"
+    assert report["cache_dir"] == "cache"
 
 
 def test_script_entrypoint_delegates_to_main(

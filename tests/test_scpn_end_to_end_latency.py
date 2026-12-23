@@ -76,7 +76,8 @@ def test_gpu_lane_timeout_is_reported_as_a_blocked_row(monkeypatch: pytest.Monke
     gpu = out["gpu"]
     assert gpu["status"] == "blocked_gpu_subprocess_timeout"
     assert gpu["timeout_s"] == 0.01
-    assert "--gpu-only" in gpu["command"]
+    assert "validation/scpn_end_to_end_latency.py --gpu-only --steps 32" in gpu["command"]
+    assert str(ROOT) not in gpu["command"]
     assert isinstance(gpu["stderr_tail"], str)
     assert gpu["p50_loop_ms"] is None and gpu["p99_loop_ms"] is None
     assert out["cpu"]["status"] == "measured"
@@ -100,7 +101,7 @@ def test_rust_lane_timeout_is_reported_as_a_blocked_row(
     rust = out["rust"]
     assert rust["status"] == "blocked_rust_command_timeout"
     assert rust["timeout_s"] == 0.5
-    assert rust["command"].startswith(f"{cargo} run")
+    assert rust["command"].startswith("cargo run -q -p fusion-control")
     assert rust["runtime_seconds"] >= 0.5
     assert isinstance(rust["stderr_tail"], str)
     assert out["cpu"]["status"] == "measured"

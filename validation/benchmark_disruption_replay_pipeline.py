@@ -27,6 +27,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from validation.evidence_output import (
+    evidence_label,
     add_evidence_output_arguments,
     resolve_evidence_outputs,
 )
@@ -93,7 +94,7 @@ def run_benchmark(*, disruption_dir: Path) -> dict[str, Any]:
 
     return {
         "disruption_replay_pipeline_benchmark": {
-            "disruption_dir": str(disruption_dir),
+            "disruption_dir": evidence_label(disruption_dir, root=ROOT),
             "default_deterministic_pass": default_det,
             "enabled_flags_pass": enabled_flags_ok,
             "disabled_flags_pass": disabled_flags_ok,

@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     GKDomainDecompositionPlan,
@@ -40,6 +42,7 @@ from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     rank_tile_communication_contract,
     serial_halo_exchange,
 )
+from validation.evidence_output import evidence_command, evidence_label
 
 REPORT_DIR = ROOT / "validation" / "reports"
 JSON_REPORT = REPORT_DIR / "production_decomposition_contract.json"
@@ -384,7 +387,7 @@ def _runtime_dependency_evidence() -> dict[str, Any]:
     return {
         "numpy_contract_pass": numpy_contract_pass,
         "optional_runtime_dependency_ready": optional_runtime_dependency_ready,
-        "python_executable": _python_for_optional_runtime(),
+        "python_executable": evidence_label(_python_for_optional_runtime(), root=ROOT),
         "rows": rows,
         "schema": "production-decomposition-runtime-dependencies.v1",
         "status": "accepted_optional_runtime_dependencies"
@@ -417,6 +420,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             "--output",
             str(output),
         ]
+        recorded_command = evidence_command(command, root=ROOT)
         started = time.perf_counter()
         try:
             completed = subprocess.run(
@@ -431,7 +435,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             elapsed = max(time.perf_counter() - started, 1.0e-12)
             return {
                 "blocking_reason": f"mpi_runtime_timeout_after_{exc.timeout}_s",
-                "command": command,
+                "command": recorded_command,
                 "elapsed_s": elapsed,
                 "mpi_runtime_execution_ready": False,
                 "rank_count": MPI_RUNTIME_RANK_COUNT,
@@ -443,7 +447,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
         if completed.returncode != 0 or not output.exists():
             return {
                 "blocking_reason": completed.stderr.strip() or completed.stdout.strip(),
-                "command": command,
+                "command": recorded_command,
                 "elapsed_s": elapsed,
                 "mpi_runtime_execution_ready": False,
                 "rank_count": MPI_RUNTIME_RANK_COUNT,
@@ -470,7 +474,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             "MPI rank-tile execution passed locally. Cluster scaling and multi-GPU "
             "runtime evidence are still required for production-scale readiness."
         ),
-        "command": command,
+        "command": recorded_command,
         "elapsed_s": elapsed,
         "mpi_runtime_execution_ready": ready,
         "returncode": 0,
@@ -489,7 +493,7 @@ def _preload_cuda_nvrtc() -> str | None:
         return None
     lib_path = candidates[0]
     ctypes.CDLL(str(lib_path), mode=ctypes.RTLD_GLOBAL)
-    return str(lib_path)
+    return evidence_label(lib_path, root=ROOT)
 
 
 def _gpu_rank_tile_evidence() -> dict[str, Any]:

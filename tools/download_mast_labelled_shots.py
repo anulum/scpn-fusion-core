@@ -31,6 +31,7 @@ from tools.check_mast_label_manifest import (
     _load_json,
     validate_manifest,
 )
+from validation.evidence_output import evidence_label
 
 
 DEFAULT_CACHE_DIR = REPO_ROOT / "data" / "mast_snn_rust_cache"
@@ -144,8 +145,8 @@ def build_blocked_report(
         "schema": "scpn-fusion-core.mast-labelled-shot-downloads.v1",
         "created_utc": utc_now(),
         "status": "blocked_invalid_or_missing_independent_labels",
-        "manifest_path": str(manifest_path),
-        "cache_dir": str(cache_dir),
+        "manifest_path": evidence_label(manifest_path, root=REPO_ROOT),
+        "cache_dir": evidence_label(cache_dir, root=REPO_ROOT),
         "target_shots": shot_ids,
         "target_count": len(shot_ids),
         "downloaded_count": 0,
@@ -153,7 +154,7 @@ def build_blocked_report(
         "failed_count": 0,
         "errors": errors,
         "results": [],
-        "label_readiness_report": str(DEFAULT_REPORT),
+        "label_readiness_report": evidence_label(DEFAULT_REPORT, root=REPO_ROOT),
         "claim_boundary": (
             "This downloader only accepts MAST shots named by an independently "
             "validated disruptive/non_disruptive label manifest. It does not infer "
@@ -200,8 +201,8 @@ def main(argv: list[str] | None = None) -> int:
         "schema": "scpn-fusion-core.mast-labelled-shot-downloads.v1",
         "created_utc": utc_now(),
         "status": "dry_run" if args.dry_run else "running",
-        "manifest_path": str(manifest_path),
-        "cache_dir": str(cache_dir),
+        "manifest_path": evidence_label(manifest_path, root=REPO_ROOT),
+        "cache_dir": evidence_label(cache_dir, root=REPO_ROOT),
         "target_shots": targets,
         "target_count": len(targets),
         "downloaded_count": 0,
