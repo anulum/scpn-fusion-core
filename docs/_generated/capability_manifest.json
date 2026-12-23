@@ -3122,7 +3122,7 @@
     "python_capability_classes": 651,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 714
+    "test_files": 715
   },
   "documentation": {
     "public_pages": [
@@ -3858,6 +3858,7 @@
       "tests/test_rust_equilibrium_checkpoint.py",
       "tests/test_rust_flight_sim_wrapper.py",
       "tests/test_rust_multigrid_wiring.py",
+      "tests/test_rust_notices.py",
       "tests/test_rust_python_parity.py",
       "tests/test_rwm_feedback.py",
       "tests/test_rzip_model.py",

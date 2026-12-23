@@ -15,7 +15,7 @@ version = "4.1.0"
 description = "Native Rust acceleration for SCPN Fusion Core"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
-license-files = ["licenses/AGPL-3.0-or-later.txt"]
+license-files = ["licenses/AGPL-3.0-or-later.txt", "licenses/THIRD-PARTY-RUST.txt"]
 authors = [
     { name = "Miroslav Sotek", email = "protoscience@anulum.li" },
 ]

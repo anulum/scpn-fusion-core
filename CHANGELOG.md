@@ -364,6 +364,10 @@
   notice of the SPARC files that it left out before. `scpn-fusion-rs` ships the
   text of its licence. `NOTICE.md` lists the reference data, and
   `tests/test_licence_metadata.py` compares the metadata with `REUSE.toml`.
+- The wheels of `scpn-fusion-rs` ship the copyright and licence texts of the Rust
+  crates that are compiled into them. The published 4.1.0 wheels carry none, though
+  the MIT, BSD and Apache-2.0 terms ask for them. `tools/rust_notices.py` writes the
+  document from `Cargo.lock` and the crates; the hosted Rust job compares it.
 - Tracked reports and documents no longer name a directory of the machine that
   measured them. `validation/evidence_output.py` has `evidence_label` and
   `evidence_command`: a report names a file of the repository by its relative

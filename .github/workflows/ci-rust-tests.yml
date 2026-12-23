@@ -41,6 +41,8 @@ jobs:
           scpn-fusion-rs/target
         key: ${{ runner.os }}-cargo-${{ hashFiles('scpn-fusion-rs/Cargo.lock') }}
         restore-keys: ${{ runner.os }}-cargo-
+    - name: Check the licence notices of the linked crates
+      run: python3 ../tools/rust_notices.py --check
     - name: Check formatting
       run: cargo fmt --all -- --check
     - name: Clippy

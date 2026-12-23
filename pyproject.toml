@@ -460,6 +460,8 @@ files = [
     "tests/test_evidence_output.py",
     "tests/test_public_paths.py",
     "tests/test_licence_metadata.py",
+    "tools/rust_notices.py",
+    "tests/test_rust_notices.py",
     "tools/check_mast_label_manifest.py",
     "tests/test_check_mast_label_manifest.py",
     "tools/download_mast_labelled_shots.py",

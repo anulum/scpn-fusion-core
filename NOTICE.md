@@ -49,6 +49,11 @@ Contact [protoscience@anulum.li](mailto:protoscience@anulum.li) for terms.
 | JAX | Apache-2.0 | optional ML dependency |
 | PyO3 | MIT/Apache-2.0 | Rust engine binding |
 
+The compiled wheels of `scpn-fusion-rs` contain code of further Rust crates.
+`scpn-fusion-rs/crates/fusion-python/licenses/THIRD-PARTY-RUST.txt` names each
+one with its version and carries its copyright and licence texts; the wheels ship
+that file.
+
 ## Reference Data in the Package
 
 Some reference data in the Python package have terms of their own. `REUSE.toml`
