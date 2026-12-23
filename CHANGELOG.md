@@ -53,9 +53,10 @@
   does not have, and the image had no Streamlit. The fixed digest of the Rust
   installer no longer matched what its address sends. The image now builds the native
   library in the maturin image, installs the new lock `requirements/dashboard.txt`
-  with hashes, starts the server with the security headers, and has a health check. The hosted smoke category builds the image, starts
-  it with the Compose profile and asks for the page (`tools/check_container.sh`).
-  The documentation no longer says that the whole test suite runs in the image.
+  with hashes, starts the server with the security headers, and has a health check.
+  The hosted smoke category builds the image, starts it with the Compose profile and
+  asks for the page (`tools/check_container.sh`). The documentation no longer says
+  that the whole test suite runs in the image.
 - serde, serde_core and serde_derive move from 1.0.229, which crates.io
   yanked, to 1.0.230 in `scpn-fusion-rs/Cargo.lock`,
   `scpn-fusion-rs/fuzz/Cargo.lock` and the pinned RustBCA closure lock
@@ -401,6 +402,10 @@
 
 ### Fixed
 
+- The test of a shard that ignores SIGTERM no longer depends on how fast pytest
+  starts. pytest installed the refusal of the signal itself while it loaded a test
+  module, so on a busy machine the deadline came first and the step that kills
+  such a run was not tested. pytest now inherits the refusal from its parent.
 - The workflows keep the installer of the Lean toolchain in the directory of the
   job. It lay under a fixed name in the shared `/tmp`, where two jobs on one
   machine overwrote each other's file between the download and the digest check.

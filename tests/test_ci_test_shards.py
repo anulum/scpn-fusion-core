@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterator
 import json
 import math
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -441,17 +442,23 @@ def test_timeout_stops_the_run_and_marks_the_shard(
     capsys: pytest.CaptureFixture[str],
     ignore_term: bool,
 ) -> None:
-    """At the deadline pytest gets SIGTERM, and is killed if it does not stop."""
-    preamble = (
-        "import signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\n" if ignore_term else ""
-    )
-    slow = {
-        "tests/test_alpha.py": f"import time\n{preamble}\n\ndef test_slow():\n    time.sleep(60)\n"
-    }
+    """At the deadline pytest gets SIGTERM, and is killed if it does not stop.
+
+    A child inherits an ignored signal, so pytest ignores SIGTERM from its first moment, even
+    where a busy machine has not loaded it before the deadline.
+    """
+    slow = {"tests/test_alpha.py": "import time\n\n\ndef test_slow():\n    time.sleep(60)\n"}
     project = _project(tmp_path / "project", slow)
     monkeypatch.setattr(shards, "TERMINATE_GRACE_S", 0.5)
     out = tmp_path / "shard"
-    assert _run(project, 1, 1, out, timeout_minutes=0.05) == shards.TIMEOUT_RETURNCODE
+    before = signal.getsignal(signal.SIGTERM)
+    if ignore_term:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    try:
+        returncode = _run(project, 1, 1, out, timeout_minutes=0.05)
+    finally:
+        signal.signal(signal.SIGTERM, before)
+    assert returncode == shards.TIMEOUT_RETURNCODE
     manifest = json.loads((out / "manifest.json").read_text())
     assert (
         manifest["timed_out"] is True and manifest["pytest_returncode"] == shards.TIMEOUT_RETURNCODE
