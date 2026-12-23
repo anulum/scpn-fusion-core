@@ -4,6 +4,17 @@
 
 ### Security
 
+- The dependency audits accept GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) in Pillow until
+  2027-01-05. An ImageMath division of the smallest 32-bit integer by -1 stops the
+  process; no release holds the fix and 13.1.0 is planned for 2027-01-02. No code
+  here calls ImageMath. `osv-scanner.toml` holds the reason and the date, on which
+  the scan fails again, and a test requires each `pip-audit` command to accept
+  exactly the same advisories.
+- docutils is 0.23.1 in the build and the documentation locks. Older releases let an
+  image address inject TeX (GHSA-c3cf-rq9c-2hg9) and an image description inject HTML
+  (GHSA-v94f-35v7-v735). Sphinx 9.2.0 is the first release that allows it and needs
+  Python 3.13, so both documentation jobs and Read the Docs run on 3.13; a test holds
+  the jobs to the interpreter of the lock.
 - The pinned RustBCA closure has no accepted advisory any more. The dependency
   patch raises geo from 0.28 to 0.34, whose rstar 0.14 needs heapless 0.9.4, past
   RUSTSEC-2026-0574 to RUSTSEC-2026-0582. It leaves out the optional parry3d-f64

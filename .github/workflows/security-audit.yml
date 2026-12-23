@@ -72,7 +72,8 @@ jobs:
           print(f"Wrote {len(lines)} requirements for pip-audit: {dst}")
           PY
           set +e
-          pip-audit -r artifacts/pip-audit-requirements.txt --desc on --format json --output artifacts/pip-audit.json
+          # Pillow has no fixed release; osv-scanner.toml holds the reason and the review date.
+          pip-audit -r artifacts/pip-audit-requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9 --desc on --format json --output artifacts/pip-audit.json
           audit_exit=$?
           set -e
           if [ ! -s artifacts/pip-audit.json ]; then

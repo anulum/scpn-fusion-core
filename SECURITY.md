@@ -80,7 +80,8 @@ with `Harden`.
   Docker installs. Dependabot covers GitHub Actions, Python requirements, and
   Rust Cargo manifests. The security-audit workflow runs pip-audit and
   cargo-audit, with an optional pinned Snyk audit when `SNYK_TOKEN` is
-  configured.
+  configured. An accepted advisory has a reason and a review date in
+  `osv-scanner.toml`; from that date on the scan fails.
 - **Checkpoint hygiene:** disruption-model checkpoint loading requires
   `torch.load(..., weights_only=True)` by default; legacy torch fallback
   deserialization is disabled unless

@@ -205,7 +205,8 @@ def test_required_dependency_policy_covers_every_committed_lock() -> None:
     )
     command = python_job["steps"][-1]["run"]
     assert command.endswith(
-        'python -m pip_audit --strict --disable-pip --no-deps --requirement "$RUNNER_TEMP/registry-requirements.txt"\n'
+        "python -m pip_audit --strict --disable-pip --no-deps --ignore-vuln GHSA-rr9w-vmjp-9cg9 "
+        '--requirement "$RUNNER_TEMP/registry-requirements.txt"\n'
     )
     assert python_job["steps"][-1]["env"]["LOCK_FILE"] == "${{ matrix.lock }}"
     assert '"https://api.osv.dev/v1/query"' in command

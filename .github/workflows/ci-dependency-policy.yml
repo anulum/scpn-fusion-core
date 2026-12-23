@@ -151,4 +151,5 @@ jobs:
         output = Path(os.environ["RUNNER_TEMP"]) / "registry-requirements.txt"
         output.write_text("\n".join(registry_lines) + "\n")
         PYTHON
-        python -m pip_audit --strict --disable-pip --no-deps --requirement "$RUNNER_TEMP/registry-requirements.txt"
+        # Pillow has no fixed release; osv-scanner.toml holds the reason and the review date.
+        python -m pip_audit --strict --disable-pip --no-deps --ignore-vuln GHSA-rr9w-vmjp-9cg9 --requirement "$RUNNER_TEMP/registry-requirements.txt"

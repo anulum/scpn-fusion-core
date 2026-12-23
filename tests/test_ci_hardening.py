@@ -10,9 +10,10 @@
 Every job that runs on a runner starts with the pinned egress-hardening step.
 The supply-chain scan checks every dependency lock against the OSV database and
 runs the repository's own Semgrep rules in a container pinned by digest and
-without network. Each OSV exception mirrors an exception cargo-audit already
-accepts and expires on a fixed date. Pull requests get a dependency review. A
-workflow that drops any of these fails here before it reaches CI.
+without network. Each OSV exception mirrors an exception that cargo-audit or
+every pip-audit command accepts, and expires on a fixed date. Pull requests get a
+dependency review. A workflow that drops any of these fails here before it reaches
+CI.
 """
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ CARGO_LOCKS = (
     "scpn-fusion-rs/fuzz/Cargo.lock",
     "validation/reference_data/rustbca.Cargo.lock",
 )
+PIP_AUDIT = re.compile(r"^(?:python -m pip_audit|pip-audit) .+$", re.MULTILINE)
+IGNORED_ADVISORY = re.compile(r"--ignore-vuln[ =](\S+)")
 OSV_SCANNER_MIN_GO = (1, 27, 3)
 """osv-scanner v2.7.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
 
@@ -133,13 +136,33 @@ def test_osv_and_cargo_audit_scan_the_same_cargo_locks() -> None:
     assert audited == sorted(CARGO_LOCKS)
 
 
-def test_osv_exceptions_mirror_cargo_audit_and_expire() -> None:
-    """Every OSV ignore is a cargo-audit exception with a reason and an expiry."""
+def pip_audit_commands() -> list[str]:
+    """Return every pip-audit command of the workflows.
+
+    Returns
+    -------
+    list[str]
+        One command line for each call.
+    """
+    return [
+        command
+        for path in sorted(WORKFLOWS.glob("*.yml"))
+        for job in load(path)["jobs"].values()
+        for step in job.get("steps", [])
+        for command in PIP_AUDIT.findall(step.get("run", ""))
+    ]
+
+
+def test_osv_exceptions_mirror_the_other_audits_and_expire() -> None:
+    """Every OSV ignore is one of cargo-audit or pip-audit, with a reason and an expiry."""
     osv = tomllib.loads((ROOT / "osv-scanner.toml").read_text(encoding="utf-8"))
     audit = tomllib.loads((ROOT / "scpn-fusion-rs/.cargo/audit.toml").read_text(encoding="utf-8"))
-    accepted = set(audit["advisories"]["ignore"])
+    commands = pip_audit_commands()
+    assert len(commands) == 2
+    python = [set(IGNORED_ADVISORY.findall(command)) for command in commands]
+    assert all(accepted == python[0] for accepted in python)
     ignores = osv.get("IgnoredVulns", [])
-    assert {entry["id"] for entry in ignores} == accepted
+    assert {entry["id"] for entry in ignores} == set(audit["advisories"]["ignore"]) | python[0]
     for entry in ignores:
         assert entry["reason"].strip(), entry["id"]
         assert isinstance(entry["ignoreUntil"], datetime.datetime), entry["id"]

@@ -109,6 +109,22 @@ def test_docs_workflow_rebuilds_when_the_lock_it_installs_changes() -> None:
         assert lock.removesuffix(".txt") + ".in" in watched
 
 
+def test_docs_jobs_run_on_the_python_their_lock_was_computed_for() -> None:
+    """Every job that installs the documentation lock uses the lock's interpreter."""
+    lock = (ROOT / "requirements" / "docs.txt").read_text(encoding="utf-8")
+    computed = re.search(r"uv pip compile .* --python-version (\S+) ", lock)
+    assert computed is not None
+    jobs = yaml.safe_load(DOCS_WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    versions = [
+        step["with"]["python-version"]
+        for job in jobs.values()
+        if any("-r requirements/docs.txt" in step.get("run", "") for step in job["steps"])
+        for step in job["steps"]
+        if step.get("uses", "").startswith("actions/setup-python@")
+    ]
+    assert versions == [computed.group(1)] * 2
+
+
 def test_root_docs_targets_match_native_docs_ci_contract() -> None:
     makefile = MAKEFILE.read_text(encoding="utf-8")
     workflow = DOCS_WORKFLOW.read_text(encoding="utf-8")
