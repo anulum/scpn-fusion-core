@@ -1,63 +1,37 @@
-# ──────────────────────────────────────────────────────────────────────
-# SCPN Fusion Core — Docker Ignore
-# © 1998–2026 Miroslav Šotek. All rights reserved.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# License: GNU AGPL v3 | Commercial licensing available
-# ──────────────────────────────────────────────────────────────────────
+# SCPN Fusion Core — only what the image needs enters the build
+*
 
-# Version control
-.git/
-.gitignore
-.github/
+# The packages with their metadata
+!pyproject.toml
+!README.md
+!NOTICE.md
+!LICENSE
+!COPYRIGHT
+!LICENSES/
+!requirements/
+!src/
+!validation/
+!weights/
+!scpn-fusion-rs/
 
-# Rust build artefacts (rebuilt inside Docker)
+# Data that the dashboard reads
+!calibration/
+!schemas/
+!examples/
+!run_fusion_suite.py
+
+# Results of local builds, and training data that the package does not carry
+**/__pycache__/
 scpn-fusion-rs/target/
-
-# Python caches and build artefacts
-__pycache__/
-*.py[cod]
-*.pyo
-*.egg-info/
-*.egg
-dist/
-build/
-.eggs/
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# IDE and editor files
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Testing and CI artefacts
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Documentation build output
-docs/_build/
-
-# Docker-in-Docker prevention
-Dockerfile
-docker-compose*.yml
-.dockerignore
-
-# Misc project files not needed at runtime
-*.md
-LICENSE
-CITATION.cff
-SECURITY.md
-generate_whitepaper.py
+scpn-fusion-rs/fuzz/target/
+weights/fno_turbulence_jax.npz
+weights/neural_equilibrium_augmented.npz
+weights/neural_transport_qlknn_B8_wide.npz
+weights/neural_transport_qlknn_run11.npz
+validation/reference_data/tglf_training_data.npz

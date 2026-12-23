@@ -96,6 +96,7 @@
       "path": ".github/workflows/ci-smoke-install.yml",
       "category": 3,
       "jobs": [
+        "container",
         "smoke-install"
       ],
       "needs": [

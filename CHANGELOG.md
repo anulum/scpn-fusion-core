@@ -24,6 +24,15 @@
   `scpn_fusion.ui.server`, the settings are command-line options, and the tests
   ask the running dashboard. `install_tornado_security_headers` is gone and the
   `ui` extra needs Streamlit 1.66.1 or newer.
+- The dashboard image can be built and started again. `docker compose up --build`,
+  which the README names as the quick start, could not work: `.dockerignore` kept
+  `README.md` out of the build, the `Dockerfile` copied a file that the repository
+  does not have, and the image had no Streamlit. The fixed digest of the Rust
+  installer no longer matched what its address sends. The image now builds the native
+  library in the maturin image, installs the new lock `requirements/dashboard.txt`
+  with hashes, starts the server with the security headers, and has a health check. The hosted smoke category builds the image, starts
+  it with the Compose profile and asks for the page (`tools/check_container.sh`).
+  The documentation no longer says that the whole test suite runs in the image.
 - serde, serde_core and serde_derive move from 1.0.229, which crates.io
   yanked, to 1.0.230 in `scpn-fusion-rs/Cargo.lock`,
   `scpn-fusion-rs/fuzz/Cargo.lock` and the pinned RustBCA closure lock

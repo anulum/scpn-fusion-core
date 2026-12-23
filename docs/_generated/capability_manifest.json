@@ -3122,7 +3122,7 @@
     "python_capability_classes": 651,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 715
+    "test_files": 716
   },
   "documentation": {
     "public_pages": [
@@ -3366,6 +3366,7 @@
       "tests/test_compiler_kernels.py",
       "tests/test_config_schema.py",
       "tests/test_constrained_policy.py",
+      "tests/test_container_image.py",
       "tests/test_contour_geometry.py",
       "tests/test_control_exception_specificity.py",
       "tests/test_control_resilience_campaign.py",

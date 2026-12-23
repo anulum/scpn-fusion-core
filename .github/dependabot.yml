@@ -26,6 +26,21 @@ updates:
       # updater can resolve them without failing the whole scheduled run.
       - dependency-name: "dtolnay/rust-toolchain"
       - dependency-name: "taiki-e/install-action"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    ignore:
+      # The image uses the Python version that requirements/dashboard.txt is
+      # locked for; its digest and the maturin image move here.
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
   - package-ecosystem: "pip"
     directory: "/"
     schedule:

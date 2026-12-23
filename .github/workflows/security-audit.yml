@@ -175,6 +175,7 @@ jobs:
           -L requirements.txt:requirements/ci-py311.txt
           -L requirements.txt:requirements/ci-py312.txt
           -L requirements.txt:requirements/ci-stress.txt
+          -L requirements.txt:requirements/dashboard.txt
           -L requirements.txt:requirements/docs.txt
           -L requirements.txt:requirements/full.txt
           -L requirements.txt:requirements/fuzz.txt

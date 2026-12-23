@@ -184,7 +184,7 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 715 |
+| Python test files | 716 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 
@@ -736,9 +736,10 @@ cd crates/fusion-python && maturin develop --release
 ### Docker
 
 ```bash
-docker compose up --build                              # dashboard
-docker build --build-arg INSTALL_DEV=1 -t dev .        # with tests
-docker run dev pytest tests/ -v
+docker compose up --build                              # dashboard at localhost:8501
+docker build --build-arg INSTALL_DEV=1 -t scpn-fusion-core:dev .   # test tools
+docker run --rm -v "$PWD:/app:ro" scpn-fusion-core:dev \
+  python -m pytest -p no:cacheprovider tests/test_container_image.py
 ```
 
 ### Testing

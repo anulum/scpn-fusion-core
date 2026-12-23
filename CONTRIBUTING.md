@@ -136,8 +136,15 @@ For a reproducible environment without local toolchain setup:
 
 ```bash
 docker build --build-arg INSTALL_DEV=1 -t scpn-fusion-core:dev .
-docker run scpn-fusion-core:dev pytest tests/ -v
+docker run --rm -v "$PWD:/app:ro" scpn-fusion-core:dev \
+  python -m pytest -p no:cacheprovider tests/test_container_image.py
 ```
+
+The image holds the Python 3.12 test tools and the native library; the tests come
+from the mounted checkout. It has no Git and no Rust toolchain. For the whole suite
+open the repository in its development container (`.devcontainer/`).
+`bash tools/check_container.sh` builds and starts the dashboard image the way the
+hosted run does.
 
 ---
 

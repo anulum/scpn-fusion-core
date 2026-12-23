@@ -137,21 +137,23 @@ solver, and neural transport MLP::
 Docker
 ------
 
-A Docker image is provided for zero-dependency deployment::
+The repository describes a Docker image of the dashboard. The hosted tests build
+and start it on every change (``tools/check_container.sh``)::
 
-    # Run the Streamlit dashboard
-    docker compose up
+    # Run the Streamlit dashboard at http://localhost:8501
+    docker compose up --build
 
     # Or build and run manually
     docker build -t scpn-fusion-core .
     docker run -p 8501:8501 scpn-fusion-core
 
-    # With dev dependencies (for running tests inside the container)
+    # With the test tools; the tests come from the mounted checkout
     docker build --build-arg INSTALL_DEV=1 -t scpn-fusion-core:dev .
-    docker run scpn-fusion-core:dev pytest tests/ -v
+    docker run --rm -v "$PWD:/app:ro" scpn-fusion-core:dev \
+        python -m pytest -p no:cacheprovider tests/test_container_image.py
 
-The Docker image includes both the Python package and the pre-compiled
-Rust extension.
+The image includes the Python package, the shipped weights and the compiled
+Rust extension. The weights that only training uses stay out of it.
 
 Verifying the Installation
 --------------------------

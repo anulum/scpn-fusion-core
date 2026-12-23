@@ -1,0 +1,5 @@
+# The runtime dependencies with the dashboard (the ui extra); the container image installs this lock.
+# Regenerate: uv pip compile requirements/dashboard.in --generate-hashes --python-version 3.12 --universal -o requirements/dashboard.txt
+-r minimal.in
+requests>=2.33.0,<3
+streamlit>=1.66.1,<2

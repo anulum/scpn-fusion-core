@@ -18,8 +18,10 @@ security controls and CI gating for privileged-capability surfaces.
 
 # Container hardening
 
-The Docker image runs as UID/GID `10001` and the Compose profile adds runtime
-confinement:
+The Docker image runs as UID/GID `10001`, which owns only `artifacts/` and its home
+directory. Its two base images are pinned by digest, its Python packages come from
+`requirements/dashboard.txt` with hashes and its Rust crates from `Cargo.lock`. The
+Compose profile adds runtime confinement:
 
 - `cap_drop: [ALL]`
 - `no-new-privileges:true`

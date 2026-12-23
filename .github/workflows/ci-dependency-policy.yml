@@ -70,6 +70,7 @@ jobs:
         - requirements/ci-py311.txt
         - requirements/ci-py312.txt
         - requirements/ci-stress.txt
+        - requirements/dashboard.txt
         - requirements/docs.txt
         - requirements/full.txt
         - requirements/fuzz.txt
