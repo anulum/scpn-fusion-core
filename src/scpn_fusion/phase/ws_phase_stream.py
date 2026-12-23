@@ -35,6 +35,7 @@ import math
 import os
 import ssl
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -68,11 +69,9 @@ def _is_loopback_host(host: str) -> bool:
 
 
 def _bearer_token_from_headers(websocket: Any) -> str | None:
-    headers = getattr(websocket, "request_headers", None)
-    if headers is None:
-        return None
-    auth = headers.get("Authorization") if hasattr(headers, "get") else None
-    if not isinstance(auth, str):
+    """Return the bearer token of the opening handshake, or ``None``."""
+    auth = websocket.request.headers.get("Authorization")
+    if auth is None:
         return None
     prefix = "Bearer "
     if not auth.startswith(prefix):
@@ -91,13 +90,18 @@ class PhaseStreamServer:
     max_command_messages_per_second: int = 20
     command_value_bound: float = 1.0e3
     _clients: set[Any] = field(default_factory=set, init=False, repr=False)
+    _closed_errors: tuple[type[Exception], ...] = field(default=(OSError,), init=False, repr=False)
     _running: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Resolve the auth token from the environment when not provided."""
+        """Resolve the auth token from the environment when not provided.
+
+        An empty token is no token: it would let everybody in and still count as
+        the protection that an exposed address needs.
+        """
         if self.auth_token is None:
-            token = os.environ.get("SCPN_PHASE_STREAM_TOKEN")
-            self.auth_token = token if token else None
+            self.auth_token = os.environ.get("SCPN_PHASE_STREAM_TOKEN")
+        self.auth_token = self.auth_token or None
         if self.max_command_messages_per_second < 1:
             raise ValueError("max_command_messages_per_second must be >= 1.")
         if self.command_value_bound <= 0.0 or not math.isfinite(self.command_value_bound):
@@ -112,14 +116,13 @@ class PhaseStreamServer:
         return _constant_time_eq(token, self.auth_token)
 
     def _message_authorized(self, payload: dict[str, Any]) -> bool:
-        if self.auth_token is None:
-            return True
-        if payload.get("action") != "auth":
-            return False
         token = payload.get("token")
-        if not isinstance(token, str):
-            return False
-        return _constant_time_eq(token, self.auth_token)
+        return (
+            payload.get("action") == "auth"
+            and isinstance(token, str)
+            and self.auth_token is not None
+            and _constant_time_eq(token, self.auth_token)
+        )
 
     def _coerce_command_value(self, cmd: dict[str, Any]) -> float | None:
         """Return the finite, in-range ``value`` of a numeric command, or ``None``.
@@ -144,16 +147,28 @@ class PhaseStreamServer:
             return None
         return value
 
+    def _reset(self, cmd: dict[str, Any]) -> None:
+        """Reset the monitor with the ``seed`` of the command, by default 42.
+
+        A seed that is no non-negative integer is logged and ignored, like the
+        other malformed commands; the generator would refuse it with an error
+        that ends the connection.
+        """
+        seed = cmd.get("seed", 42)
+        if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+            logger.warning("Ignoring reset command with an invalid seed")
+            return
+        self.monitor.reset(seed=seed)
+
     async def _close_unauthorized(self, websocket: Any) -> None:
-        close = getattr(websocket, "close", None)
-        if close is not None:
-            await close(code=1008, reason="unauthorized")
+        await websocket.close(code=1008, reason="unauthorized")
 
     async def _handler(self, websocket: Any) -> None:
         authorized = self._header_authorized(websocket)
         command_times: list[float] = []
-        self._clients.add(websocket)
-        logger.info("Client connected (%d total)", len(self._clients))
+        if authorized:  # only an authorised client is sent frames
+            self._clients.add(websocket)
+        logger.info("Client connected (%d receive frames)", len(self._clients))
         try:
             async for msg in websocket:
                 now = time.monotonic()
@@ -165,7 +180,7 @@ class PhaseStreamServer:
                 command_times.append(now)
                 try:
                     cmd = json.loads(msg)
-                except json.JSONDecodeError:
+                except (ValueError, RecursionError):  # no JSON, no UTF-8, or too deep or long
                     continue
                 if not isinstance(cmd, dict):
                     continue
@@ -175,6 +190,7 @@ class PhaseStreamServer:
                         logger.warning("Closing unauthorized phase-stream client")
                         await self._close_unauthorized(websocket)
                         break
+                    self._clients.add(websocket)
                     continue
                 if cmd.get("action") == "set_psi":
                     value = self._coerce_command_value(cmd)
@@ -185,7 +201,7 @@ class PhaseStreamServer:
                     if value is not None:
                         self.monitor.pac_gamma = value
                 elif cmd.get("action") == "reset":
-                    self.monitor.reset(seed=cmd.get("seed", 42))
+                    self._reset(cmd)
                 elif cmd.get("action") == "stop":
                     self._running = False
         finally:
@@ -200,13 +216,12 @@ class PhaseStreamServer:
                 continue
             snap = self.monitor.tick()
             frame = json.dumps(snap)
-            dead = set()
-            for ws in self._clients:
+            # Clients come and go while a frame is on its way, so the loop walks a copy.
+            for ws in tuple(self._clients):
                 try:
                     await ws.send(frame)
-                except (ConnectionError, OSError):
-                    dead.add(ws)
-            self._clients -= dead
+                except self._closed_errors:
+                    self._clients.discard(ws)
             await asyncio.sleep(self.tick_interval_s)
 
     async def serve(
@@ -222,9 +237,11 @@ class PhaseStreamServer:
                 "Exposed phase-stream WebSocket bindings require SCPN_PHASE_STREAM_TOKEN."
             )
         try:
-            websockets: Any = importlib.import_module("websockets")
+            websockets: Any = importlib.import_module("websockets.asyncio.server")
+            exceptions: Any = importlib.import_module("websockets.exceptions")
         except ImportError as exc:
-            raise ImportError("pip install websockets") from exc
+            raise ImportError("pip install 'websockets>=13'") from exc
+        self._closed_errors = (OSError, exceptions.ConnectionClosed)
 
         tick_task = asyncio.create_task(self._tick_loop())
         async with websockets.serve(self._handler, host, port, ssl=ssl_context):
@@ -259,12 +276,17 @@ def _server_tls_context(certfile: str | None, keyfile: str | None) -> ssl.SSLCon
     return context
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> None:
     """Run the async WebSocket phase-stream server from CLI.
 
     The server publishes one JSON snapshot per active WebSocket client per tick.
     Use :mod:`argparse` options to control topology, discretisation, and
     coupling intensity for reproducible replay.
+
+    Parameters
+    ----------
+    argv
+        Command-line options, by default those of the process.
     """
     import argparse
 
@@ -280,7 +302,7 @@ def main() -> None:
     parser.add_argument("--max-command-rate", type=int, default=20)
     parser.add_argument("--tls-cert")
     parser.add_argument("--tls-key")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO)
     auth_token = os.environ.get(args.auth_token_env)

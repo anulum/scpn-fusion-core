@@ -4,6 +4,17 @@
 
 ### Security
 
+- The phase WebSocket stream keeps to its token. A client that connected and said
+  nothing was sent every frame although a token was set; frames now start with the
+  authorisation. An empty token, such as an empty `SCPN_PHASE_STREAM_TOKEN` read by
+  the command line, opened an exposed address to everybody; it now counts as no
+  token, and the address is refused. The bearer header was never read from a
+  `websockets` 14 or newer connection, so its clients were turned away; it works
+  again, and the stream names `websockets` 13 as the oldest release it can use.
+- A client that disconnects no longer stops the phase stream for all others, and a
+  payload that is no UTF-8, nested too deep or carries an invalid seed no longer
+  ends the connection of its sender. The tests now talk to the running server
+  with real clients; the replacements they used before had hidden these faults.
 - The dependency audits accept GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) in Pillow until
   2027-01-05. An ImageMath division of the smallest 32-bit integer by -1 stops the
   process; no release holds the fix and 13.1.0 is planned for 2027-01-02. No code

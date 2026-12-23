@@ -97,8 +97,9 @@ with `Harden`.
   domain-decomposition boundary path.
 - **Streaming hardening:** the phase WebSocket stream binds to loopback by
   default, refuses exposed bindings unless `SCPN_PHASE_STREAM_TOKEN` is set,
-  accepts bearer-token or first-message authentication, rate-limits client
-  commands, and supports WSS via explicit certificate/key arguments.
+  accepts bearer-token or first-message authentication, sends frames only to
+  authorised clients, rate-limits client commands, and supports WSS via explicit
+  certificate/key arguments. An empty token counts as no token.
 - **Container confinement:** the Docker Compose profile runs as a non-root
   user with all capabilities dropped, no-new-privileges, a read-only root
   filesystem, bounded tmpfs mounts, seccomp syscall denial, and AppArmor
