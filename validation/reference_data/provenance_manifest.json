@@ -348,7 +348,7 @@
       "license_redistributable": true,
       "source": "Repository-maintained reference-data documentation.",
       "source_type": "documentation",
-      "total_bytes": 30477
+      "total_bytes": 30491
     },
     {
       "file_count": 1,
@@ -370,7 +370,7 @@
       "license_redistributable": true,
       "source": "Cargo-generated dependency resolution retained for the pinned optional RustBCA build. Records package versions and registry checksums, not vendored dependency source code.",
       "source_type": "repository_dependency_lock",
-      "total_bytes": 32528
+      "total_bytes": 31596
     },
     {
       "file_count": 1,
@@ -379,9 +379,9 @@
       "license_attribution_required": true,
       "license_citation_required": false,
       "license_redistributable": true,
-      "source": "Repository-authored exact geo/parry dependency substitutions for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
+      "source": "Repository-authored exact dependency substitutions (newer geo, no parry3d) for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
       "source_type": "repository_dependency_patch",
-      "total_bytes": 558
+      "total_bytes": 547
     },
     {
       "file_count": 1,
@@ -1568,8 +1568,8 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "provenance_policy.json",
-      "sha256": "9a30b57746ea25d7d0433c6577849def657f8a918a101e83b4f18e4b35e39e20",
-      "size_bytes": 25934,
+      "sha256": "4f694d58490733eec1a3408cfe88802a86c902c20fc231b791a320fcba7207a9",
+      "size_bytes": 25948,
       "source": "Repository-maintained provenance policy.",
       "source_type": "documentation"
     },
@@ -1605,8 +1605,8 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "rustbca.Cargo.lock",
-      "sha256": "7414ece62247e96bc8ce49ae876874b6e433b1e7b190b1bcb2d7439cefa2c4f5",
-      "size_bytes": 32528,
+      "sha256": "a943792db5822e55e204a7d3200cb7f0025c22ebcb42c2b315c220193be2fa3d",
+      "size_bytes": 31596,
       "source": "Cargo-generated dependency resolution retained for the pinned optional RustBCA build. Records package versions and registry checksums, not vendored dependency source code.",
       "source_type": "repository_dependency_lock"
     },
@@ -1617,9 +1617,9 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "rustbca_dependency_patch.json",
-      "sha256": "55c73ebb3627ac9bb8fb5ce162abe98776569476950485f7542479a20d776717",
-      "size_bytes": 558,
-      "source": "Repository-authored exact geo/parry dependency substitutions for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
+      "sha256": "7d5ec8225b7ee739f9637a53e315cf4d191acf16345b5041fef7dabdf3cd6b4d",
+      "size_bytes": 547,
+      "source": "Repository-authored exact dependency substitutions (newer geo, no parry3d) for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
       "source_type": "repository_dependency_patch"
     },
     {
@@ -4903,7 +4903,7 @@
       "source_type": "derived_review_envelope"
     }
   ],
-  "generated_at_utc": "2026-12-13T19:35:01.703282+00:00",
+  "generated_at_utc": "2026-12-23T06:12:53.420870+00:00",
   "license_registry": [
     {
       "attribution_required": true,

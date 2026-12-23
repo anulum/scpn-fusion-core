@@ -497,7 +497,7 @@
       "id": "rustbca_dependency_patch_json",
       "glob": "rustbca_dependency_patch.json",
       "source_type": "repository_dependency_patch",
-      "source": "Repository-authored exact geo/parry dependency substitutions for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
+      "source": "Repository-authored exact dependency substitutions (newer geo, no parry3d) for the pinned optional RustBCA source, with upstream and patched Cargo hashes. Contains the declared build patch and custody digests; no Rust physics source or measured physical results.",
       "license": "AGPL-3.0-or-later"
     }
   ]

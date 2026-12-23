@@ -290,7 +290,7 @@ def build_rustbca_reference(
             "--release",
             "--lib",
             "--features",
-            "python,parry3d,pythonize,pyo3/extension-module",
+            "python,pythonize,pyo3/extension-module",
             "--jobs",
             "2",
         ]

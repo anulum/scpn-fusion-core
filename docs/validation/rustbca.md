@@ -23,6 +23,12 @@ cache. For a fresh environment, pass `--fetch-dependencies` to run bounded
 `cargo fetch --locked` before frozen compilation. Both phases share the deadline,
 and the lockfile must remain unchanged. Downloads are never enabled implicitly.
 
+The dependency patch changes the upstream `Cargo.toml` in two ways. It raises
+`geo` from 0.25 to 0.34, and it leaves out the optional `parry3d-f64` library
+with its feature. The reference calls only the sputtering-yield and reflection
+functions, which need neither triangle meshes nor the four `rotate_*` functions
+that the feature adds; these are absent from the built extension.
+
 From the SCPN Fusion Core source checkout:
 
 ```bash

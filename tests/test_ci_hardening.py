@@ -139,9 +139,8 @@ def test_osv_exceptions_mirror_cargo_audit_and_expire() -> None:
     audit = tomllib.loads((ROOT / "scpn-fusion-rs/.cargo/audit.toml").read_text(encoding="utf-8"))
     accepted = set(audit["advisories"]["ignore"])
     ignores = osv.get("IgnoredVulns", [])
-    assert ignores
+    assert {entry["id"] for entry in ignores} == accepted
     for entry in ignores:
-        assert entry["id"] in accepted, entry["id"]
         assert entry["reason"].strip(), entry["id"]
         assert isinstance(entry["ignoreUntil"], datetime.datetime), entry["id"]
     assert len({entry["id"] for entry in ignores}) == len(ignores)
