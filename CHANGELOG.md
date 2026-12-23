@@ -369,6 +369,9 @@
 
 ### Fixed
 
+- The workflows keep the installer of the Lean toolchain in the directory of the
+  job. It lay under a fixed name in the shared `/tmp`, where two jobs on one
+  machine overwrote each other's file between the download and the digest check.
 - The metadata of `scpn-fusion` name every licence in the package: beside
   AGPL-3.0-or-later the MIT terms of ten SPARC files and the terms of the cited
   and the synthetic reference data. The wheel ships the texts, among them the MIT
