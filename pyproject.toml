@@ -57,7 +57,7 @@ Repository = "https://github.com/anulum/scpn-fusion-core"
 
 [project.optional-dependencies]
 ui = [
-    "streamlit<2",
+    "streamlit>=1.66.1,<2",
 ]
 ml = [
     "jax>=0.7.1,<0.8",
@@ -113,7 +113,7 @@ mpi = [
     "mpi4py>=4.1,<5",
 ]
 full = [
-    "streamlit<2",
+    "streamlit>=1.66.1,<2",
     "jax>=0.7.1,<0.8",
     "jaxlib>=0.7.1,<0.8",
     "cupy-cuda12x>=13.6,<14.0",
@@ -677,9 +677,11 @@ files = [
     "src/scpn_fusion/ui/dashboard_generator.py",
     "src/scpn_fusion/ui/dashboard_launcher.py",
     "src/scpn_fusion/ui/security_headers.py",
+    "src/scpn_fusion/ui/server.py",
     "tests/test_ui_app.py",
     "tests/test_dashboard_generator.py",
     "tests/test_security_headers.py",
+    "tests/test_dashboard_launcher.py",
     # nuclear/
     "src/scpn_fusion/nuclear/__init__.py",
     "src/scpn_fusion/nuclear/blanket_neutronics.py",

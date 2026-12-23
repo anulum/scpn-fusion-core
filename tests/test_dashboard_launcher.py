@@ -4,60 +4,116 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — source/config header compliance
+"""The launcher starts the real dashboard with its header policy and protections."""
+
 from __future__ import annotations
 
+import contextlib
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+from email.message import Message
 from pathlib import Path
 
-from scpn_fusion.ui import dashboard_launcher
+import pytest
+
+pytest.importorskip("streamlit", reason="The dashboard requires the optional ui dependency group.")
+
+from scpn_fusion.ui import launch_dashboard, server
+from scpn_fusion.ui.security_headers import SECURITY_HEADERS
+
+WEAK_SETTINGS = """\
+[server]
+address = "127.0.0.1"
+port = {port}
+enableCORS = false
+enableXsrfProtection = false
+"""
 
 
-def test_main_invokes_streamlit_with_app_path(monkeypatch) -> None:
-    calls: list[list[str]] = []
-
-    def _fake_call(cmd: list[str], env: dict[str, str] | None = None) -> int:
-        calls.append(list(cmd))
-        assert env is not None
-        assert env["STREAMLIT_CONFIG_DIR"]
-        return 7
-
-    monkeypatch.setattr(dashboard_launcher.subprocess, "call", _fake_call)
-    monkeypatch.setattr(dashboard_launcher.sys, "executable", "python-test")
-
-    rc = dashboard_launcher.main()
-    assert rc == 7
-    assert len(calls) == 1
-    cmd = calls[0]
-    assert cmd[:4] == ["python-test", "-m", "streamlit", "run"]
-    assert Path(cmd[4]).name == "app.py"
+def _write_settings(directory: Path, port: int) -> None:
+    """Write project settings that switch the protections off."""
+    settings = directory / ".streamlit" / "config.toml"
+    settings.parent.mkdir()
+    settings.write_text(WEAK_SETTINGS.format(port=port), encoding="utf-8")
 
 
-def test_main_applies_security_config_directory(monkeypatch, tmp_path: Path) -> None:
-    calls: list[list[str]] = []
+@pytest.fixture
+def dashboard(tmp_path: Path) -> Iterator[str]:
+    """Launch the dashboard from a directory whose settings weaken it."""
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        port = listener.getsockname()[1]
+    _write_settings(tmp_path, port)
+    log = tmp_path / "dashboard.log"
+    with log.open("wb") as output:
+        process = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                "from scpn_fusion.ui import launch_dashboard as run; raise SystemExit(run())",
+            ],
+            cwd=tmp_path,
+            # The process runs the package under test, wherever it is installed.
+            env={**os.environ, "PYTHONPATH": str(Path(server.__file__).parents[2])},
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    address = f"http://127.0.0.1:{port}"
+    try:
+        deadline = time.monotonic() + 120
+        while True:
+            assert process.poll() is None, log.read_text(encoding="utf-8")
+            assert time.monotonic() < deadline, log.read_text(encoding="utf-8")
+            with contextlib.suppress(urllib.error.URLError):
+                urllib.request.urlopen(f"{address}/_stcore/health", timeout=30).close()
+                break
+            time.sleep(0.2)
+        yield address
+    finally:
+        # The launcher waits for Streamlit in a process of its own.
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=30)
 
-    class _TempDir:
-        def __init__(self, prefix: str) -> None:
-            self.prefix = prefix
 
-        def __enter__(self) -> str:
-            return str(tmp_path)
+def _headers(url: str) -> Message:
+    """Return the headers of a successful response."""
+    with urllib.request.urlopen(url, timeout=30) as response:
+        headers: Message = response.headers
+    return headers
 
-        def __exit__(self, *exc: object) -> None:
-            return None
 
-    def _fake_call(cmd: list[str], env: dict[str, str] | None = None) -> int:
-        calls.append(list(cmd))
-        assert env is not None
-        assert env["STREAMLIT_GLOBAL_DEVELOPMENT_MODE"] == "false"
-        assert env["STREAMLIT_BROWSER_GATHER_USAGE_STATS"] == "false"
-        config_dir = Path(env["STREAMLIT_CONFIG_DIR"])
-        config_text = (config_dir / "config.toml").read_text(encoding="utf-8")
-        assert "enableCORS = true" in config_text
-        assert "enableXsrfProtection = true" in config_text
-        return 0
+def test_the_launched_dashboard_is_protected(dashboard: str) -> None:
+    """The policy stands on page and service, and weaker settings do not apply."""
+    page, health = _headers(f"{dashboard}/"), _headers(f"{dashboard}/_stcore/health")
+    for headers in (page, health):
+        assert {name: headers[name] for name in SECURITY_HEADERS} == dict(SECURITY_HEADERS)
+    # Streamlit hands out this cookie only while its request-forgery protection is on.
+    assert "_streamlit_xsrf=" in health["Set-Cookie"]
 
-    monkeypatch.setattr(dashboard_launcher.subprocess, "call", _fake_call)
-    monkeypatch.setattr(dashboard_launcher.sys, "executable", "python-test")
-    monkeypatch.setattr(dashboard_launcher.tempfile, "TemporaryDirectory", _TempDir)
 
-    assert dashboard_launcher.main() == 0
-    assert len(calls) == 1
+def test_the_server_runs_the_dashboard_app() -> None:
+    """The ASGI application stands on the script of the dashboard."""
+    script = Path(server.__file__).with_name("app.py")
+    assert script.is_file()
+    assert server.app.script_path == script
+
+
+def test_the_launcher_returns_the_status_of_streamlit(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Streamlit refuses a port that another program holds."""
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        port = listener.getsockname()[1]
+        _write_settings(tmp_path, port)
+        with contextlib.chdir(tmp_path):
+            assert launch_dashboard() == 1
+    assert f"Port {port} is not available" in "".join(capfd.readouterr())

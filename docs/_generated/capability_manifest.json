@@ -2156,6 +2156,10 @@
         "path": "src/scpn_fusion/core/gk_scheduler.py"
       },
       {
+        "name": "SecurityHeadersMiddleware",
+        "path": "src/scpn_fusion/ui/security_headers.py"
+      },
+      {
         "name": "SeedPolicy",
         "path": "src/scpn_fusion/scpn/artifact.py"
       },
@@ -3051,7 +3055,8 @@
       "src/scpn_fusion/ui/app.py",
       "src/scpn_fusion/ui/dashboard_generator.py",
       "src/scpn_fusion/ui/dashboard_launcher.py",
-      "src/scpn_fusion/ui/security_headers.py"
+      "src/scpn_fusion/ui/security_headers.py",
+      "src/scpn_fusion/ui/server.py"
     ],
     "rust_workspace_crates": [
       {
@@ -3114,10 +3119,10 @@
     "optional_extras": 14,
     "public_api_exports": 2,
     "public_documentation_pages": 71,
-    "python_capability_classes": 650,
-    "python_capability_source_modules": 375,
+    "python_capability_classes": 651,
+    "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 713
+    "test_files": 714
   },
   "documentation": {
     "public_pages": [
@@ -3682,6 +3687,7 @@
       "tests/test_kuramoto_edge_paths.py",
       "tests/test_lazy_imports_all.py",
       "tests/test_lh_transition.py",
+      "tests/test_licence_metadata.py",
       "tests/test_linear_mhd_1d.py",
       "tests/test_linear_mhd_2d.py",
       "tests/test_linear_mhd_benchmark.py",

@@ -29,6 +29,12 @@ Dashboard Launcher
    :undoc-members:
    :show-inheritance:
 
+Dashboard Server
+----------------
+
+.. automodule:: scpn_fusion.ui.server
+   :no-members:
+
 Security Headers
 ----------------
 

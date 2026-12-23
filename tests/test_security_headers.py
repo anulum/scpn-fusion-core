@@ -4,136 +4,144 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SCPN Fusion Core — Streamlit Security Headers Tests
-"""Tests for dashboard browser security header installation."""
+# SCPN Fusion Core — source/config header compliance
+"""The header policy on the responses of a running server."""
 
 from __future__ import annotations
 
-import sys
-from collections.abc import Callable
-from types import ModuleType
-from typing import Any, cast
+import socket
+import threading
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+from email.message import Message
 
 import pytest
 
-from scpn_fusion.ui import security_headers
+uvicorn = pytest.importorskip(
+    "uvicorn", reason="The dashboard server requires the optional ui dependency group."
+)
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
+from starlette.routing import Route, WebSocketRoute
+from starlette.websockets import WebSocket
+from websockets.sync.client import connect
+
+from scpn_fusion.ui.security_headers import SECURITY_HEADERS, SecurityHeadersMiddleware
 
 
-class _HeaderRecorder:
-    """Minimal Tornado-like handler that records header writes."""
-
-    def __init__(self) -> None:
-        self.headers: dict[str, str] = {}
-
-    def set_header(self, name: str, value: str) -> None:
-        """Record a header assignment."""
-        self.headers[name] = value
+async def _page(request: Request) -> PlainTextResponse:
+    """Answer with a header of its own and with a weaker framing rule."""
+    return PlainTextResponse("page", headers={"X-Own": "kept", "x-frame-options": "SAMEORIGIN"})
 
 
-class _FakeRequestHandler(_HeaderRecorder):
-    """Tornado RequestHandler stand-in for installer tests."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.calls: list[str] = []
-
-    def set_default_headers(self) -> None:
-        """Record that the original Tornado hook still ran."""
-        self.calls.append("original")
-        self.set_header("Existing", "kept")
+async def _echo(websocket: WebSocket) -> None:
+    """Send the first message back."""
+    await websocket.accept()
+    await websocket.send_text(await websocket.receive_text())
+    await websocket.close()
 
 
-def test_header_wrapper_preserves_existing_headers_and_adds_csp() -> None:
-    """Wrap the original hook and append the default security policy."""
-    calls: list[str] = []
-
-    def _original(handler: _HeaderRecorder) -> None:
-        calls.append("original")
-        handler.set_header("Existing", "kept")
-
-    wrapped = security_headers._header_install_wrapper(
-        _original,
-        security_headers.SECURITY_HEADERS,
+@pytest.fixture(scope="module")
+def address() -> Iterator[str]:
+    """Serve a Starlette application behind the middleware on a free local port."""
+    app = Starlette(
+        routes=[Route("/", _page), WebSocketRoute("/echo", _echo)],
+        middleware=[Middleware(SecurityHeadersMiddleware)],
     )
-    handler = _HeaderRecorder()
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        server = uvicorn.Server(uvicorn.Config(app, log_level="warning", lifespan="on"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]})
+        thread.start()
+        yield f"127.0.0.1:{listener.getsockname()[1]}"
+        server.should_exit = True
+        thread.join(timeout=30)
+    assert not thread.is_alive()
 
-    wrapped(handler)
 
-    assert calls == ["original"]
-    assert handler.headers["Existing"] == "kept"
-    assert "default-src 'self'" in handler.headers["Content-Security-Policy"]
-    assert handler.headers["X-Frame-Options"] == "DENY"
-    assert handler.headers["X-Content-Type-Options"] == "nosniff"
+def _headers(address: str, path: str, status: int) -> Message:
+    """Return the headers of a response with the expected status."""
+    try:
+        with urllib.request.urlopen(f"http://{address}{path}", timeout=30) as response:
+            assert response.status == status
+            headers: Message = response.headers
+    except urllib.error.HTTPError as error:
+        with error:
+            assert error.code == status
+            headers = error.headers
+    return headers
 
 
-def test_header_wrapper_snapshots_custom_headers() -> None:
-    """Freeze custom header mappings at install time."""
-    mutable_headers = {"X-Frame-Options": "DENY"}
+@pytest.mark.parametrize(("path", "status"), [("/", 200), ("/missing", 404)])
+def test_every_response_carries_the_policy_once(address: str, path: str, status: int) -> None:
+    """A page and an error page have each header once, with the value of the policy."""
+    headers = _headers(address, path, status)
+    assert {name: headers.get_all(name) for name in SECURITY_HEADERS} == {
+        name: [value] for name, value in SECURITY_HEADERS.items()
+    }
 
-    wrapped = security_headers._header_install_wrapper(
-        lambda _handler: None,
-        mutable_headers,
+
+def test_the_policy_replaces_only_its_own_headers(address: str) -> None:
+    """The weaker framing rule of the page is gone, its other headers stay."""
+    headers = _headers(address, "/", 200)
+    assert headers.get_all("X-Frame-Options") == ["DENY"]
+    assert headers["X-Own"] == "kept"
+    assert headers["Content-Type"] == "text/plain; charset=utf-8"
+
+
+def test_websocket_traffic_passes_unchanged(address: str) -> None:
+    """The dashboard talks to its page through a WebSocket."""
+    with connect(f"ws://{address}/echo", open_timeout=30) as websocket:
+        websocket.send("state")
+        assert websocket.recv(timeout=30) == "state"
+
+
+def test_the_policy_refuses_other_sources_and_framing() -> None:
+    """The four headers keep the values that SECURITY.md describes."""
+    assert set(SECURITY_HEADERS) == {
+        "Content-Security-Policy",
+        "Referrer-Policy",
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+    }
+    policy = SECURITY_HEADERS["Content-Security-Policy"]
+    assert policy.startswith("default-src 'self'; ")
+    assert "object-src 'none'" in policy
+    assert "frame-ancestors 'none'" in policy
+    assert SECURITY_HEADERS["X-Content-Type-Options"] == "nosniff"
+
+
+@pytest.mark.parametrize(
+    ("headers", "message"),
+    [
+        ({}, "security headers must not be empty"),
+        ({" ": "DENY"}, "security header names must be non-empty"),
+        ({"X-Test": " "}, "security header 'X-Test' must have a non-empty value"),
+    ],
+)
+def test_a_policy_without_effect_is_refused(headers: dict[str, str], message: str) -> None:
+    """An empty policy, a blank name and a blank value stop the server at its start."""
+    with pytest.raises(ValueError, match=message):
+        SecurityHeadersMiddleware(Starlette(), headers)
+
+
+def test_a_later_change_of_the_mapping_has_no_effect() -> None:
+    """The policy is read once, when the server starts."""
+    headers = {"X-Frame-Options": "DENY"}
+    app = Starlette(
+        routes=[Route("/", _page)],
+        middleware=[Middleware(SecurityHeadersMiddleware, headers=headers)],
     )
-    mutable_headers["X-Frame-Options"] = "SAMEORIGIN"
-    mutable_headers["X-Late"] = "mutated"
-    handler = _HeaderRecorder()
-
-    wrapped(handler)
-
-    assert handler.headers == {"X-Frame-Options": "DENY"}
-
-
-def test_header_wrapper_rejects_empty_headers() -> None:
-    """Reject no-op security configurations."""
-    with pytest.raises(ValueError, match="security headers must not be empty"):
-        security_headers._header_install_wrapper(lambda _handler: None, {})
-
-
-def test_header_wrapper_rejects_blank_header_name() -> None:
-    """Reject invalid header names before patching Tornado."""
-    with pytest.raises(ValueError, match="security header names must be non-empty"):
-        security_headers._header_install_wrapper(lambda _handler: None, {" ": "DENY"})
-
-
-def test_header_wrapper_rejects_blank_header_value() -> None:
-    """Reject no-op header values before patching Tornado."""
-    with pytest.raises(ValueError, match="security header 'X-Test' must have a non-empty value"):
-        security_headers._header_install_wrapper(lambda _handler: None, {"X-Test": " "})
-
-
-def test_install_tornado_security_headers_returns_false_without_tornado(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Return ``False`` when Tornado is not importable."""
-    monkeypatch.setitem(sys.modules, "tornado.web", None)
-
-    assert security_headers.install_tornado_security_headers() is False
-
-
-def test_install_tornado_security_headers_patches_fake_tornado_once(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Patch a Tornado-like RequestHandler and leave the wrapper idempotent."""
-    fake_tornado = ModuleType("tornado")
-    fake_web = ModuleType("tornado.web")
-    cast(Any, fake_web).RequestHandler = _FakeRequestHandler
-    cast(Any, fake_tornado).web = fake_web
-    monkeypatch.setitem(sys.modules, "tornado", fake_tornado)
-    monkeypatch.setitem(sys.modules, "tornado.web", fake_web)
-
-    assert security_headers.install_tornado_security_headers({"X-Test": "enabled"}) is True
-    first_wrapper = cast(
-        Callable[[_FakeRequestHandler], None],
-        _FakeRequestHandler.set_default_headers,
-    )
-    assert getattr(first_wrapper, "_scpn_security_headers", False) is True
-
-    handler = _FakeRequestHandler()
-    first_wrapper(handler)
-
-    assert handler.calls == ["original"]
-    assert handler.headers["Existing"] == "kept"
-    assert handler.headers["X-Test"] == "enabled"
-
-    assert security_headers.install_tornado_security_headers({"X-Test": "new"}) is True
-    assert _FakeRequestHandler.set_default_headers is first_wrapper
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]})
+        thread.start()
+        address = f"127.0.0.1:{listener.getsockname()[1]}"
+        assert _headers(address, "/", 200)["X-Frame-Options"] == "DENY"
+        headers["X-Frame-Options"] = "SAMEORIGIN"
+        assert _headers(address, "/", 200)["X-Frame-Options"] == "DENY"
+        server.should_exit = True
+        thread.join(timeout=30)
+    assert not thread.is_alive()

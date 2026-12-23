@@ -4,6 +4,15 @@
 
 ### Security
 
+- The dashboard sends the four security headers that `SECURITY.md` names, and
+  `scpn-dashboard` keeps CORS and XSRF protection on. With the locked Streamlit
+  1.66.1 neither held: its server no longer uses Tornado, which the code patched,
+  and it does not read the variable that carried the launcher's settings, so a
+  configuration file in the working directory could switch the protection off.
+  The headers are now a middleware of the ASGI server in
+  `scpn_fusion.ui.server`, the settings are command-line options, and the tests
+  ask the running dashboard. `install_tornado_security_headers` is gone and the
+  `ui` extra needs Streamlit 1.66.1 or newer.
 - serde, serde_core and serde_derive move from 1.0.229, which crates.io
   yanked, to 1.0.230 in `scpn-fusion-rs/Cargo.lock`,
   `scpn-fusion-rs/fuzz/Cargo.lock` and the pinned RustBCA closure lock

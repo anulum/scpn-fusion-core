@@ -471,7 +471,8 @@ certifies its compilation. The fields are optional and backwards compatible.
   - *experimental* (`--experimental` + ack token): `quantum`, `q-control`, `director`.
   - Supports `--mode all`, `--dry-run`, per-mode timeout, `--list-modes`, startup health check.
 - **Dashboard** — `scpn-dashboard` (`ui/dashboard_launcher`): launches the Streamlit app
-  (`ui/app.py`, 5 tabs: physics, ignition/Q, nuclear, power-plant, shot-replay) with hardened config.
+  (`ui/app.py`, 5 tabs: physics, ignition/Q, nuclear, power-plant, shot-replay) behind the security
+  headers of `ui/server.py` and with fixed security options.
 - **Public Python API** — `scpn_fusion.__all__ = ["setup_fusion_logging", "__version__"]`. The
   surface is deliberately thin; consumers import domain classes from subpackages directly
   (e.g. `from scpn_fusion.core.fusion_kernel import FusionKernel`).

@@ -4,15 +4,16 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SCPN Fusion Core — Streamlit Security Headers
-"""Install browser security headers for the Streamlit dashboard server."""
+# SCPN Fusion Core — source/config header compliance
+"""Browser security headers for the responses of the dashboard server."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
-from typing import Any, cast
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
-HeaderItems = tuple[tuple[str, str], ...]
+if TYPE_CHECKING:
+    from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 SECURITY_HEADERS: Mapping[str, str] = {
     "Content-Security-Policy": (
@@ -32,82 +33,85 @@ SECURITY_HEADERS: Mapping[str, str] = {
 }
 
 
-def _normalise_header_items(headers: Mapping[str, str]) -> HeaderItems:
-    """Validate and freeze a security-header mapping.
+def _encoded_items(headers: Mapping[str, str]) -> tuple[tuple[bytes, bytes], ...]:
+    """Validate a header mapping and freeze it in the form that ASGI sends.
 
     Parameters
     ----------
     headers : Mapping[str, str]
-        Header names and values that should be added to each Tornado response.
+        Header names and values.
 
     Returns
     -------
-    tuple of tuple of str
-        Immutable header name/value pairs captured at install time.
+    tuple of tuple of bytes
+        Pairs of a lower-case name and its value.
 
     Raises
     ------
     ValueError
         If the mapping is empty or contains blank names or values.
     """
-    items = tuple(headers.items())
-    if not items:
+    if not headers:
         raise ValueError("security headers must not be empty.")
-    for name, value in items:
+    for name, value in headers.items():
         if not name.strip():
             raise ValueError("security header names must be non-empty.")
         if not value.strip():
             raise ValueError(f"security header {name!r} must have a non-empty value.")
-    return items
+    return tuple((n.lower().encode("latin-1"), v.encode("latin-1")) for n, v in headers.items())
 
 
-def _header_install_wrapper(
-    original: Callable[[Any], None],
-    headers: Mapping[str, str],
-) -> Callable[[Any], None]:
-    """Wrap Tornado's default-header hook with a frozen security policy."""
-    header_items = _normalise_header_items(headers)
+class SecurityHeadersMiddleware:
+    """ASGI middleware that puts a fixed header policy on every HTTP response.
 
-    def _set_default_headers(self: Any) -> None:
-        original(self)
-        for name, value in header_items:
-            self.set_header(name, value)
-
-    wrapped = cast(Any, _set_default_headers)
-    wrapped._scpn_security_headers = True
-    return _set_default_headers
-
-
-def install_tornado_security_headers(headers: Mapping[str, str] = SECURITY_HEADERS) -> bool:
-    """Patch Tornado request handlers so Streamlit responses carry security headers.
+    A header of the same name that the application set is replaced, so that no
+    page can weaken the policy. WebSocket and lifespan traffic passes unchanged.
 
     Parameters
     ----------
+    app : ASGIApp
+        Application that answers the request.
     headers : Mapping[str, str]
-        Non-empty security header policy installed on Tornado responses.
-
-    Returns
-    -------
-    bool
-        ``True`` when Tornado is present and the hook is installed or already
-        installed. ``False`` when Tornado is not importable.
+        Policy to send, read once when the server starts.
 
     Raises
     ------
     ValueError
         If ``headers`` is empty or contains blank names or values.
     """
-    try:
-        import tornado.web
-    except ImportError:
-        return False
 
-    current = tornado.web.RequestHandler.set_default_headers
-    if getattr(current, "_scpn_security_headers", False):
-        return True
-    request_handler = cast(Any, tornado.web.RequestHandler)
-    request_handler.set_default_headers = _header_install_wrapper(current, headers)
-    return True
+    def __init__(self, app: ASGIApp, headers: Mapping[str, str] = SECURITY_HEADERS) -> None:
+        self.app = app
+        self._policy = _encoded_items(headers)
+        self._names = frozenset(name for name, _ in self._policy)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Answer one ASGI connection.
+
+        Parameters
+        ----------
+        scope : Scope
+            Description of the connection.
+        receive : Receive
+            Source of the client's messages.
+        send : Send
+            Sink of the server's messages.
+        """
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_policy(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                kept = [
+                    pair
+                    for pair in message.get("headers", ())
+                    if pair[0].lower() not in self._names
+                ]
+                message = {**message, "headers": [*kept, *self._policy]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_policy)
 
 
-__all__ = ["SECURITY_HEADERS", "install_tornado_security_headers"]
+__all__ = ["SECURITY_HEADERS", "SecurityHeadersMiddleware"]

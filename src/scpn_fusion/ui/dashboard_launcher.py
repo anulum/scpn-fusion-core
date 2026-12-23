@@ -4,67 +4,43 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-"""Launcher utility for running the Streamlit control-room dashboard.
+# SCPN Fusion Core — Dashboard Launcher
+"""Launch the Streamlit dashboard with fixed security options.
 
-The launcher writes a temporary Streamlit config to enforce safe defaults before
-execing the dashboard process.
+The options stand on the command line, where Streamlit gives them precedence
+over every configuration file and environment variable. Address and port stay
+open to both.
 """
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
-_SECURITY_CONFIG = """\
-[browser]
- gatherUsageStats = false
-
-[global]
-developmentMode = false
-
-[server]
-headless = true
-enableCORS = true
-enableXsrfProtection = true
-"""
-
-
-def _write_security_config(config_dir: Path) -> None:
-    """Write the temporary Streamlit security config file.
-
-    Args:
-        config_dir: Directory where `config.toml` should be written.
-    """
-    config_dir.mkdir(parents=True, exist_ok=True)
-    (config_dir / "config.toml").write_text(_SECURITY_CONFIG, encoding="utf-8")
+_SECURITY_OPTIONS = (
+    "--global.developmentMode=false",
+    "--browser.gatherUsageStats=false",
+    "--server.headless=true",
+    "--server.enableCORS=true",
+    "--server.enableXsrfProtection=true",
+)
 
 
 def _build_streamlit_command() -> list[str]:
     """Build the Streamlit CLI command for this app."""
-    app_path = Path(__file__).resolve().with_name("app.py")
-    return [sys.executable, "-m", "streamlit", "run", str(app_path)]
+    server_path = Path(__file__).resolve().with_name("server.py")
+    return [sys.executable, "-m", "streamlit", "run", *_SECURITY_OPTIONS, str(server_path)]
 
 
 def main() -> int:
-    """Execute Streamlit in a process with hardened temporary defaults.
+    """Run Streamlit until it ends.
 
     Returns
     -------
         The subprocess exit code from Streamlit.
     """
-    cmd = _build_streamlit_command()
-    with tempfile.TemporaryDirectory(prefix="scpn-streamlit-") as tmp:
-        config_dir = Path(tmp)
-        _write_security_config(config_dir)
-
-        env = os.environ.copy()
-        env["STREAMLIT_CONFIG_DIR"] = str(config_dir)
-        env["STREAMLIT_GLOBAL_DEVELOPMENT_MODE"] = "false"
-        env["STREAMLIT_BROWSER_GATHER_USAGE_STATS"] = "false"
-        return int(subprocess.call(cmd, env=env))
+    return int(subprocess.call(_build_streamlit_command()))
 
 
 if __name__ == "__main__":

@@ -22,9 +22,6 @@ from pathlib import Path
 from typing import Any, Final
 
 from scpn_fusion._data_paths import data_root, default_iter_config_path
-from scpn_fusion.ui.security_headers import install_tornado_security_headers
-
-install_tornado_security_headers()
 
 try:
     FusionKernel: Any = importlib.import_module("scpn_fusion.core._rust_compat").FusionKernel

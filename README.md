@@ -179,12 +179,12 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 | --- | ---: |
 | Package version | 4.1.0 |
 | Public API exports | 2 |
-| Python capability source modules | 375 |
-| Python capability classes | 650 |
+| Python capability source modules | 376 |
+| Python capability classes | 651 |
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 713 |
+| Python test files | 714 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 

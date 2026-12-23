@@ -138,11 +138,13 @@ with `Harden`.
 
 ### Dashboard Browser Headers
 
-- The Streamlit dashboard installs response security headers in the Tornado
-  request handler path, including Content-Security-Policy,
-  X-Content-Type-Options, X-Frame-Options, and Referrer-Policy.
-- The dashboard launcher also enables CORS and XSRF protection in the
-  Streamlit runtime configuration.
+- The dashboard server (`src/scpn_fusion/ui/server.py`) puts
+  Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, and
+  Referrer-Policy on its responses. `scpn-dashboard` and the container image
+  start this server; `app.py` started on its own answers without the headers.
+- `scpn-dashboard` switches CORS and XSRF protection on through command-line
+  options, which no configuration file or environment variable overrides.
+- `tests/test_dashboard_launcher.py` starts the dashboard and checks both.
 
 ### Fuzzing
 
