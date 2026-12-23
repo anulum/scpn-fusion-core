@@ -425,8 +425,11 @@ def test_production_decomposition_contract_is_fail_closed() -> None:
         "accepted_local_mpi_rank_tile_execution",
         "blocked_mpi_launcher_missing",
         "blocked_mpi_runtime_execution_failed",
+        "blocked_mpi_runtime_execution_timeout",
         "blocked_mpi_runtime_invariants_failed",
     }
+    accepted = mpi_runtime["status"] == "accepted_local_mpi_rank_tile_execution"
+    assert mpi_runtime["mpi_runtime_execution_ready"] is accepted
     if mpi_runtime["mpi_runtime_execution_ready"]:
         assert mpi_runtime["rank_count"] == 4
         assert mpi_runtime["topology"] == "radial_toroidal_2d"

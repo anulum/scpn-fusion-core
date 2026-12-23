@@ -11,9 +11,14 @@ from __future__ import annotations
 
 import argparse
 import os
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
+
+_DIRECTORIES = re.compile(r"(?<!\S)/(?:[^\s/]+/)*")
+"""Directories of an absolute path that starts a word of a command line."""
 
 
 @dataclass(frozen=True)
@@ -88,6 +93,42 @@ def evidence_command(command: Sequence[str], *, root: Path) -> list[str]:
         evidence_label(part, root=root).removeprefix("<external>/") if os.path.isabs(part) else part
         for part in command
     ]
+
+
+def public_row(row: Mapping[str, Any], *, root: Path, files: Sequence[str] = ()) -> dict[str, Any]:
+    """Return a row of a report without the directories of the measuring machine.
+
+    Parameters
+    ----------
+    row
+        Row as the measurement returns it. Its ``command``, when there is one, is a
+        list, or a line whose words are separated by blanks; a path outside the
+        repository that contains a blank needs the list.
+    root
+        Root of the repository.
+    files
+        Keys whose value is a path or a list of paths; an absent or empty one stays.
+
+    Returns
+    -------
+    dict[str, Any]
+        A copy in which files of the repository are named relative to it and
+        everything else by its name only.
+    """
+    public = dict(row)
+    command = public.get("command")
+    if isinstance(command, str):
+        inside = command.replace(f"{root}{os.sep}", "")
+        public["command"] = _DIRECTORIES.sub("", inside)
+    elif command:
+        public["command"] = evidence_command(command, root=root)
+    for name in files:
+        value = public.get(name)
+        if isinstance(value, str):
+            public[name] = evidence_label(value, root=root)
+        elif value:
+            public[name] = [evidence_label(path, root=root) for path in value]
+    return public
 
 
 def _absolute(path: Path, *, root: Path) -> Path:

@@ -29,10 +29,7 @@ from numpy.typing import NDArray
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+sys.path[:0] = [entry for entry in (str(SRC), str(ROOT)) if entry not in sys.path]
 
 from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     GKDomainDecompositionPlan,
@@ -42,7 +39,7 @@ from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     rank_tile_communication_contract,
     serial_halo_exchange,
 )
-from validation.evidence_output import evidence_command, evidence_label
+from validation.evidence_output import evidence_label, public_row
 
 REPORT_DIR = ROOT / "validation" / "reports"
 JSON_REPORT = REPORT_DIR / "production_decomposition_contract.json"
@@ -420,7 +417,6 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             "--output",
             str(output),
         ]
-        recorded_command = evidence_command(command, root=ROOT)
         started = time.perf_counter()
         try:
             completed = subprocess.run(
@@ -435,7 +431,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             elapsed = max(time.perf_counter() - started, 1.0e-12)
             return {
                 "blocking_reason": f"mpi_runtime_timeout_after_{exc.timeout}_s",
-                "command": recorded_command,
+                "command": command,
                 "elapsed_s": elapsed,
                 "mpi_runtime_execution_ready": False,
                 "rank_count": MPI_RUNTIME_RANK_COUNT,
@@ -447,7 +443,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
         if completed.returncode != 0 or not output.exists():
             return {
                 "blocking_reason": completed.stderr.strip() or completed.stdout.strip(),
-                "command": recorded_command,
+                "command": command,
                 "elapsed_s": elapsed,
                 "mpi_runtime_execution_ready": False,
                 "rank_count": MPI_RUNTIME_RANK_COUNT,
@@ -474,7 +470,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
             "MPI rank-tile execution passed locally. Cluster scaling and multi-GPU "
             "runtime evidence are still required for production-scale readiness."
         ),
-        "command": recorded_command,
+        "command": command,
         "elapsed_s": elapsed,
         "mpi_runtime_execution_ready": ready,
         "returncode": 0,
@@ -493,7 +489,7 @@ def _preload_cuda_nvrtc() -> str | None:
         return None
     lib_path = candidates[0]
     ctypes.CDLL(str(lib_path), mode=ctypes.RTLD_GLOBAL)
-    return evidence_label(lib_path, root=ROOT)
+    return str(lib_path)
 
 
 def _gpu_rank_tile_evidence() -> dict[str, Any]:
@@ -1056,8 +1052,10 @@ def run_benchmark() -> dict[str, Any]:
     large_grid_cpu_evidence = _large_grid_cpu_evidence()
     local_multiprocess_cpu_evidence = _local_multiprocess_cpu_evidence()
     runtime_dependency_evidence = _runtime_dependency_evidence()
-    mpi_runtime_evidence = _mpi_runtime_evidence()
-    gpu_rank_tile_evidence = _gpu_rank_tile_evidence()
+    mpi_runtime_evidence = public_row(_mpi_runtime_evidence(), root=ROOT)
+    gpu_rank_tile_evidence = public_row(
+        _gpu_rank_tile_evidence(), root=ROOT, files=("preloaded_nvrtc",)
+    )
     coverage_pass = all(case["min_owned_cells"] > 0 for case in cases)
     imbalance_pass = all(case["owned_cell_imbalance"] <= 1.05 for case in cases)
     communication_contract_ready = all(

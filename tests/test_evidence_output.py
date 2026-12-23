@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from validation.evidence_output import evidence_command, evidence_label
+from validation.evidence_output import evidence_command, evidence_label, public_row
 
 
 @pytest.mark.parametrize(
@@ -69,3 +69,37 @@ def test_a_command_keeps_its_arguments_and_loses_the_directories(tmp_path: Path)
         "--output",
         "out/a.json",
     ]
+
+
+def test_a_row_loses_the_directories_of_its_command_and_files(tmp_path: Path) -> None:
+    """A command may be a line or a list, a file value one path or several."""
+    root = tmp_path / "repository"
+    words = [str(tmp_path / "bin/cargo"), "run", str(root / "validation/run.py"), "a/b", "--n=1"]
+    row = {
+        "command": " ".join(words),
+        "library": str(root / ".venv/lib/libone.so"),
+        "libraries": [str(tmp_path / "libtwo.so"), "libs/libthree.so"],
+        "status": "accepted",
+    }
+    before = dict(row)
+    public = public_row(row, root=root, files=("library", "libraries", "absent"))
+    assert public == {
+        "command": "cargo run validation/run.py a/b --n=1",
+        "library": ".venv/lib/libone.so",
+        "libraries": ["<external>/libtwo.so", "libs/libthree.so"],
+        "status": "accepted",
+    }
+    assert row == before
+    listed = public_row({"command": words}, root=root)
+    assert " ".join(listed["command"]) == public["command"]
+
+
+def test_a_row_without_paths_stays_as_it_is(tmp_path: Path) -> None:
+    """A lane that did not run has no command and no library."""
+    row: dict[str, object] = {
+        "status": "blocked",
+        "command": None,
+        "library": None,
+        "libraries": [],
+    }
+    assert public_row(row, root=tmp_path, files=("library", "libraries")) == row
