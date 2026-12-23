@@ -87,9 +87,10 @@ def _declared_licence() -> str:
 
 
 def test_licence_matches_the_declared_licence() -> None:
-    """The licence expression is the repository's own, with its text."""
+    """The licence expression is the repository's own, with the text of each licence."""
     expression = _declared_licence()
-    assert (REPO / "LICENSES" / f"{expression}.txt").is_file()
+    for identifier in expression.split(" AND "):
+        assert (REPO / "LICENSES" / f"{identifier}.txt").is_file(), identifier
     repository = _insights()["repository"]
     assert repository["license"]["expression"] == expression
     assert repository["license"]["url"] == BLOB + "LICENSE"

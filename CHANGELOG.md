@@ -15,6 +15,7 @@
   (GHSA-v94f-35v7-v735). Sphinx 9.2.0 is the first release that allows it and needs
   Python 3.13, so both documentation jobs and Read the Docs run on 3.13; a test holds
   the jobs to the interpreter of the lock.
+- `SECURITY-INSIGHTS.yml` states the same licence expression as the package.
 - The pinned RustBCA closure has no accepted advisory any more. The dependency
   patch raises geo from 0.28 to 0.34, whose rstar 0.14 needs heapless 0.9.4, past
   RUSTSEC-2026-0574 to RUSTSEC-2026-0582. It leaves out the optional parry3d-f64

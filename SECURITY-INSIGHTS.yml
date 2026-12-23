@@ -52,7 +52,7 @@ repository:
       primary: true
   license:
     url: https://github.com/anulum/scpn-fusion-core/blob/main/LICENSE
-    expression: AGPL-3.0-or-later
+    expression: AGPL-3.0-or-later AND MIT AND LicenseRef-citation-required AND LicenseRef-synthetic-v1
   security:
     assessments:
       self:
@@ -130,4 +130,4 @@ repository:
     changelog: https://github.com/anulum/scpn-fusion-core/blob/main/CHANGELOG.md
     license:
       url: https://github.com/anulum/scpn-fusion-core/blob/main/LICENSE
-      expression: AGPL-3.0-or-later
+      expression: AGPL-3.0-or-later AND MIT AND LicenseRef-citation-required AND LicenseRef-synthetic-v1
