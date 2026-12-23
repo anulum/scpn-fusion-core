@@ -14,13 +14,14 @@
 [![PyPI Downloads](https://img.shields.io/pypi/dm/scpn-fusion.svg)](https://pypi.org/project/scpn-fusion/)
 [![All-time Downloads](https://static.pepy.tech/badge/scpn-fusion)](https://pepy.tech/project/scpn-fusion)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18820864.svg)](https://doi.org/10.5281/zenodo.18820864)
 [![Software Heritage](https://archive.softwareheritage.org/badge/swh:1:snp:047db06662cf9362d84ec79d31642ce07e0a54ed/)](https://archive.softwareheritage.org/swh:1:snp:047db06662cf9362d84ec79d31642ce07e0a54ed;origin=https://github.com/anulum/scpn-fusion-core)
 [![License](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![REUSE status](https://api.reuse.software/badge/github.com/anulum/scpn-fusion-core)](https://api.reuse.software/info/github.com/anulum/scpn-fusion-core)
 [![Commercial License](https://img.shields.io/badge/Commercial_license-available-success.svg)](mailto:protoscience@anulum.li?subject=SCPN%20Fusion%20Core%20Commercial%20License)
 ![Version](https://img.shields.io/badge/Version-4.1.0-brightgreen.svg)
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)
 ![Rust](https://img.shields.io/badge/Rust-1.94%2B-orange.svg)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/anulum/scpn-fusion-core/badge)](https://scorecard.dev/viewer/?uri=github.com/anulum/scpn-fusion-core)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/12163/badge)](https://www.bestpractices.dev/projects/12163)
@@ -183,7 +184,7 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 | Capability documentation pages | 71 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 711 |
+| Python test files | 713 |
 | Public documentation pages | 71 |
 | GitHub Actions workflows | 40 |
 
@@ -983,3 +984,19 @@ Dual licensing is intentional:
 
 Commercial licensing:
 [protoscience@anulum.li](mailto:protoscience@anulum.li?subject=SCPN%20Fusion%20Core%20Commercial%20License).
+
+## Text and data mining reservation
+
+The rightsholder, Miroslav Šotek (ANULUM), expressly reserves the use of the
+works in this repository for text and data mining, including the collection of
+this content for, and its use in, training, fine-tuning or evaluating machine
+learning and artificial intelligence models, in accordance with Article 4(3) of
+Directive (EU) 2019/790 and the national provisions transposing it.
+
+No permission for such use has been granted beyond what the licence in
+`LICENSE` grants. This reservation does not change that licence: uses the
+licence permits remain permitted on its terms, including its attribution and
+share-alike conditions.
+
+Reservation made on 2026-10-19. Requests for permission: contact the
+rightsholder through the contact listed in this repository.

@@ -349,6 +349,12 @@
 
 ### Fixed
 
+- The metadata of `scpn-fusion` name every licence in the package: beside
+  AGPL-3.0-or-later the MIT terms of ten SPARC files and the terms of the cited
+  and the synthetic reference data. The wheel ships the texts, among them the MIT
+  notice of the SPARC files that it left out before. `scpn-fusion-rs` ships the
+  text of its licence. `NOTICE.md` lists the reference data, and
+  `tests/test_licence_metadata.py` compares the metadata with `REUSE.toml`.
 - Tracked reports and documents no longer name a directory of the machine that
   measured them. `validation/evidence_output.py` has `evidence_label` and
   `evidence_command`: a report names a file of the repository by its relative

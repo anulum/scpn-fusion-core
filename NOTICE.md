@@ -1,6 +1,7 @@
 # NOTICE — Licensing & Commercial Use
 
-© 1998–2026 Miroslav Šotek. All rights reserved.
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
 Contact: [www.anulum.li](https://www.anulum.li) | <protoscience@anulum.li>
 
 ## Dual Licensing
@@ -48,5 +49,36 @@ Contact [protoscience@anulum.li](mailto:protoscience@anulum.li) for terms.
 | JAX | Apache-2.0 | optional ML dependency |
 | PyO3 | MIT/Apache-2.0 | Rust engine binding |
 
+## Reference Data in the Package
+
+Some reference data in the Python package have terms of their own. `REUSE.toml`
+names every file, and `validation/reference_data/provenance_manifest.json`
+records its origin and citation.
+
+| Files | License | Origin |
+| ----- | ------- | ------ |
+| `validation/reference_data/sparc/` | MIT, © 2022 aqkuang | [cfs-energy/SPARCPublic](https://github.com/cfs-energy/SPARCPublic); notice in `validation/reference_data/sparc/LICENSE` |
+| Published summaries, digitised subsets and solver outputs | `LicenseRef-citation-required` | the authors named in the provenance manifest |
+| Synthetic shots and configurations | `LicenseRef-synthetic-v1` | made by this project |
+
+The HTML exports in `docs/notebooks/` also contain styles of JupyterLab and
+PhosphorJS under BSD-3-Clause. They are not part of the package.
+
 See `sbom.json` (attached to each GitHub Release) for the full software
 bill of materials.
+
+## Text and data mining reservation
+
+The rightsholder, Miroslav Šotek (ANULUM), expressly reserves the use of the
+works in this repository for text and data mining, including the collection of
+this content for, and its use in, training, fine-tuning or evaluating machine
+learning and artificial intelligence models, in accordance with Article 4(3) of
+Directive (EU) 2019/790 and the national provisions transposing it.
+
+No permission for such use has been granted beyond what the licence in
+`LICENSE` grants. This reservation does not change that licence: uses the
+licence permits remain permitted on its terms, including its attribution and
+share-alike conditions.
+
+Reservation made on 2026-10-19. Requests for permission: contact the
+rightsholder through the contact listed in this repository.

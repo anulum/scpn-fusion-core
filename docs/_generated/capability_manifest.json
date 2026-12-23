@@ -3117,7 +3117,7 @@
     "python_capability_classes": 650,
     "python_capability_source_modules": 375,
     "rust_workspace_crates": 13,
-    "test_files": 711
+    "test_files": 713
   },
   "documentation": {
     "public_pages": [
@@ -3238,9 +3238,7 @@
     ]
   },
   "project": {
-    "license": {
-      "text": "AGPL-3.0-or-later"
-    },
+    "license": "AGPL-3.0-or-later AND MIT AND LicenseRef-citation-required AND LicenseRef-synthetic-v1",
     "name": "scpn-fusion",
     "readme": "README.md",
     "requires_python": ">=3.11",
@@ -3437,6 +3435,7 @@
       "tests/test_eqdsk.py",
       "tests/test_equilibrium_3d.py",
       "tests/test_eu_demo_k_demo_synthetic_holdout_validation.py",
+      "tests/test_evidence_output.py",
       "tests/test_examples_minimal.py",
       "tests/test_exceptions_hierarchy.py",
       "tests/test_export_zenodo_dataset.py",
@@ -3795,6 +3794,7 @@
       "tests/test_psi_pointwise_rmse.py",
       "tests/test_psi_pointwise_rmse_cli.py",
       "tests/test_public_freegs_parity_wording.py",
+      "tests/test_public_paths.py",
       "tests/test_publish_workflow_guard.py",
       "tests/test_pulsed_compression.py",
       "tests/test_pwi_erosion.py",

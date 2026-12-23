@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -16,9 +16,20 @@ description = "SCPN Fusion Core - Advanced Plasma Physics & Control Suite"
 authors = [
     { name = "Miroslav Sotek" },
 ]
-license = { text = "AGPL-3.0-or-later" }
+# The code is AGPL-3.0-or-later. The other terms belong to reference data inside
+# the package; REUSE.toml names the files and NOTICE.md the origin.
+license = "AGPL-3.0-or-later AND MIT AND LicenseRef-citation-required AND LicenseRef-synthetic-v1"
+license-files = [
+    "LICENSE",
+    "NOTICE.md",
+    "COPYRIGHT",
+    "LICENSES/AGPL-3.0-or-later.txt",
+    "LICENSES/MIT.txt",
+    "LICENSES/LicenseRef-citation-required.txt",
+    "LICENSES/LicenseRef-synthetic-v1.txt",
+    "validation/reference_data/sparc/LICENSE",
+]
 classifiers = [
-    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -448,6 +459,7 @@ files = [
     "validation/evidence_output.py",
     "tests/test_evidence_output.py",
     "tests/test_public_paths.py",
+    "tests/test_licence_metadata.py",
     "tools/check_mast_label_manifest.py",
     "tests/test_check_mast_label_manifest.py",
     "tools/download_mast_labelled_shots.py",
