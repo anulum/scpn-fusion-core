@@ -39,7 +39,7 @@ def test_current_distributed_workflows_satisfy_ownership() -> None:
         == check_workflow_ownership(ROOT)
         == {
             "reusable_workflows": 18,
-            "executable_jobs": 25,
+            "executable_jobs": 26,
         }
     )
 

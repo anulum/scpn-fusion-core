@@ -39,22 +39,22 @@ except Exception:
     _match = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', _text)
     _pkg_version = _match.group(1) if _match else "0.0.0"
 
-version = _pkg_version          # short X.Y
-release = _pkg_version          # full X.Y.Z
+version = _pkg_version  # short X.Y
+release = _pkg_version  # full X.Y.Z
 
 # ---------------------------------------------------------------------------
 # Extensions
 # ---------------------------------------------------------------------------
 extensions = [
-    "sphinx.ext.autodoc",       # pull docstrings from source
-    "sphinx.ext.napoleon",      # Google/NumPy-style docstrings
-    "sphinx.ext.viewcode",      # [source] links on API pages
-    "sphinx.ext.intersphinx",   # cross-reference NumPy/SciPy/Python docs
-    "sphinx.ext.mathjax",       # render LaTeX math in HTML
-    "sphinx.ext.ifconfig",      # conditional content
-    "sphinx.ext.githubpages",   # .nojekyll for GitHub Pages deployment
-    "sphinx_autodoc_typehints", # render type annotations in docs
-    "sphinx_copybutton",        # copy button on code blocks
+    "sphinx.ext.autodoc",  # pull docstrings from source
+    "sphinx.ext.napoleon",  # Google/NumPy-style docstrings
+    "sphinx.ext.viewcode",  # [source] links on API pages
+    "sphinx.ext.intersphinx",  # cross-reference NumPy/SciPy/Python docs
+    "sphinx.ext.mathjax",  # render LaTeX math in HTML
+    "sphinx.ext.ifconfig",  # conditional content
+    "sphinx.ext.githubpages",  # .nojekyll for GitHub Pages deployment
+    "sphinx_autodoc_typehints",  # render type annotations in docs
+    "sphinx_copybutton",  # copy button on code blocks
 ]
 
 # ---------------------------------------------------------------------------
@@ -96,10 +96,10 @@ html_theme_options = {
                 "-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 "
                 "2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 "
                 "0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 "
-                '2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 '
+                "2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 "
                 "2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 "
                 "2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 "
-                '1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 '
+                "1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 "
                 '8c0-4.42-3.58-8-8-8z"></path></svg>'
             ),
             "class": "",
@@ -135,6 +135,7 @@ autodoc_mock_imports = [
     "jaxlib",
     "cupy",
     "brainflow",
+    "starlette",
     "streamlit",
     "plotly",
     "maturin",
