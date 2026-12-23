@@ -20,6 +20,16 @@ from typing import Any
 _DIRECTORIES = re.compile(r"(?<!\S)/(?:[^\s/]+/)*")
 """Directories of an absolute path that starts a word of a command line."""
 
+_DIRECTORIES_IN_TEXT = re.compile(
+    r"""(?:(?<![\w./])|(?<=^-[A-Z])|(?<=[^\w-]-[A-Z])|(?<=file://))"""
+    r"""/(?!/)(?:[^\s/"'`<>:]+/)+"""
+)
+"""Directories of an absolute path anywhere in the output of a program.
+
+The path may follow a quote, a bracket, a colon, ``file://`` or an option such as
+``-L``. A relative path and the address of a web page are no such path.
+"""
+
 
 @dataclass(frozen=True)
 class EvidenceOutputPaths:
@@ -93,6 +103,30 @@ def evidence_command(command: Sequence[str], *, root: Path) -> list[str]:
         evidence_label(part, root=root).removeprefix("<external>/") if os.path.isabs(part) else part
         for part in command
     ]
+
+
+def evidence_text(text: str, *, root: Path) -> str:
+    """Return the output of a program as a public report may carry it.
+
+    Parameters
+    ----------
+    text
+        Output of the program. Clean it before cutting it to a length: a cut inside
+        a path leaves directories that cannot be told from a relative path.
+    root
+        Root of the repository.
+
+    Returns
+    -------
+    str
+        The same text with files of the repository named relative to it and files
+        elsewhere by their name only. A directory outside the repository whose own
+        name contains a blank is recognised up to that blank.
+    """
+    inside = re.sub(
+        rf"{re.escape(str(root))}(/|(?![\w.-]))", lambda found: "" if found[1] else ".", text
+    )
+    return _DIRECTORIES_IN_TEXT.sub("", inside)
 
 
 def public_row(row: Mapping[str, Any], *, root: Path, files: Sequence[str] = ()) -> dict[str, Any]:

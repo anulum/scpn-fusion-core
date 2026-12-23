@@ -50,6 +50,7 @@ from scpn_fusion.scpn.structure import StochasticPetriNet
 from scpn_fusion.control.hil_harness import run_sensor_to_actuator_hil_latency_campaign
 from validation.evidence_output import (
     add_evidence_output_arguments,
+    evidence_text,
     public_row,
     resolve_evidence_outputs,
 )
@@ -454,7 +455,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
                 "backend": "cupy_cuda",
                 "command": " ".join(cmd),
                 "timeout_s": GPU_SUBPROCESS_TIMEOUT_S,
-                "stderr_tail": stderr.decode("utf-8", errors="replace")[-2000:],
+                "stderr_tail": _output_tail(stderr.decode("utf-8", errors="replace")),
                 "p50_loop_ms": None,
                 "p95_loop_ms": None,
                 "p99_loop_ms": None,
@@ -465,7 +466,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
                 "backend": "cupy_cuda",
                 "command": " ".join(cmd),
                 "returncode": int(proc.returncode),
-                "stderr_tail": proc.stderr[-2000:],
+                "stderr_tail": _output_tail(proc.stderr),
                 "p50_loop_ms": None,
                 "p95_loop_ms": None,
                 "p99_loop_ms": None,
@@ -478,7 +479,7 @@ def _run_gpu_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> dic
                 "backend": "cupy_cuda",
                 "command": " ".join(cmd),
                 "reason": f"{type(exc).__name__}: {exc}",
-                "stdout_tail": proc.stdout[-2000:],
+                "stdout_tail": _output_tail(proc.stdout),
                 "p50_loop_ms": None,
                 "p95_loop_ms": None,
                 "p99_loop_ms": None,
@@ -1233,7 +1234,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
             "command": " ".join(cmd),
             "timeout_s": RUST_SUBPROCESS_TIMEOUT_S,
             "runtime_seconds": float(time.perf_counter() - started),
-            "stderr_tail": stderr.decode("utf-8", errors="replace")[-2000:],
+            "stderr_tail": _output_tail(stderr.decode("utf-8", errors="replace")),
         }
     elapsed = float(time.perf_counter() - started)
     if proc.returncode != 0:
@@ -1243,7 +1244,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
             "command": " ".join(cmd),
             "returncode": int(proc.returncode),
             "runtime_seconds": elapsed,
-            "stderr_tail": proc.stderr[-2000:],
+            "stderr_tail": _output_tail(proc.stderr),
         }
     try:
         payload = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -1254,7 +1255,7 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
             "command": " ".join(cmd),
             "runtime_seconds": elapsed,
             "reason": f"{type(exc).__name__}: {exc}",
-            "stdout_tail": proc.stdout[-2000:],
+            "stdout_tail": _output_tail(proc.stdout),
         }
     if not isinstance(payload, dict):
         return {
@@ -1267,6 +1268,11 @@ def _run_rust_digital_twin_latency(*, steps: int, actuator_count: int = 2) -> di
     payload["command"] = " ".join(cmd)
     payload["runtime_seconds"] = elapsed
     return payload
+
+
+def _output_tail(output: str) -> str:
+    """Return the end of a child's output without the directories of the measuring machine."""
+    return evidence_text(output, root=ROOT)[-2000:]
 
 
 def _public_lane(row: dict[str, Any]) -> dict[str, Any]:

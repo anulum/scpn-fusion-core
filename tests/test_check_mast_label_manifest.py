@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import runpy
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -326,6 +327,25 @@ def test_cli_writes_blocked_report_for_non_object_json(tmp_path: Path) -> None:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["status"] == "blocked_invalid_or_missing_independent_labels"
     assert "top-level object" in report["errors"][0]
+
+
+def test_the_script_runs_from_any_directory(tmp_path: Path) -> None:
+    """Started by its path, the script finds the repository and names no directory of it."""
+    missing = tmp_path / "labels.json"
+    report_path = tmp_path / "readiness.json"
+    command = [sys.executable, str(MODULE_PATH), "--manifest", str(missing)]
+    completed = subprocess.run(
+        [*command, "--report", str(report_path), "--write-report"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert completed.returncode == 1, completed.stderr
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["manifest_path"] == "<external>/labels.json"
+    assert report["errors"] == ["label manifest not found: <external>/labels.json"]
 
 
 def test_script_entrypoint_delegates_to_main(

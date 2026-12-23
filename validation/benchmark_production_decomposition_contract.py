@@ -39,7 +39,7 @@ from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     rank_tile_communication_contract,
     serial_halo_exchange,
 )
-from validation.evidence_output import evidence_label, public_row
+from validation.evidence_output import evidence_label, evidence_text, public_row
 
 REPORT_DIR = ROOT / "validation" / "reports"
 JSON_REPORT = REPORT_DIR / "production_decomposition_contract.json"
@@ -442,7 +442,9 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
         elapsed = max(time.perf_counter() - started, 1.0e-12)
         if completed.returncode != 0 or not output.exists():
             return {
-                "blocking_reason": completed.stderr.strip() or completed.stdout.strip(),
+                "blocking_reason": evidence_text(
+                    completed.stderr.strip() or completed.stdout.strip(), root=ROOT
+                ),
                 "command": command,
                 "elapsed_s": elapsed,
                 "mpi_runtime_execution_ready": False,

@@ -475,3 +475,23 @@ def test_production_decomposition_contract_is_fail_closed() -> None:
     assert report["production_scale_ready"] is False
     assert report["status"].startswith("blocked_")
     assert report["missing_requirements"]
+
+
+@pytest.mark.skipif(
+    shutil.which("mpiexec") is None and shutil.which("mpirun") is None,
+    reason="no MPI launcher is installed",
+)
+def test_a_failed_mpi_run_shows_its_error_without_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Ranks whose Python finds no library stop at once and name no directory."""
+    monkeypatch.setenv("PYTHONHOME", str(tmp_path / "absent"))
+
+    mpi_runtime = run_benchmark()["mpi_runtime_evidence"]
+
+    assert mpi_runtime["status"] == "blocked_mpi_runtime_execution_failed"
+    assert mpi_runtime["mpi_runtime_execution_ready"] is False
+    assert mpi_runtime["returncode"] != 0
+    assert "PYTHONHOME = 'absent'" in mpi_runtime["blocking_reason"]
+    for directory in (tmp_path, ROOT):
+        assert str(directory) not in json.dumps(mpi_runtime)

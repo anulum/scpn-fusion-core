@@ -18,8 +18,7 @@ from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+sys.path[:0] = [entry for entry in (str(REPO_ROOT),) if entry not in sys.path]
 
 from validation.evidence_output import evidence_label
 

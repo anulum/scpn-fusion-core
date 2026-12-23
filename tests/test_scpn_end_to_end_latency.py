@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -104,6 +105,56 @@ def test_rust_lane_timeout_is_reported_as_a_blocked_row(
     assert rust["command"].startswith("cargo run -q -p fusion-control")
     assert rust["runtime_seconds"] >= 0.5
     assert isinstance(rust["stderr_tail"], str)
+    assert out["cpu"]["status"] == "measured"
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="cargo is not installed")
+def test_a_failed_lane_shows_its_error_without_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Cargo without a compiler and Python without its library name files, not directories."""
+    monkeypatch.delenv("SCPN_LATENCY_GPU_SUBPROCESS", raising=False)
+    monkeypatch.setenv("RUSTC", str(tmp_path / "absent" / "rustc"))
+    monkeypatch.setenv("PYTHONHOME", str(tmp_path / "absent"))
+
+    out = scpn_end_to_end_latency.run_digital_twin_latency_campaign(steps=32)
+
+    assert out["rust"]["status"] == "blocked_rust_command_failed"
+    assert "rustc" in out["rust"]["stderr_tail"]
+    assert out["gpu"]["status"] == "blocked_gpu_subprocess_failed"
+    assert "Python" in out["gpu"]["stderr_tail"]
+    for lane in ("rust", "gpu"):
+        assert out[lane]["returncode"] != 0
+        assert str(tmp_path) not in out[lane]["stderr_tail"]
+    assert out["cpu"]["status"] == "measured"
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="cargo is not installed")
+def test_a_lane_that_prints_no_json_is_shown_without_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A Cargo runner that only prints, and a start-up file of the host that reports a path."""
+    host = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, check=True).stdout
+    triple = next(line for line in host.splitlines() if line.startswith("host: "))[6:]
+    runner = f"CARGO_TARGET_{triple.upper().replace('-', '_')}_RUNNER"
+    profile = tmp_path / "profile.txt"
+    (tmp_path / "sitecustomize.py").write_text(
+        f"import atexit\n\natexit.register(print, 'profile written to', {str(profile)!r})\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("SCPN_LATENCY_GPU_SUBPROCESS", raising=False)
+    monkeypatch.setenv(runner, "echo")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+
+    out = scpn_end_to_end_latency.run_digital_twin_latency_campaign(steps=32)
+
+    assert out["rust"]["status"] == "blocked_invalid_rust_json"
+    assert "digital_twin_latency --steps 32" in out["rust"]["stdout_tail"]
+    assert out["gpu"]["status"] == "blocked_invalid_gpu_json"
+    assert out["gpu"]["stdout_tail"].endswith("profile written to profile.txt\n")
+    for lane in ("rust", "gpu"):
+        assert str(ROOT) not in out[lane]["stdout_tail"]
+        assert str(tmp_path) not in out[lane]["stdout_tail"]
     assert out["cpu"]["status"] == "measured"
 
 

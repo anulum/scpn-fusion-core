@@ -414,6 +414,13 @@
   crates that are compiled into them. The published 4.1.0 wheels carry none, though
   the MIT, BSD and Apache-2.0 terms ask for them. `tools/rust_notices.py` writes the
   document from `Cargo.lock` and the crates; the hosted Rust job compares it.
+- The error output of a program in a report no longer names a directory of the
+  machine that measured it. `evidence_text` in `validation/evidence_output.py`
+  names files of the repository relative to it and other files by their name; the
+  production decomposition and the end-to-end latency writers use it for the lanes
+  whose program fails, runs into its limit or prints no JSON.
+- `tests/test_rustbca_pins.py` holds the pinned digests of the RustBCA build to the
+  stored lock, patch and source inventory, also where no RustBCA build is present.
 - Tracked reports and documents no longer name a directory of the machine that
   measured them. `validation/evidence_output.py` has `evidence_label` and
   `evidence_command`: a report names a file of the repository by its relative

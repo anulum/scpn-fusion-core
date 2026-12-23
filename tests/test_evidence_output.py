@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from validation.evidence_output import evidence_command, evidence_label, public_row
+from validation.evidence_output import evidence_command, evidence_label, evidence_text, public_row
 
 
 @pytest.mark.parametrize(
@@ -92,6 +92,39 @@ def test_a_row_loses_the_directories_of_its_command_and_files(tmp_path: Path) ->
     assert row == before
     listed = public_row({"command": words}, root=root)
     assert " ".join(listed["command"]) == public["command"]
+
+
+@pytest.mark.parametrize(
+    ("text", "public"),
+    [
+        ('  File "{root}/validation/run.py", line 3', '  File "validation/run.py", line 3'),
+        ("cd {root}: refused", "cd .: refused"),
+        ("{root}-old/run.py is gone", "a repository-old/run.py is gone"),
+        ('File "/usr/lib/python3.12/subprocess.py", line 9', 'File "subprocess.py", line 9'),
+        ("`/opt/rust tools/bin/rustc -vV` failed", "`rust tools/bin/rustc -vV` failed"),
+        ("PATH=/srv/user/bin:/usr/local/bin", "PATH=bin:bin"),
+        ("ld -L/srv/user/lib -lm", "ld -Llib -lm"),
+        ('-I/usr/include/mpi "-L/opt/mpi/lib"', '-Impi "-Llib"'),
+        ("src-A/usr/lib and a-b/c/d.py", "src-A/usr/lib and a-b/c/d.py"),
+        ("see file:///srv/user/report.html", "see file://report.html"),
+        (
+            "see https://docs.python.org/3/library/re.html",
+            "see https://docs.python.org/3/library/re.html",
+        ),
+        ("kept src/a/b.py, ./c/d.py and ../e/f.py", "kept src/a/b.py, ./c/d.py and ../e/f.py"),
+        ("ratio 1/2, a / b\nsecond line", "ratio 1/2, a / b\nsecond line"),
+        ("", ""),
+    ],
+)
+def test_a_text_loses_the_directories_wherever_they_stand(
+    tmp_path: Path, text: str, public: str
+) -> None:
+    """A path may follow a quote, a colon, an option or ``file://``; an address stays.
+
+    A blank in the name of a directory outside the repository ends what is recognised.
+    """
+    root = tmp_path / "a repository"
+    assert evidence_text(text.format(root=root), root=root) == public
 
 
 def test_a_row_without_paths_stays_as_it_is(tmp_path: Path) -> None:
