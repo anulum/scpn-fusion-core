@@ -27,7 +27,6 @@ TOOL_PATHS = {
     "check_gpu": "tools/check_gpu.py",
     "download_full_fidelity_public_sources": "tools/download_full_fidelity_public_sources.py",
     "download_qlknn10d": "tools/download_qlknn10d.py",
-    "generate_benchmark_plots": "tools/generate_benchmark_plots.py",
     "qlknn10d_to_npz": "tools/qlknn10d_to_npz.py",
     "train_frc_surrogate": "tools/train_frc_surrogate.py",
     "train_neural_eq_v3": "tools/train_neural_eq_v3.py",
@@ -184,57 +183,6 @@ def test_qlknn_downloader_verifies_mocked_zenodo_payload(
     assert tool.DOI in (output_dir / "README.md").read_text(encoding="utf-8")
     (output_dir / "sample.h5").write_bytes(b"corrupt")
     assert tool.check(output_dir) is False
-
-
-def test_benchmark_plot_loader_filters_metrics_and_writes_png(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Filter malformed campaign metrics and render a real PNG offline."""
-    tool = _load_tool("generate_benchmark_plots")
-    monkeypatch.setattr(tool, "REPO_ROOT", tmp_path)
-    report_path = tmp_path / "validation" / "reports" / "stress_test_campaign.json"
-    report_path.parent.mkdir(parents=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "controller": {
-                    "p50_latency_us": 10,
-                    "p95_latency_us": 20.5,
-                    "p99_latency_us": 30,
-                    "mean_reward": 1.5,
-                },
-                "bool-is-not-a-number": {
-                    "p50_latency_us": True,
-                    "p95_latency_us": 2,
-                    "p99_latency_us": 3,
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
-
-    data = tool._load_or_run_campaign(quick=True)
-    assert data == {
-        "controller": {
-            "p50_latency_us": 10.0,
-            "p95_latency_us": 20.5,
-            "p99_latency_us": 30.0,
-            "mean_reward": 1.5,
-        }
-    }
-    output = tmp_path / "latency.png"
-    tool.plot_controller_latency(data, output)
-    assert output.read_bytes().startswith(b"\x89PNG")
-    # The figure carries the house metadata set and no tool name.
-    from PIL import Image, PngImagePlugin
-
-    with Image.open(output) as image:
-        assert isinstance(image, PngImagePlugin.PngImageFile)
-        text = dict(image.text)
-    expected = tool._figure_metadata("controller_latency_comparison")
-    assert text == {key: value for key, value in expected.items() if value is not None}
-    assert "Software" not in text
 
 
 def test_qlknn_converter_writes_deterministic_offline_splits(

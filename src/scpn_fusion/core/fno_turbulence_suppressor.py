@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
@@ -47,6 +48,7 @@ MODES = 12
 WIDTH = 32
 GRID_SIZE = 64
 TIME_STEPS = 200
+CONTROL_START = 51
 
 
 def _env_enabled(name: str) -> bool:
@@ -202,6 +204,61 @@ class FNO_Controller:
         return suppression, self._postprocess_prediction(field_np, suppression)
 
 
+@dataclass(frozen=True)
+class SuppressionRun:
+    """Course of one seeded turbulence run with the suppression loop."""
+
+    seed: int
+    field: FloatArray
+    energy: FloatArray
+    final_suppression: float
+    backend: str
+    legacy_enabled: bool
+    loaded_weights: bool
+
+
+def simulate_suppression(
+    time_steps: int = TIME_STEPS,
+    weights_path: Optional[str] = None,
+    *,
+    seed: int = 42,
+    allow_legacy: bool = False,
+    verbose: bool = False,
+) -> SuppressionRun:
+    """Run the seeded loop; the controller acts from step ``CONTROL_START`` on."""
+    sim = SpectralTurbulenceGenerator(seed=int(seed))
+    ai = FNO_Controller(weights_path=weights_path, allow_legacy=allow_legacy)
+
+    if verbose:
+        if ai.backend == "legacy_jax_fno":
+            print(f"Loaded trained FNO weights: {ai.weights_path}")
+        else:
+            print(f"Using backend={ai.backend} (legacy_enabled={ai.legacy_enabled}).")
+        print(f"Running {time_steps} steps of Gyro-Fluid dynamics...")
+
+    energy = np.zeros(max(int(time_steps), 0), dtype=np.float64)
+    control = 0.0
+    for t in range(energy.size):
+        prediction = np.zeros_like(sim.field)
+        if t >= CONTROL_START:
+            control, prediction = ai.predict_and_suppress(sim.field)
+        energy[t] = np.mean(sim.step(damping=control) ** 2)
+        if verbose and t % 20 == 0:
+            print(
+                f"Step {t}: Energy={energy[t]:.4f} | "
+                f"PredE={float(np.mean(prediction**2)):.4f} | Suppression={control:.2f}"
+            )
+    return SuppressionRun(
+        seed=int(seed),
+        field=np.asarray(sim.field, dtype=np.float64),
+        energy=energy,
+        final_suppression=float(control),
+        backend=ai.backend,
+        legacy_enabled=ai.legacy_enabled,
+        loaded_weights=ai.loaded_weights,
+    )
+
+
 def run_fno_simulation(
     time_steps: int = TIME_STEPS,
     weights_path: Optional[str] = None,
@@ -215,53 +272,20 @@ def run_fno_simulation(
     """Run the seeded turbulence suppression loop and return deterministic metrics."""
     if verbose:
         print("--- SCPN FNO Compatibility: Spectral Turbulence Suppression ---")
-
-    sim = SpectralTurbulenceGenerator(seed=int(seed))
-    ai = FNO_Controller(weights_path=weights_path, allow_legacy=allow_legacy)
-
-    if verbose:
-        if ai.backend == "legacy_jax_fno":
-            print(f"Loaded trained FNO weights: {ai.weights_path}")
-        else:
-            print(f"Using backend={ai.backend} (legacy_enabled={ai.legacy_enabled}).")
-
-    history_energy = []
-    last_control = 0.0
-
-    if verbose:
-        print(f"Running {time_steps} steps of Gyro-Fluid dynamics...")
-
-    for t in range(time_steps):
-        control = 0.0
-        prediction = np.zeros_like(sim.field)
-
-        if t > 50:
-            control, prediction = ai.predict_and_suppress(sim.field)
-        last_control = float(control)
-
-        field = sim.step(damping=control)
-
-        turb_energy = float(np.mean(field**2))
-        pred_energy = float(np.mean(prediction**2))
-        history_energy.append(turb_energy)
-
-        if t % 20 == 0:
-            if verbose:
-                print(
-                    f"Step {t}: Energy={turb_energy:.4f} | "
-                    f"PredE={pred_energy:.4f} | Suppression={control:.2f}"
-                )
+    run = simulate_suppression(
+        time_steps, weights_path, seed=seed, allow_legacy=allow_legacy, verbose=verbose
+    )
 
     plot_saved = False
     plot_error: Optional[str] = None
     if save_plot:
         try:
             fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
-            ax1.imshow(sim.field, cmap="RdBu", vmin=-0.5, vmax=0.5)
+            ax1.imshow(run.field, cmap="RdBu", vmin=-0.5, vmax=0.5)
             ax1.set_title(f"Turbulence Density (t={time_steps})")
 
-            ax2.plot(history_energy, "k-", label="Turbulence Energy")
-            ax2.axvline(50, color="r", linestyle="--", label="AI ON")
+            ax2.plot(run.energy, "k-", label="Turbulence Energy")
+            ax2.axvline(CONTROL_START, color="r", linestyle="--", label="AI ON")
             ax2.set_title("Suppression Performance")
             ax2.set_xlabel("Time Step")
             ax2.legend()
@@ -277,17 +301,17 @@ def run_fno_simulation(
             if verbose:
                 print(f"Simulation completed without plot artifact: {exc}")
 
-    hist = np.asarray(history_energy, dtype=np.float64)
+    hist = run.energy
     return {
-        "seed": int(seed),
+        "seed": run.seed,
         "steps": int(time_steps),
-        "loaded_weights": bool(ai.loaded_weights),
-        "backend": str(ai.backend),
-        "legacy_enabled": bool(ai.legacy_enabled),
+        "loaded_weights": run.loaded_weights,
+        "backend": run.backend,
+        "legacy_enabled": run.legacy_enabled,
         "final_energy": float(hist[-1]) if hist.size else 0.0,
         "mean_energy_last_20": float(np.mean(hist[-20:])) if hist.size else 0.0,
         "max_energy": float(np.max(hist)) if hist.size else 0.0,
-        "final_suppression": float(last_control),
+        "final_suppression": run.final_suppression,
         "plot_saved": bool(plot_saved),
         "plot_error": plot_error,
         "output_path": str(output_path) if plot_saved else None,

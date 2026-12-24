@@ -1295,7 +1295,6 @@ ignore = [
 "tests/test_rust_python_parity.py" = ["F401"]
 "tests/test_fno_training.py" = ["F401"]
 "tests/test_gpu_jax_backend.py" = ["F401"]
-"tools/generate_benchmark_plots.py" = ["F401"]
 "validation/benchmark_vs_freegs.py" = ["F401"]
 
 [tool.bandit]

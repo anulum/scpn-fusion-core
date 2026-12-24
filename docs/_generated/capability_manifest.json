@@ -2337,6 +2337,10 @@
         "path": "src/scpn_fusion/control/sliding_mode_vertical.py"
       },
       {
+        "name": "SuppressionRun",
+        "path": "src/scpn_fusion/core/fno_turbulence_suppressor.py"
+      },
+      {
         "name": "SurrogateSampleMeta",
         "path": "src/scpn_fusion/core/gs_transport_surrogate_training.py"
       },
@@ -3124,10 +3128,10 @@
     "optional_extras": 14,
     "public_api_exports": 2,
     "public_documentation_pages": 72,
-    "python_capability_classes": 652,
+    "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 720
+    "test_files": 721
   },
   "documentation": {
     "public_pages": [
@@ -3530,6 +3534,7 @@
       "tests/test_fusion_optimal_control.py",
       "tests/test_fuzz_harness_entrypoints.py",
       "tests/test_gain_scheduled_controller.py",
+      "tests/test_generate_benchmark_plots.py",
       "tests/test_generate_claims_evidence_map.py",
       "tests/test_generate_disruption_profiles.py",
       "tests/test_generate_disruption_risk_calibration.py",

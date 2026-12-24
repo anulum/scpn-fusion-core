@@ -16,9 +16,11 @@ import pytest
 
 from scpn_fusion.core.fno_training import train_fno
 from scpn_fusion.core.fno_turbulence_suppressor import (
+    CONTROL_START,
     FNO_Controller,
     SpectralTurbulenceGenerator,
     run_fno_simulation,
+    simulate_suppression,
 )
 
 try:
@@ -244,6 +246,18 @@ def test_run_fno_simulation_is_deterministic_for_seed() -> None:
     assert a["final_energy"] == b["final_energy"]
     assert a["mean_energy_last_20"] == b["mean_energy_last_20"]
     assert a["max_energy"] == b["max_energy"]
+
+
+def test_the_summary_reports_the_course_of_the_run() -> None:
+    """Take every number of the summary from one run whose controller acts late."""
+    before, after = simulate_suppression(CONTROL_START, seed=3), simulate_suppression(80, seed=3)
+    assert before.final_suppression == 0.0
+    assert np.array_equal(before.energy, after.energy[:CONTROL_START])
+    summary = run_fno_simulation(80, seed=3, save_plot=False, verbose=False)
+    assert summary["final_energy"] == after.energy[-1] == np.mean(after.field**2)
+    assert summary["max_energy"] == after.energy.max()
+    assert summary["final_suppression"] == after.final_suppression > 0.0
+    assert after.energy[-1] < before.energy[-1]
 
 
 def test_fno_controller_default_backend_is_compatibility_mode() -> None:
