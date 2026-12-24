@@ -19,7 +19,7 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from .mast_magnetic_archive import MastMagneticArchiveDependencyError
+from .mast_magnetic_archive import MastMagneticArchiveDependencyError, require_reviewed_zarr
 from .mast_magnetic_archive_codec import (
     JsonObject,
     JsonValue,
@@ -521,6 +521,7 @@ def _normalise_numeric_suffix(value: str) -> str:
 
 
 def _open_zarr_group(path: Path) -> Any:
+    require_reviewed_zarr()
     try:
         import xarray as xr
     except ImportError as exc:
@@ -540,7 +541,7 @@ def _parse_mapping(data: bytes) -> JsonObject:
         import yaml
     except ImportError as exc:
         raise MastMagneticArchiveDependencyError(
-            "MAST qualification requires Python >=3.11 and scpn-fusion[mast]"
+            "MAST qualification requires Python >=3.12 and scpn-fusion[mast]"
         ) from exc
     try:
         decoded = yaml.safe_load(data)

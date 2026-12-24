@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+import sys
+from collections.abc import Mapping, Sequence
 from importlib import import_module
+from importlib.metadata import distributions
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
@@ -33,10 +35,41 @@ from .mast_magnetic_archive_codec import (
 _PROVENANCE_SCHEMA = "scpn-fusion-open-disruption-data-provenance.v1"
 _PRODUCER_PROJECT = "SCPN-FUSION-CORE"
 _FAIR_MAST_ROOT = "https://s3.echo.stfc.ac.uk/mast/level2/shots"
+_REVIEWED_ZARR = ["3", "5"]
 
 
 class MastMagneticArchiveDependencyError(ImportError):
     """Raised when the safe Zarr-v3 MAST dependency profile is unavailable."""
+
+
+def require_reviewed_zarr(search_path: Sequence[str] | None = None) -> None:
+    """Refuse an installation that cannot read a FAIR-MAST archive safely.
+
+    Zarr before 3.5 trusts what the metadata of an archive declares: a chunk may
+    expand beyond its declared size, a filter may return another data type, and
+    a structured type may point outside its memory. Later minor releases are
+    refused until they are reviewed.
+
+    Parameters
+    ----------
+    search_path:
+        Directories that hold the installed distributions, ``sys.path`` by default.
+
+    Raises
+    ------
+    MastMagneticArchiveDependencyError
+        If Zarr is absent or not the reviewed minor release.
+    """
+    path = list(sys.path if search_path is None else search_path)
+    installed = next(iter(distributions(name="zarr", path=path)), None)
+    if installed is None:
+        raise MastMagneticArchiveDependencyError(
+            "FAIR-MAST archives need Python >=3.12 and scpn-fusion[mast]"
+        )
+    if installed.version.split(".")[:2] != _REVIEWED_ZARR:
+        raise MastMagneticArchiveDependencyError(
+            f"FAIR-MAST archives need Zarr >=3.5,<3.6; found {installed.version}"
+        )
 
 
 def build_mast_complete_magnetic_archive_envelope(
@@ -117,8 +150,8 @@ def build_mast_complete_magnetic_archive_envelope(
         group_attributes
     )
 
-    zarr_group = _open_zarr_v3_group(magnetic_root)
-    array_names = tuple(sorted(cast(Any, zarr_group).array_keys()))
+    zarr_arrays = _open_zarr_v3_arrays(magnetic_root)
+    array_names = tuple(sorted(zarr_arrays))
     metadata_names = tuple(
         sorted(
             path.removeprefix(magnetic_prefix).removesuffix("/zarr.json")
@@ -142,7 +175,7 @@ def build_mast_complete_magnetic_archive_envelope(
         _build_array_record(
             name,
             metadata_by_name[name],
-            cast(Any, zarr_group)[name],
+            zarr_arrays[name],
             magnetic_prefix,
             magnetic_objects,
             clock_names,
@@ -150,8 +183,7 @@ def build_mast_complete_magnetic_archive_envelope(
         for name in array_names
     ]
     clocks = [
-        _build_clock_record(name, cast(Any, zarr_group)[name], metadata_by_name[name])
-        for name in clock_names
+        _build_clock_record(name, zarr_arrays[name], metadata_by_name[name]) for name in clock_names
     ]
 
     magnetic_manifest_digest = _object_manifest_digest(magnetic_objects.values())
@@ -354,7 +386,7 @@ def _build_array_record(
     dimension_names = _dimension_names(metadata, shape, name)
     if len(shape) != len(dimension_names):
         raise MastMagneticArchiveValidationError(f"{name} shape/dimension rank differs")
-    decoded = np.asarray(zarr_array[...])
+    decoded = _decode(name, zarr_array)
     if list(decoded.shape) != shape:
         raise MastMagneticArchiveValidationError(f"{name} decoded shape differs from metadata")
     value_count = int(decoded.size) if decoded.ndim else 1
@@ -402,7 +434,7 @@ def _discover_native_clocks(metadata_by_name: Mapping[str, JsonObject]) -> tuple
 
 
 def _build_clock_record(name: str, zarr_array: Any, metadata: JsonObject) -> JsonObject:
-    values = np.asarray(zarr_array[...], dtype=np.float64)
+    values = np.asarray(_decode(name, zarr_array), dtype=np.float64)
     if values.ndim != 1 or values.size < 2:
         raise MastMagneticArchiveValidationError(f"clock {name} is not a nontrivial vector")
     finite = bool(np.all(np.isfinite(values)))
@@ -463,28 +495,22 @@ def _nonfinite_count(values: NDArray[Any]) -> int:
     return int(values.size - np.count_nonzero(np.isfinite(values)))
 
 
-def _open_zarr_v3_group(magnetic_root: Path) -> Any:
+def _open_zarr_v3_arrays(magnetic_root: Path) -> dict[str, Any]:
+    require_reviewed_zarr()
+    zarr = import_module("zarr")
     try:
-        zarr = import_module("zarr")
-    except ImportError as exc:
-        raise MastMagneticArchiveDependencyError(
-            "complete FAIR-MAST ingestion requires Python >=3.11 and scpn-fusion[mast]"
-        ) from exc
-    version_parts = tuple(int(part) for part in zarr.__version__.split(".")[:2])
-    if version_parts < (3, 1):
-        raise MastMagneticArchiveDependencyError(
-            f"complete FAIR-MAST ingestion requires Zarr >=3.1,<3.2; found {zarr.__version__}"
-        )
-    if version_parts >= (3, 2):
-        raise MastMagneticArchiveDependencyError(
-            f"unreviewed Zarr version {zarr.__version__}; require the hash-locked MAST profile"
-        )
-    try:
-        return zarr.open_group(magnetic_root, mode="r")
+        return dict(zarr.open_group(magnetic_root, mode="r").arrays())
     except Exception as exc:
         raise MastMagneticArchiveValidationError(
             f"cannot open authentic Zarr v3 group: {exc}"
         ) from exc
+
+
+def _decode(name: str, zarr_array: Any) -> NDArray[Any]:
+    try:
+        return np.asarray(zarr_array[...])
+    except (RuntimeError, TypeError, ValueError) as exc:
+        raise MastMagneticArchiveValidationError(f"{name} cannot be decoded: {exc}") from exc
 
 
 def _validate_group_identity_and_license(attributes: JsonObject) -> None:
@@ -618,5 +644,6 @@ def _require_equal(actual: object, expected: object, path: str) -> None:
 __all__ = [
     "MastMagneticArchiveDependencyError",
     "build_mast_complete_magnetic_archive_envelope",
+    "require_reviewed_zarr",
     "verify_mast_complete_magnetic_archive_source",
 ]

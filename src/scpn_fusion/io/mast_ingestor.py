@@ -25,6 +25,7 @@ from typing import Any, Optional, cast
 import numpy as np
 from numpy.typing import NDArray
 
+from .mast_magnetic_archive import require_reviewed_zarr
 from .mast_magnetic_archive_codec import MastMagneticArchiveValidationError
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ class MastIngestor:
                 "MAST ingestion requires zarr, s3fs, and xarray. "
                 "Ensure the repository external/ directory or project environment is present."
             )
+        require_reviewed_zarr()
 
         if cache_dir is None:
             cache_dir = default_mast_cache_dir()

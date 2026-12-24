@@ -60,6 +60,7 @@ from .logging_config import FusionJSONFormatter, setup_fusion_logging
 from .mast_magnetic_archive import (
     MastMagneticArchiveDependencyError,
     build_mast_complete_magnetic_archive_envelope,
+    require_reviewed_zarr,
     verify_mast_complete_magnetic_archive_source,
 )
 from .mast_magnetic_archive_acquisition import (
@@ -243,6 +244,7 @@ __all__ = [
     "omas_free_boundary_inputs",
     "poll_mdsplus_feed",
     "read_ids",
+    "require_reviewed_zarr",
     "safe_loaders",
     "setup_fusion_logging",
     "state_to_imas_core_profiles",

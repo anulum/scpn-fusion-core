@@ -247,7 +247,7 @@ The repository can ingest the following external formats:
 | **NPZ** | `io/tokamak_disruption_archive`, `tokamak_synthetic_archive`, weights loaders | shot time-series, disruption flags, neural weights (loaded via DoS-bounded `safe_loaders`, no pickle) |
 | **ITPA CSV** | `io/tokamak_archive` | H-mode confinement reference (Ip, BT, H98y2, κ, δ, τ_E) |
 | **MDSplus (live)** | `io/tokamak_archive.fetch_mdsplus_profiles` | live facility data (β_N, q95, τ_E, contours, toroidal modes) — optional dependency |
-| **Zarr v3 / S3 (FAIR MAST)** | `io/mast_magnetic_archive*`, `io/mast_magnetic_qualification*` | complete, hash-bound MAST magnetic groups plus source-derived mapping, transform, Level-2 grid, empirical-quality, identifier-correspondence and explicit unresolved-field evidence; Python ≥3.11 optional profile |
+| **Zarr v3 / S3 (FAIR MAST)** | `io/mast_magnetic_archive*`, `io/mast_magnetic_qualification*` | complete, hash-bound MAST magnetic groups plus source-derived mapping, transform, Level-2 grid, empirical-quality, identifier-correspondence and explicit unresolved-field evidence; Python ≥3.12 optional profile |
 | **JSON config** | `core/fusion_kernel`, CLI modes | FusionKernel config (grid, coils, boundary, plasma profiles); bounded depth/size |
 
 `io/safe_loaders.py` enforces size bounds and disables pickle on all JSON/NPZ loads.

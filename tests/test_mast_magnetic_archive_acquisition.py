@@ -222,6 +222,17 @@ def test_acquisition_downloads_only_what_is_missing(
 
 
 @_NEEDS_CLIENT
+def test_acquisition_of_complete_objects_asks_nothing_of_the_service(
+    service: ArchiveService, provenance: Path, tmp_path: Path
+) -> None:
+    """Objects that all agree with the manifest are verified without a connection."""
+    acquire_every_object(provenance, tmp_path / "archive", service.url, outage_seconds=0.0)
+    service.first_request = None
+    acquire_every_object(provenance, tmp_path / "archive", service.url, outage_seconds=0.0)
+    assert service.first_request is None
+
+
+@_NEEDS_CLIENT
 def test_acquisition_replaces_an_object_that_cannot_be_read(
     service: ArchiveService, provenance: Path, tmp_path: Path
 ) -> None:

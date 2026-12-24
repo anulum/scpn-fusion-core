@@ -29,6 +29,10 @@ tornado>=6.6.1,<6.7
 streamlit>=1.66.1,<2
 optuna>=4.0,<5
 freegs>=0.6
+# The readers of the MAST archive; the repaired releases of Zarr need Python 3.12.
+fsspec>=2026.4,<2027; python_version >= "3.12"
+xarray>=2026.4,<2027; python_version >= "3.12"
+zarr>=3.5,<3.6; python_version >= "3.12"
 
 # Dependabot security floors for CI transitive tooling.
 GitPython>=3.2.1,<3.3

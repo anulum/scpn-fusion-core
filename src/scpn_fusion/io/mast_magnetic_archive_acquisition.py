@@ -77,8 +77,11 @@ class _FairMastS3Reader:
             raise
 
     def close(self) -> None:
+        """End the session, which the client begins with its first call."""
         loop = self._filesystem.loop
-        creator = self._filesystem._s3creator
+        creator = getattr(self._filesystem, "_s3creator", None)
+        if creator is None:
+            return
         registry = getattr(weakref.finalize, "_registry", {})
         for finalizer, info in list(registry.items()):
             arguments = cast(tuple[Any, ...], getattr(info, "args", ()))

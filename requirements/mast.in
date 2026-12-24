@@ -6,7 +6,7 @@ pyyaml>=6.0,<7
 requests>=2.31,<3
 s3fs>=2026.4,<2027
 xarray>=2026.4,<2027
-zarr>=3.1,<3.2
+zarr>=3.5,<3.6
 
 multidict>=6.9.1
 urllib3>=2.8.0

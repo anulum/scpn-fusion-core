@@ -1479,7 +1479,7 @@
       "license_notice": "Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/.",
       "license_redistributable": true,
       "path": "mast/disruption_shots/MAGNETIC_ARCHIVE_ENVELOPE.json",
-      "sha256": "e096d085e89e986116b900355bd5d15a6bb3c9cc5f1e1e035434d957e207eb5e",
+      "sha256": "46933033b183e9eb70f9098780d1404328c42e96b12a22ce4faaf5cd78de2098",
       "size_bytes": 232136,
       "source": "Complete object, decoded-array, provenance, and fail-closed diagnostic-qualification evidence derived from the UKAEA FAIR-MAST shot 27707 magnetics archive.",
       "source_type": "source_derived_reference_evidence"
@@ -1507,7 +1507,7 @@
       "license_notice": "Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/.",
       "license_redistributable": true,
       "path": "mast/disruption_shots/MAGNETIC_DIAGNOSTIC_QUALIFICATION.json",
-      "sha256": "4124b63820f82a515da69821410929247c9adb0c31a245906c9149326859526e",
+      "sha256": "8496d94e3c56a70b0998f230e2d3fdfee3f8edf622123f174f9e4851946d639d",
       "size_bytes": 92189,
       "source": "Complete object, decoded-array, provenance, and fail-closed diagnostic-qualification evidence derived from the UKAEA FAIR-MAST shot 27707 magnetics archive.",
       "source_type": "source_derived_reference_evidence"
@@ -4903,7 +4903,7 @@
       "source_type": "derived_review_envelope"
     }
   ],
-  "generated_at_utc": "2026-12-24T16:37:34.647305+00:00",
+  "generated_at_utc": "2026-12-24T20:39:23.799430+00:00",
   "license_registry": [
     {
       "attribution_required": true,
