@@ -2728,7 +2728,7 @@ The migration of 18 downstream modules from Python-only to dual-backend revealed
 
 #### 20.1 What is SC-NeuroCore?
 
-SC-NeuroCore is a comprehensive neuromorphic computing framework that implements spiking neural networks using stochastic computing primitives, with the ability to generate synthesisable Verilog HDL for FPGA and ASIC deployment. It sits within the broader SCPN ecosystem as the hardware-oriented computation engine, complementing the software-based simulation capabilities of SCPN-Fusion-Core.
+SC-NeuroCore is a neuromorphic computing framework that implements spiking neural networks using stochastic computing primitives, with the ability to generate synthesisable Verilog HDL for FPGA and ASIC deployment. It sits within the broader SCPN ecosystem as the hardware-oriented computation engine, complementing the software-based simulation capabilities of SCPN-Fusion-Core.
 
 The framework addresses a fundamental question for fusion energy: how can we perform neural computation with the fault tolerance and energy efficiency needed for deployment in harsh nuclear environments — specifically, adjacent to a tokamak reactor where 14.1 MeV neutron flux causes semiconductor device failures? The answer lies in the combination of three technologies: spiking neural networks (biologically-plausible, event-driven computation), stochastic computing (inherently fault-tolerant arithmetic), and custom hardware generation (FPGA/ASIC deployment for deterministic real-time performance).
 
