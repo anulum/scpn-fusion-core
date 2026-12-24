@@ -14,14 +14,14 @@ license = "AGPL-3.0-or-later"
 
 [dependencies]
 fusion-types = { path = "../fusion-types" }
-wgpu = "30"
+wgpu = "31.0.1"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1.0"
-log = "0.4"
+log = "0.4.35"
 
 [dev-dependencies]
 fusion-math = { path = "../fusion-math" }
-ndarray = "0.16"
+ndarray = "0.17.2"
 criterion = { workspace = true }
 
 [[bench]]

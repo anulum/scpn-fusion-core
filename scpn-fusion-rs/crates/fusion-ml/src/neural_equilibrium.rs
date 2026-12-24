@@ -14,7 +14,7 @@
 
 use fusion_types::error::{FusionError, FusionResult};
 use ndarray::{Array1, Array2, Axis};
-use rand::Rng;
+use rand::RngExt;
 
 /// Default number of PCA components. Python: 15.
 #[cfg(test)]
@@ -167,11 +167,11 @@ fn symmetric_eigen_topk(a: &Array2<f64>, k: usize) -> (Vec<f64>, Array2<f64>) {
     let mut eigenvectors = Array2::zeros((n, k));
     let mut deflated = a.clone();
 
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
 
     for j in 0..k {
         // Power iteration for largest eigenvalue of deflated matrix
-        let mut v = Array1::from_shape_fn(n, |_| rng.gen::<f64>() - 0.5);
+        let mut v = Array1::from_shape_fn(n, |_| rng.random::<f64>() - 0.5);
         let norm = v.dot(&v).sqrt();
         v /= norm;
 
@@ -219,20 +219,22 @@ pub struct EquilibriumMLP {
 impl EquilibriumMLP {
     /// Create with random Xavier initialization.
     pub fn new(input_dim: usize, output_dim: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let s1 = (2.0 / (input_dim + HIDDEN1) as f64).sqrt();
         let s2 = (2.0 / (HIDDEN1 + HIDDEN2) as f64).sqrt();
         let s3 = (2.0 / (HIDDEN2 + output_dim) as f64).sqrt();
 
         EquilibriumMLP {
             w1: Array2::from_shape_fn((input_dim, HIDDEN1), |_| {
-                (rng.gen::<f64>() - 0.5) * 2.0 * s1
+                (rng.random::<f64>() - 0.5) * 2.0 * s1
             }),
             b1: Array1::zeros(HIDDEN1),
-            w2: Array2::from_shape_fn((HIDDEN1, HIDDEN2), |_| (rng.gen::<f64>() - 0.5) * 2.0 * s2),
+            w2: Array2::from_shape_fn((HIDDEN1, HIDDEN2), |_| {
+                (rng.random::<f64>() - 0.5) * 2.0 * s2
+            }),
             b2: Array1::zeros(HIDDEN2),
             w3: Array2::from_shape_fn((HIDDEN2, output_dim), |_| {
-                (rng.gen::<f64>() - 0.5) * 2.0 * s3
+                (rng.random::<f64>() - 0.5) * 2.0 * s3
             }),
             b3: Array1::zeros(output_dim),
         }
@@ -295,8 +297,8 @@ mod tests {
     #[test]
     fn test_pca_fit_components() {
         // 10 samples of 50 features
-        let mut rng = rand::thread_rng();
-        let x = Array2::from_shape_fn((10, 50), |_| rng.gen::<f64>());
+        let mut rng = rand::rng();
+        let x = Array2::from_shape_fn((10, 50), |_| rng.random::<f64>());
         let pca = PCA::fit(&x, 5).expect("valid PCA fixture should fit");
         assert_eq!(pca.n_components, 5);
         assert_eq!(pca.components.nrows(), 5);
@@ -306,14 +308,14 @@ mod tests {
     #[test]
     fn test_pca_roundtrip() {
         // Low-rank data should reconstruct well
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let n = 20;
         let p = 100;
         let k = 3;
 
         // Create rank-3 data
-        let a = Array2::from_shape_fn((n, k), |_| rng.gen::<f64>());
-        let b = Array2::from_shape_fn((k, p), |_| rng.gen::<f64>());
+        let a = Array2::from_shape_fn((n, k), |_| rng.random::<f64>());
+        let b = Array2::from_shape_fn((k, p), |_| rng.random::<f64>());
         let x = a.dot(&b);
 
         let pca = PCA::fit(&x, k).expect("valid low-rank PCA fixture should fit");
@@ -352,12 +354,12 @@ mod tests {
 
     #[test]
     fn test_neural_equilibrium_predict() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let n = 20;
         let p = 100;
         let k = 5;
-        let a = Array2::from_shape_fn((n, k), |_| rng.gen::<f64>());
-        let b = Array2::from_shape_fn((k, p), |_| rng.gen::<f64>());
+        let a = Array2::from_shape_fn((n, k), |_| rng.random::<f64>());
+        let b = Array2::from_shape_fn((k, p), |_| rng.random::<f64>());
         let x = a.dot(&b);
         let pca = PCA::fit(&x, k).expect("valid neural-equilibrium PCA fixture should fit");
         let mlp = EquilibriumMLP::new(N_INPUT_FEATURES, k);

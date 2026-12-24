@@ -13,7 +13,7 @@ use fusion_math::linalg::pinv_svd;
 use fusion_types::error::{FusionError, FusionResult};
 use ndarray::{Array1, Array2, ArrayView1};
 use rand::seq::SliceRandom;
-use rand::Rng;
+use rand::{Rng, RngExt};
 
 /// Polynomial chaos model with total-order multi-index basis.
 #[derive(Debug, Clone)]
@@ -170,7 +170,7 @@ impl PCEModel {
 
 /// Latin Hypercube Sampling in [0, 1] for each dimension.
 pub fn latin_hypercube(n_samples: usize, n_dims: usize) -> Array2<f64> {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     latin_hypercube_with_rng(n_samples, n_dims, &mut rng)
 }
 
@@ -185,7 +185,7 @@ fn latin_hypercube_with_rng<R: Rng + ?Sized>(
     let mut samples = Array2::zeros((n_samples, n_dims));
     for dim in 0..n_dims {
         let mut values: Vec<f64> = (0..n_samples)
-            .map(|i| (i as f64 + rng.gen::<f64>()) / n_samples as f64)
+            .map(|i| (i as f64 + rng.random::<f64>()) / n_samples as f64)
             .collect();
         values.shuffle(rng);
         for i in 0..n_samples {

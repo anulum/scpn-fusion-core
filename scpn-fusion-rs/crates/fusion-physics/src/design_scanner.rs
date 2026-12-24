@@ -21,7 +21,7 @@
 //! (both are valid Monte Carlo draws); `evaluate_design` is the deterministic,
 //! parity-verified kernel. See `docs/ARCHITECTURE.md` section 3.2.
 
-use rand::Rng;
+use rand::RngExt;
 use std::f64::consts::PI;
 
 /// Auxiliary power [MW]. Python: `P_aux = 50.0`.
@@ -248,16 +248,16 @@ pub fn evaluate_design(r: f64, b: f64, i_p: f64) -> DesignResult {
 /// The RNG is independent of the Python scan, so the sampled points differ; each
 /// evaluated point is nonetheless computed by the parity-verified `evaluate_design`.
 pub fn run_scan(n_samples: usize) -> Vec<DesignResult> {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let mut results = Vec::with_capacity(n_samples);
 
     let mut attempts = 0;
     while results.len() < n_samples && attempts < n_samples * 10 {
         attempts += 1;
 
-        let r = rng.gen_range(2.0..9.0);
-        let b = rng.gen_range(4.0..12.0);
-        let i_p = rng.gen_range(5.0..25.0);
+        let r = rng.random_range(2.0..9.0);
+        let b = rng.random_range(4.0..12.0);
+        let i_p = rng.random_range(5.0..25.0);
 
         // Safety factor constraint: q95 > 3.0.
         let a = r / 3.0;

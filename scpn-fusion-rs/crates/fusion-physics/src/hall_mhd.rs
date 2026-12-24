@@ -14,7 +14,7 @@ use fusion_math::fft::{fft2, ifft2};
 use ndarray::Array2;
 use num_complex::Complex64;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_distr::StandardNormal;
 
 /// Default grid size. Python: GRID=64.
@@ -89,9 +89,9 @@ impl HallMHD {
         seed: Option<u64>,
         background_amplitude: f64,
     ) -> Self {
-        let mut rng: Box<dyn rand::RngCore> = match seed {
+        let mut rng: Box<dyn rand::Rng> = match seed {
             Some(value) => Box::new(StdRng::seed_from_u64(value)),
-            None => Box::new(rand::thread_rng()),
+            None => Box::new(rand::rng()),
         };
 
         let kx = Array2::from_shape_fn((n, n), |(_, j)| {

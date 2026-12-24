@@ -277,7 +277,7 @@ impl SensorSuite {
     /// Panics if `emission` does not contain every grid index reached by a
     /// configured chord on the suite's declared `(nz, nr)` grid.
     pub fn measure_bolometer(&self, emission: &Array2<f64>) -> Vec<f64> {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let mut signals = Vec::with_capacity(self.bolo_chords.len());
         for chord in &self.bolo_chords {

@@ -4393,19 +4393,19 @@ fusion-types (0 deps)
     └──► fusion-python (depends on all above)
 ```
 
-External dependencies:
+External dependencies, in the versions that `scpn-fusion-rs/Cargo.toml` names:
 
-- `ndarray 0.16` — N-dimensional arrays
-- `nalgebra 0.33` — Linear algebra
-- `rayon 1.10` — Thread parallelism
-- `serde 1.0` + `serde_json 1.0` — Configuration I/O
-- `rustfft 6.2` — Fast Fourier Transform
-- `num-complex 0.4` — Complex number arithmetic
-- `pyo3 0.23` + `numpy 0.23` — Python bindings
-- `rand 0.8` + `rand_distr 0.4` — Random number generation
-- `thiserror 2.0` — Error type derivation
-- `criterion 0.5` — Benchmarking
-- `approx 0.5` — Floating-point comparison
+- `ndarray` — N-dimensional arrays
+- `nalgebra` — Linear algebra
+- `rayon` — Thread parallelism
+- `serde` + `serde_json` — Configuration I/O
+- `rustfft` — Fast Fourier Transform
+- `num-complex` — Complex number arithmetic
+- `pyo3` + `numpy` — Python bindings
+- `rand` + `rand_distr` — Random number generation
+- `thiserror` — Error type derivation
+- `criterion` — Benchmarking
+- `approx` — Floating-point comparison
 
 ---
 

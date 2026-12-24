@@ -16,7 +16,7 @@ use nalgebra::{ComplexField, DMatrix};
 use ndarray::Array2;
 use num_complex::Complex64;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{Rng, RngExt, SeedableRng};
 use rand_distr::StandardNormal;
 
 /// Grid size. Python: GRID=64.
@@ -88,7 +88,7 @@ pub struct DriftWavePhysics {
 impl DriftWavePhysics {
     /// Construct a validated instance.
     pub fn new(n: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         Self::from_rng(n, &mut rng)
     }
 
@@ -330,7 +330,7 @@ pub struct OracleESN {
 impl OracleESN {
     /// Construct a validated instance.
     pub fn new(input_dim: usize, reservoir_size: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         Self::from_rng(input_dim, reservoir_size, &mut rng)
     }
 
@@ -342,14 +342,15 @@ impl OracleESN {
 
     fn from_rng<R: Rng + ?Sized>(input_dim: usize, reservoir_size: usize, rng: &mut R) -> Self {
         // Input weights: uniform [-1, 1]
-        let w_in = Array2::from_shape_fn((reservoir_size, input_dim), |_| rng.gen_range(-1.0..1.0));
+        let w_in =
+            Array2::from_shape_fn((reservoir_size, input_dim), |_| rng.random_range(-1.0..1.0));
 
         // Sparse reservoir (density ~0.1)
         let mut w_res = Array2::zeros((reservoir_size, reservoir_size));
         for i in 0..reservoir_size {
             for j in 0..reservoir_size {
-                if rng.gen::<f64>() < RESERVOIR_DENSITY {
-                    w_res[[i, j]] = rng.gen_range(-1.0..1.0);
+                if rng.random::<f64>() < RESERVOIR_DENSITY {
+                    w_res[[i, j]] = rng.random_range(-1.0..1.0);
                 }
             }
         }

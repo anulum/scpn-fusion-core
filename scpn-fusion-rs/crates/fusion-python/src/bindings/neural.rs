@@ -14,7 +14,7 @@ use ndarray::Array1;
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1, PyReadonlyArray2};
 use pyo3::prelude::*;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 
 use fusion_control::snn::{NeuroCyberneticController, SpikingControllerPool};
 
@@ -152,7 +152,7 @@ pub(crate) fn scpn_sample_firing<'py>(
             let use_mirror = !odd_trim || (pair_idx + 1 < n_pairs);
             for (i, p_raw) in probs.iter().enumerate() {
                 let p = p_raw.clamp(0.0, 1.0);
-                let u: f64 = rng.gen();
+                let u: f64 = rng.random();
                 if u < p {
                     counts[i] += 1;
                 }
@@ -165,7 +165,7 @@ pub(crate) fn scpn_sample_firing<'py>(
         for _ in 0..n_passes {
             for (i, p_raw) in probs.iter().enumerate() {
                 let p = p_raw.clamp(0.0, 1.0);
-                let u: f64 = rng.gen();
+                let u: f64 = rng.random();
                 if u < p {
                     counts[i] += 1;
                 }

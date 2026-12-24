@@ -13,7 +13,7 @@ use fusion_math::npz::NpzReader;
 use fusion_types::error::{FusionError, FusionResult};
 use ndarray::{s, Array1, Array2, Array3, Ix1, Ix2, Ix3, OwnedRepr};
 use num_complex::Complex64;
-use rand::Rng;
+use rand::RngExt;
 use rand_distr::StandardNormal;
 use std::f64::consts::PI;
 use std::fs::File;
@@ -72,7 +72,7 @@ pub struct FnoWeights {
 impl FnoWeights {
     /// Initialize a model with random weights.
     pub fn random(modes: usize, width: usize, n_layers: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let lift_w = Array1::from_shape_fn(width, |_| rng.sample::<f64, _>(StandardNormal) * 0.1);
         let lift_b = Array1::zeros(width);
@@ -292,7 +292,7 @@ pub struct SpectralTurbulenceGenerator {
 impl SpectralTurbulenceGenerator {
     /// Construct a validated instance.
     pub fn new(size: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let field =
             Array2::from_shape_fn((size, size), |_| rng.sample::<f64, _>(StandardNormal) * 0.1);
 

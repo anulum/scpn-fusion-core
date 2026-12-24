@@ -12,7 +12,7 @@
 
 use ndarray::{Array1, Array2, Axis};
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_distr::{Distribution, StandardNormal};
 
 /// Time step for tearing mode simulation. Python: 0.01.
@@ -109,12 +109,12 @@ pub fn simulate_tearing_mode(
 ) -> TearingModeShot {
     let mut rng = match seed {
         Some(s) => StdRng::seed_from_u64(s),
-        None => StdRng::from_entropy(),
+        None => rand::make_rng(),
     };
     let mut w = W_INIT;
-    let is_disruptive = rng.gen::<f64>() > 0.5;
+    let is_disruptive = rng.random::<f64>() > 0.5;
     let trigger_time = if is_disruptive {
-        rng.gen_range(200..800)
+        rng.random_range(200..800)
     } else {
         SAFE_SENTINEL
     };
@@ -361,11 +361,11 @@ impl MultiHeadAttention {
     /// every projected feature without shape errors.
     pub fn new(d_model: usize, n_heads: usize) -> Self {
         let d_head = d_model / n_heads;
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let scale = (2.0 / (d_model + d_model) as f64).sqrt();
         let rand_init = |rng: &mut rand::rngs::ThreadRng| {
             Array2::from_shape_fn((d_model, d_model), |_| {
-                (rng.gen::<f64>() - 0.5) * 2.0 * scale
+                (rng.random::<f64>() - 0.5) * 2.0 * scale
             })
         };
 
@@ -413,14 +413,18 @@ pub struct FeedForward {
 impl FeedForward {
     /// Construct a randomly initialised two-layer feed-forward block.
     pub fn new(d_model: usize, dim_ff: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let s1 = (2.0 / (d_model + dim_ff) as f64).sqrt();
         let s2 = (2.0 / (dim_ff + d_model) as f64).sqrt();
 
         FeedForward {
-            w1: Array2::from_shape_fn((d_model, dim_ff), |_| (rng.gen::<f64>() - 0.5) * 2.0 * s1),
+            w1: Array2::from_shape_fn((d_model, dim_ff), |_| {
+                (rng.random::<f64>() - 0.5) * 2.0 * s1
+            }),
             b1: Array1::zeros(dim_ff),
-            w2: Array2::from_shape_fn((dim_ff, d_model), |_| (rng.gen::<f64>() - 0.5) * 2.0 * s2),
+            w2: Array2::from_shape_fn((dim_ff, d_model), |_| {
+                (rng.random::<f64>() - 0.5) * 2.0 * s2
+            }),
             b2: Array1::zeros(d_model),
         }
     }
@@ -491,7 +495,7 @@ pub struct DisruptionTransformer {
 impl DisruptionTransformer {
     /// Create with random initialization.
     pub fn new() -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let s_embed = (2.0 / (1 + D_MODEL) as f64).sqrt();
 
         let layers = (0..N_LAYERS)
@@ -500,12 +504,12 @@ impl DisruptionTransformer {
 
         DisruptionTransformer {
             w_embed: Array2::from_shape_fn((1, D_MODEL), |_| {
-                (rng.gen::<f64>() - 0.5) * 2.0 * s_embed
+                (rng.random::<f64>() - 0.5) * 2.0 * s_embed
             }),
             b_embed: Array1::zeros(D_MODEL),
-            pos_encoding: Array2::from_shape_fn((SEQ_LEN, D_MODEL), |_| rng.gen::<f64>() * 0.1),
+            pos_encoding: Array2::from_shape_fn((SEQ_LEN, D_MODEL), |_| rng.random::<f64>() * 0.1),
             layers,
-            w_class: Array1::from_shape_fn(D_MODEL, |_| (rng.gen::<f64>() - 0.5) * 0.1),
+            w_class: Array1::from_shape_fn(D_MODEL, |_| (rng.random::<f64>() - 0.5) * 0.1),
             b_class: 0.0,
         }
     }

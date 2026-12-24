@@ -11,7 +11,7 @@ use fusion_math::npz::NpzReader;
 use fusion_types::error::{FusionError, FusionResult};
 use ndarray::ArrayD;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::fs::File;
@@ -379,7 +379,7 @@ impl HardwareSnn {
 pub fn initialise_base_weights(n_neurons: usize, seed: u64) -> Vec<f64> {
     let mut rng = StdRng::seed_from_u64(seed);
     (0..n_neurons)
-        .map(|_| rng.gen_range(4.5_f64..5.5_f64))
+        .map(|_| rng.random_range(4.5_f64..5.5_f64))
         .collect()
 }
 

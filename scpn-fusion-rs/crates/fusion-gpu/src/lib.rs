@@ -110,6 +110,9 @@ impl GpuGsSolver {
 
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("fusion-gpu"),
+            default_queue: wgpu::QueueDescriptor {
+                label: Some("fusion-gpu"),
+            },
             required_features: wgpu::Features::empty(),
             required_limits: wgpu::Limits::default(),
             experimental_features: wgpu::ExperimentalFeatures::disabled(),

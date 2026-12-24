@@ -29,22 +29,22 @@ license = "AGPL-3.0-or-later"
 edition = "2021"
 
 [workspace.dependencies]
-ndarray = "0.16"
+ndarray = "0.17.2"
 nalgebra = "0.35"
 rayon = "1.10"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rustfft = "6.2"
 num-complex = "0.4"
-approx = "0.5"
-thiserror = "2.0"
-log = "0.4"
-rand = "0.8"
-rand_distr = "0.4"
-pyo3 = { version = "0.29.0", features = ["extension-module"] }
-numpy = "0.29"
-ndarray-npy = { version = "0.9.1", default-features = false }
-zip = { version = "9.1.2", default-features = false, features = ["deflate"] }
+approx = "0.7.2"
+thiserror = "2.0.24"
+log = "0.4.35"
+rand = "0.10.5"
+rand_distr = "0.6.0"
+pyo3 = { version = "0.30.1", features = ["extension-module"] }
+numpy = "0.30.0"
+ndarray-npy = { version = "0.11.0", default-features = false }
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 criterion = { version = "0.8" }
 proptest = "1.4"
 
