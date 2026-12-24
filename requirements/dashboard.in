@@ -1,3 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — dependencies of the dashboard image
 # The runtime dependencies with the dashboard (the ui extra); the container image installs this lock.
 # Regenerate: uv pip compile requirements/dashboard.in --generate-hashes --python-version 3.12 --universal -o requirements/dashboard.txt
 -r minimal.in
