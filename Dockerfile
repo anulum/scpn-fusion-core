@@ -13,7 +13,18 @@ COPY scpn-fusion-rs/ /io/scpn-fusion-rs/
 RUN ["maturin", "build", "--release", "--locked", "--interpreter", "python3.12", \
      "--manifest-path", "/io/scpn-fusion-rs/crates/fusion-python/Cargo.toml", "--out", "/wheels"]
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS runtime
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS interpreter
+
+# The package. Its build back end comes from a lock with hashes, not from the
+# isolated environment that pip would fill from the index.
+FROM interpreter AS package
+WORKDIR /source
+COPY requirements/gpu-bootstrap.txt requirements/
+RUN pip install --no-cache-dir --require-hashes -r requirements/gpu-bootstrap.txt
+COPY . .
+RUN pip wheel --no-cache-dir --no-deps --no-build-isolation --wheel-dir /wheels .
+
+FROM interpreter AS runtime
 # INSTALL_DEV=1 installs the tools of the test suite instead of the dashboard;
 # the tests themselves come with the checkout that is mounted at /app.
 ARG INSTALL_DEV=0
@@ -24,8 +35,9 @@ RUN if [ "$INSTALL_DEV" = "1" ]; then lock=ci-py312; else lock=dashboard; fi \
     && pip install --no-cache-dir --require-hashes -r "requirements/$lock.txt"
 
 COPY --from=native /wheels/ /wheels/
+COPY --from=package /wheels/ /wheels/
 COPY . .
-RUN pip install --no-cache-dir --no-deps /wheels/*.whl . \
+RUN pip install --no-cache-dir --no-deps /wheels/*.whl \
     && useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \
     && install -d -o 10001 -g 10001 artifacts
 

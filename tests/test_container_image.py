@@ -14,10 +14,12 @@ These tests find a missing file, a wrong lock or a loose base without a build.
 from __future__ import annotations
 
 import re
+import shlex
 import tomllib
 from pathlib import Path, PurePosixPath
 
 import pytest
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = (ROOT / "Dockerfile").read_text(encoding="utf-8").replace("\\\n", " ")
@@ -52,10 +54,48 @@ def enters_the_build(name: str) -> bool:
 
 
 def test_every_base_image_is_pinned_by_digest() -> None:
-    """A moved tag cannot change the image."""
-    bases = re.findall(r"(?m)^FROM (\S+)", DOCKERFILE)
-    assert len(bases) == 2
-    assert all(re.search(r":[^@]+@sha256:[0-9a-f]{64}$", base) for base in bases)
+    """A moved tag cannot change the image: a stage starts from a digest or an earlier stage."""
+    stages: list[str] = []
+    outside = []
+    for base, stage in re.findall(r"(?m)^FROM (\S+) AS (\S+)$", DOCKERFILE):
+        if base not in stages:
+            outside.append(base)
+        stages.append(stage)
+    assert stages == ["native", "interpreter", "package", "runtime"]
+    assert len(stages) == len(re.findall(r"(?m)^FROM ", DOCKERFILE))
+    assert len(outside) == 2
+    assert all(re.search(r":[^@]+@sha256:[0-9a-f]{64}$", base) for base in outside)
+
+
+def test_pip_takes_nothing_from_the_index_without_a_hash() -> None:
+    """Every install reads a lock with hashes, or only the wheels that the build made."""
+    words = shlex.split(DOCKERFILE.replace(";", " ; "), comments=True)
+    installs = []
+    for index, word in enumerate(words):
+        if word == "pip":
+            end = next(
+                (at for at in range(index, len(words)) if words[at] in {"&&", ";", "RUN", "COPY"}),
+                len(words),
+            )
+            installs.append(words[index + 1 : end])
+    assert [command[0] for command in installs] == ["install", "wheel", "install", "install"]
+    for command in installs:
+        if command[0] == "wheel":
+            assert {"--no-deps", "--no-build-isolation"} <= set(command)
+        elif "--require-hashes" not in command:
+            assert "--no-deps" in command
+            named = [word for word in command[1:] if not word.startswith("-")]
+            assert named == ["/wheels/*.whl"]
+
+
+def test_the_lock_of_the_package_stage_holds_the_build_back_end() -> None:
+    """Without build isolation the lock must bring what the build system asks for."""
+    assert "--require-hashes -r requirements/gpu-bootstrap.txt" in DOCKERFILE
+    lock = (ROOT / "requirements/gpu-bootstrap.txt").read_text(encoding="utf-8")
+    pins = dict(re.findall(r"(?m)^([\w.-]+)==([^ ;]+) \\\n    --hash=sha256:", lock))
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    for requirement in map(Requirement, project["build-system"]["requires"]):
+        assert requirement.specifier.contains(pins[requirement.name]), requirement.name
 
 
 def test_the_dependencies_come_from_locks_with_hashes() -> None:

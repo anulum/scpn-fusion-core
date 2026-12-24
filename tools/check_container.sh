@@ -8,7 +8,8 @@
 # SCPN Fusion Core — build and start check of the dashboard container
 #
 # Starts the image as docker-compose.yml describes it, waits until the server
-# answers, asks for its page and runs the dashboard script once inside. Then it
+# answers, asks for its page, runs the dashboard script once inside and compares the
+# licence notices of the installed native library with those of the checkout. Then it
 # builds the image with the test tools and runs a test of the mounted checkout.
 # Usage: tools/check_container.sh [<compose override file>...]
 set -euo pipefail
@@ -61,6 +62,11 @@ except OSError:
     pass
 else:
     raise AssertionError("the root file system is writable")
+
+for name in ("AGPL-3.0-or-later.txt", "THIRD-PARTY-RUST.txt"):
+    installed = importlib.metadata.distribution("scpn-fusion-rs").read_text(f"licenses/licenses/{name}")
+    source = pathlib.Path("scpn-fusion-rs/crates/fusion-python/licenses", name)
+    assert installed == source.read_text(encoding="utf-8"), f"the native library lacks {name}"
 
 native = pathlib.Path(scpn_fusion_rs.__file__).parent
 print("dashboard", importlib.metadata.version("scpn-fusion"), "native library", native)
