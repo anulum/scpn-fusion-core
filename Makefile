@@ -5,7 +5,7 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
-.PHONY: test lint fmt docs docs-build docs-api-python docs-api-rust docs-api-go docs-api-julia docs-api-cpp docs-api-lean docs-serve bench clean build preflight bandit sast install-hooks
+.PHONY: test lint fmt changelog docs docs-build docs-api-python docs-api-rust docs-api-go docs-api-julia docs-api-cpp docs-api-lean docs-serve bench clean build preflight bandit sast install-hooks
 
 PYTHON ?= python
 SPHINXBUILD ?= sphinx-build
@@ -38,6 +38,10 @@ preflight:
 
 preflight-fast:
 	python tools/run_python_preflight.py --no-tests
+
+# the change fragments as the next release will show them; the tool is in requirements/docs.txt
+changelog:
+	towncrier build --draft --version check
 
 docs:
 	$(MAKE) docs-build

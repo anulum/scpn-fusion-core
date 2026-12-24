@@ -7,7 +7,7 @@
 - [ ] Bug fix (non-breaking change that fixes an issue)
 - [ ] New feature (non-breaking change that adds functionality)
 - [ ] Performance improvement (non-breaking change that improves speed/memory)
-- [ ] Refactor (no behavior change)
+- [ ] Refactor (no behaviour change)
 - [ ] Documentation update
 - [ ] Test improvement
 - [ ] CI/CD change
@@ -29,7 +29,7 @@
 ## Documentation
 
 - [ ] Docstrings updated for changed APIs
-- [ ] CHANGELOG.md updated (if user-facing change)
+- [ ] Change fragment added to `changelog.d/` (if user-facing change)
 - [ ] Sphinx docs updated (if new public API)
 
 ## Physics Validation (if applicable)

@@ -63,7 +63,7 @@ Pull Request Guidelines
 
 - Keep PRs focused: one feature or fix per PR
 - Include tests that demonstrate the change
-- Update CHANGELOG.md with a summary of the change
+- Add a change fragment to ``changelog.d/`` with a summary of the change
 - Ensure CI passes (lint, test, fmt checks)
 - Reference related issues in the PR description
 

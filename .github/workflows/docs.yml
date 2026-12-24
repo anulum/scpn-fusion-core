@@ -26,6 +26,7 @@ on:
       # The jobs install this lock; a change to it must rebuild the docs.
       - "requirements/docs.in"
       - "requirements/docs.txt"
+      - "changelog.d/**"
   workflow_dispatch:
 
 permissions:
@@ -62,6 +63,9 @@ jobs:
         run: |
           pip install --require-hashes -r requirements/docs.txt
           pip install --no-deps -e .
+
+      - name: Render the change fragments
+        run: make changelog
 
       - name: Build Sphinx docs
         run: python tools/run_native_docs.py --language python
