@@ -20,7 +20,7 @@ deepdiff==8.6.2
 # FreeGS4E 0.14.0 release.  Pin the exercised 0.13 line.
 freegs4e==0.13.1
 jax[cpu]==0.7.1
-pytest==9.1.1
+pytest==9.2.0
 
 # SCPN Fusion runtime dependencies used when importing the public JAX surface.
 click>=8.1,<9

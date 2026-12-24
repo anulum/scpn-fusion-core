@@ -6,11 +6,11 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — optional RustBCA build and integration tooling
 # Regenerate: uv pip compile --generate-hashes --python-version 3.12 --python-platform linux requirements/rustbca.in -o requirements/rustbca.txt
-coverage==7.17.0
+coverage==7.18.0
 mypy==1.20.2
-pytest==9.1.1
+pytest==9.2.0
 pytest-cov==7.1.0
-ruff==0.17.2
+ruff==0.17.8
 # Exact: tools/build_rustbca_reference.py and the retained v1 builder (commit
 # c73414f2) both refuse any other wheel; OSV lists no advisory for 0.47.0.
 wheel==0.47.0

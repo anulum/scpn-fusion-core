@@ -41,7 +41,7 @@ CARGO_LOCKS = (
 PIP_AUDIT = re.compile(r"^(?:python -m pip_audit|pip-audit) .+$", re.MULTILINE)
 IGNORED_ADVISORY = re.compile(r"--ignore-vuln[ =](\S+)")
 OSV_SCANNER_MIN_GO = (1, 27, 3)
-"""osv-scanner v2.7.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
+"""osv-scanner v2.8.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
 
 
 def load(path: Path) -> dict[str, Any]:

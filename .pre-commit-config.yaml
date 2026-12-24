@@ -21,7 +21,7 @@ repos:
         exclude: '(\.(npz|npy|pkl|pt|onnx|whl|tar\.gz|png|jpg|svg)$|^validation/reference_data/tglf_gacode_development_v2_fixture/runs/)'
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.2
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
@@ -30,7 +30,7 @@ repos:
         files: ^(src/|tests/|integration_tests/|tools/|validation/|examples/).*\.py$
 
   - repo: https://github.com/fsfe/reuse-tool
-    rev: v6.2.0
+    rev: v6.3.0
     hooks:
       - id: reuse
 
@@ -71,7 +71,7 @@ repos:
       - id: yamllint
         args: [--strict]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
   - repo: https://github.com/ComPWA/taplo-pre-commit
@@ -88,7 +88,7 @@ repos:
         args: [build, chore, ci, docs, feat, fix, perf, refactor, release, revert, style, test]
   - repo: local
     hooks:
-      # hadolint 2.16.1; the hosted workflow installs it after checking its digest.
+      # hadolint 2.17.0; the hosted workflow installs it after checking its digest.
       - id: hadolint
         name: container definition (hadolint)
         entry: hadolint

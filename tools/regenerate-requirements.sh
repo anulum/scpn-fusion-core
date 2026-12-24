@@ -7,7 +7,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
 # Regenerate hash-pinned lock files from requirements/*.in
-# Requires: uv 0.12.21 (pinned — see UV_PINNED below; https://docs.astral.sh/uv/)
+# Requires: uv 0.14.0 (pinned — see UV_PINNED below; https://docs.astral.sh/uv/)
 #
 # REGEN_UPGRADE=1 moves every lock to the newest versions allowed by its .in
 # constraints (whole dependency chain); without it existing pins are kept.
@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 # silently churns the locks. Regenerate ONLY with this version so a fresh regen is
 # a no-op against the committed files. Override deliberately (e.g. a vetted newer
 # uv) with UV_VERSION_OVERRIDE=1.
-readonly UV_PINNED="0.12.21"
+readonly UV_PINNED="0.14.0"
 uv_have="$(uv --version 2>/dev/null | awk '{print $2}')"
 if [ "${uv_have}" != "${UV_PINNED}" ] && [ "${UV_VERSION_OVERRIDE:-0}" != "1" ]; then
     echo "ERROR: locks are pinned to uv ${UV_PINNED} but 'uv --version' is '${uv_have:-<none>}'." >&2
