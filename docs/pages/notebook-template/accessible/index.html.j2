@@ -1,0 +1,24 @@
+{#- SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SCPN Fusion Core — nbconvert template of the notebook pages
+
+The classic template with three changes for WCAG 2.2 AA: a darker colour for the
+word operators of Python, badges at least 24 pixels high, and outputs that scroll
+sideways take the keyboard focus. -#}
+{%- extends 'classic/index.html.j2' -%}
+
+{%- block html_head_css -%}
+{{ super() }}
+<style>
+.highlight .ow { color: #7a00cc; }
+.rendered_html p > a > img { display: inline; height: auto; min-height: 24px; margin: 0; }
+</style>
+{%- endblock html_head_css -%}
+
+{%- block data_html scoped -%}
+{{ super() | replace('<div class="output_html', '<div tabindex="0" role="group" aria-label="Output" class="output_html', 1) }}
+{%- endblock data_html -%}

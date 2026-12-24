@@ -9,11 +9,13 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tools.check_site_links import dead_links, main
 
@@ -101,3 +103,56 @@ def test_the_landing_page_names_folders_that_the_workflow_fills() -> None:
         assert f'href="{folder}/' in text
         assert f"path: site/{folder}/" in workflow
     assert "python tools/check_site_links.py site --generated rust julia cpp lean" in workflow
+
+
+def test_the_site_is_published_only_after_both_page_checks() -> None:
+    """Dead links and pages that miss WCAG 2.2 AA stop the site before it is uploaded."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8"))
+    (steps,) = (
+        job["steps"]
+        for job in workflow["jobs"].values()
+        if any("upload-pages-artifact" in step.get("uses", "") for step in job.get("steps", []))
+    )
+    runs = [step.get("run", "") for step in steps]
+    upload = next(
+        i for i, step in enumerate(steps) if "upload-pages-artifact" in step.get("uses", "")
+    )
+    links = next(i for i, run in enumerate(runs) if "tools/check_site_links.py site" in run)
+    access = runs.index("make accessibility SITE=site")
+    assert max(links, access) < upload
+    assert not {"if", "continue-on-error"} & (steps[links].keys() | steps[access].keys())
+
+
+def test_the_accessibility_check_is_locked() -> None:
+    """Every package of the check has an integrity digest and the version its manifest names."""
+    root = ROOT / ".github/web-checks"
+    manifest = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))
+    packages = {name: item for name, item in lock["packages"].items() if name}
+    assert packages
+    assert all(item["integrity"].startswith("sha512-") for item in packages.values())
+    for name, version in manifest["devDependencies"].items():
+        assert packages[f"node_modules/{name}"]["version"] == version
+
+
+def test_the_notebook_pages_use_the_accessible_template() -> None:
+    """A changed notebook is converted again, with the template that this repository keeps."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8"))
+    # YAML 1.1 reads the key ``on`` as true.
+    assert "examples/*.ipynb" in workflow[True]["push"]["paths"]
+    (command,) = (
+        step["run"]
+        for job in workflow["jobs"].values()
+        for step in job.get("steps", [])
+        if "nbconvert" in step.get("run", "")
+    )
+    words = command.split()
+    name = words[words.index("--template") + 1]
+    option = "--TemplateExporter.extra_template_basedirs="
+    (folder,) = (word.removeprefix(option) for word in words if word.startswith(option))
+    template = ROOT / folder / name
+    assert json.loads((template / "conf.json").read_text(encoding="utf-8")) == {
+        "base_template": "classic"
+    }
+    page = (template / "index.html.j2").read_text(encoding="utf-8")
+    assert "{%- extends 'classic/index.html.j2' -%}" in page

@@ -14,10 +14,6 @@ intended as a self-contained reference for graduate students and
 researchers entering the field.  Equations are given in SI units
 throughout.
 
-.. contents:: Chapter Contents
-   :depth: 2
-   :local:
-
 
 I. Magnetohydrodynamic Equilibrium
 ====================================

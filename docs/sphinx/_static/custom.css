@@ -21,3 +21,13 @@ table.docutils td,
 table.docutils th {
     padding: 0.4em 0.8em;
 }
+
+/* Index: long names stay inside their column */
+table.genindextable {
+    table-layout: fixed;
+    width: 100%;
+}
+
+table.genindextable li {
+    overflow-wrap: anywhere;
+}

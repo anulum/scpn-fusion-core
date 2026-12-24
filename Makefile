@@ -5,7 +5,7 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
-.PHONY: test lint fmt changelog docs docs-build docs-api-python docs-api-rust docs-api-go docs-api-julia docs-api-cpp docs-api-lean docs-serve bench clean build preflight bandit sast install-hooks
+.PHONY: test lint fmt changelog docs docs-build accessibility docs-api-python docs-api-rust docs-api-go docs-api-julia docs-api-cpp docs-api-lean docs-serve bench clean build preflight bandit sast install-hooks
 
 PYTHON ?= python
 SPHINXBUILD ?= sphinx-build
@@ -66,6 +66,19 @@ docs-api-lean:
 
 docs-build: docs-api-python docs-api-rust docs-api-go docs-api-julia docs-api-cpp docs-api-lean
 	PYTHONPATH=src $(SPHINXBUILD) -W -b html $(DOCS_SOURCE) $(DOCS_BUILD)
+
+# every page of a built site against WCAG 2.2 AA with axe, after the tests of the check itself; needs Node and Chrome.
+# The four folders hold pages that a generator of another language wrote.
+WEB := build/web-checks
+SITE ?= $(DOCS_BUILD)
+CHROME ?= $(shell command -v google-chrome chromium 2>/dev/null | head -n 1)
+
+accessibility:
+	mkdir -p $(WEB)
+	cp .github/web-checks/*.json .github/web-checks/*.cjs $(WEB)/
+	PUPPETEER_SKIP_DOWNLOAD=1 npm ci --ignore-scripts --no-audit --no-fund --prefix $(WEB)
+	PUPPETEER_EXECUTABLE_PATH="$(CHROME)" node --test $(WEB)/check-pages.test.cjs
+	PUPPETEER_EXECUTABLE_PATH="$(CHROME)" node $(WEB)/check-pages.cjs $(SITE) rust julia cpp lean
 
 docs-serve: docs-build
 	$(PYTHON) -m http.server --directory $(DOCS_BUILD) 8000

@@ -110,6 +110,7 @@ html_theme_options = {
 
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_js_files = ["scrolling-code.js"]
 html_title = f"SCPN-Fusion-Core v{release}"
 html_short_title = "SCPN-Fusion-Core"
 html_favicon = None  # add favicon.ico to _static/ when available

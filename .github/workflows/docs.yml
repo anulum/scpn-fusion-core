@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "examples/*.ipynb"
       - "papers/**"
       - "**.rst"
       - "src/scpn_fusion/**"
@@ -20,6 +21,7 @@ on:
       - "scpn-fusion-rs/**"
       - "tools/run_native_docs.py"
       - "Makefile"
+      - ".github/web-checks/**"
       - ".github/workflows/docs.yml"
       - ".readthedocs.yaml"
       - "pyproject.toml"
@@ -219,7 +221,8 @@ jobs:
       - name: Convert notebooks to HTML
         run: |
           mkdir -p docs/notebooks
-          python -m jupyter nbconvert --to html --template classic \
+          python -m jupyter nbconvert --to html --template accessible \
+            --TemplateExporter.extra_template_basedirs=docs/pages/notebook-template \
             examples/*.ipynb --output-dir docs/notebooks/
 
       - name: Upload notebook HTML
@@ -251,9 +254,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           sparse-checkout: |
+            .github/web-checks
             docs/assets/repo_header.png
             docs/pages/index.html
             docs/pages/llms.txt
+            docs/pages/notebooks.html
             tools/check_site_links.py
 
       - name: Download Python docs
@@ -309,6 +314,14 @@ jobs:
 
       - name: Refuse dead links in the pages of the site
         run: python tools/check_site_links.py site --generated rust julia cpp lean
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Refuse pages that miss WCAG 2.2 AA
+        run: make accessibility SITE=site
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
