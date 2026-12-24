@@ -99,5 +99,5 @@ Next Reading
 - :doc:`quickstart`
 - :doc:`installation`
 - :doc:`userguide/validation`
-- `Public benchmark taxonomy <../BENCHMARKS.md>`_
-- `Generated full-reproduction report <../../validation/reports/full_reproduction_evidence.md>`_
+- `Public benchmark taxonomy <https://github.com/anulum/scpn-fusion-core/blob/main/docs/BENCHMARKS.md>`_
+- `Generated full-reproduction report <https://github.com/anulum/scpn-fusion-core/blob/main/validation/reports/full_reproduction_evidence.md>`_

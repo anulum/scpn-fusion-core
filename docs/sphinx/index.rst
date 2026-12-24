@@ -96,14 +96,14 @@ Key Features
 Public Documentation Hubs
 -------------------------
 
-- `Project overview <../PROJECT_OVERVIEW.md>`_
-- `Architecture and ecosystem contracts <../ARCHITECTURE.md>`_
-- `Architecture decisions <../ARCHITECTURE_DECISIONS.md>`_
-- `Onboarding guide <../ONBOARDING.md>`_
-- `API overview <../API_OVERVIEW.md>`_
-- `Applications and market context <../APPLICATIONS_AND_MARKET.md>`_
-- `Benchmark taxonomy <../BENCHMARKS.md>`_
-- `IEC 61508 functional-safety roadmap <../IEC_61508_ROADMAP.md>`_
+- `Project overview <https://github.com/anulum/scpn-fusion-core/blob/main/docs/PROJECT_OVERVIEW.md>`_
+- `Architecture and ecosystem contracts <https://github.com/anulum/scpn-fusion-core/blob/main/docs/ARCHITECTURE.md>`_
+- `Architecture decisions <https://github.com/anulum/scpn-fusion-core/blob/main/docs/ARCHITECTURE_DECISIONS.md>`_
+- `Onboarding guide <https://github.com/anulum/scpn-fusion-core/blob/main/docs/ONBOARDING.md>`_
+- `API overview <https://github.com/anulum/scpn-fusion-core/blob/main/docs/API_OVERVIEW.md>`_
+- `Applications and market context <https://github.com/anulum/scpn-fusion-core/blob/main/docs/APPLICATIONS_AND_MARKET.md>`_
+- `Benchmark taxonomy <https://github.com/anulum/scpn-fusion-core/blob/main/docs/BENCHMARKS.md>`_
+- `IEC 61508 functional-safety roadmap <https://github.com/anulum/scpn-fusion-core/blob/main/docs/IEC_61508_ROADMAP.md>`_
 
 .. toctree::
    :maxdepth: 2

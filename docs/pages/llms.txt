@@ -1,0 +1,39 @@
+# SCPN Fusion Core
+
+> Control-first tokamak simulation in Python and Rust: Petri-net control logic compiled to spiking controllers, equilibrium, transport and stability solvers, and validation reports that name what is still missing. The results are computations of the stated models. The package is no replacement for the established production codes and is not qualified to protect people or equipment.
+
+The rightsholder reserves text and data mining, including training and evaluation of machine learning models, under Article 4(3) of Directive (EU) 2019/790.
+
+## Start
+
+- [Home](https://anulum.github.io/scpn-fusion-core/)
+- [Handbook](https://anulum.github.io/scpn-fusion-core/python/)
+- [Installation](https://anulum.github.io/scpn-fusion-core/python/installation.html)
+- [Quickstart](https://anulum.github.io/scpn-fusion-core/python/quickstart.html)
+- [Onboarding](https://anulum.github.io/scpn-fusion-core/python/onboarding.html)
+- [Tutorial notebooks](https://anulum.github.io/scpn-fusion-core/notebooks/)
+
+## User guide
+
+- [Equilibrium](https://anulum.github.io/scpn-fusion-core/python/userguide/equilibrium.html)
+- [Transport](https://anulum.github.io/scpn-fusion-core/python/userguide/transport.html)
+- [Control](https://anulum.github.io/scpn-fusion-core/python/userguide/control.html)
+- [Petri-net compiler](https://anulum.github.io/scpn-fusion-core/python/userguide/scpn_compiler.html)
+- [Validation](https://anulum.github.io/scpn-fusion-core/python/userguide/validation.html)
+
+## API
+
+- [Core](https://anulum.github.io/scpn-fusion-core/python/api/core.html)
+- [Control](https://anulum.github.io/scpn-fusion-core/python/api/control.html)
+- [Integrations](https://anulum.github.io/scpn-fusion-core/python/api/integrations.html)
+- [Rust crates](https://anulum.github.io/scpn-fusion-core/rust/fusion_core/)
+- [Julia](https://anulum.github.io/scpn-fusion-core/julia/)
+- [C and C++](https://anulum.github.io/scpn-fusion-core/cpp/)
+- [Lean](https://anulum.github.io/scpn-fusion-core/lean/)
+
+## Evidence and security
+
+- [Validation status](https://github.com/anulum/scpn-fusion-core/blob/main/docs/PHYSICS_VALIDATION_STATUS.md)
+- [Threat model](https://github.com/anulum/scpn-fusion-core/blob/main/docs/THREAT_MODEL.md)
+- [Security policy](https://github.com/anulum/scpn-fusion-core/blob/main/SECURITY.md)
+- [Changelog](https://github.com/anulum/scpn-fusion-core/blob/main/CHANGELOG.md)

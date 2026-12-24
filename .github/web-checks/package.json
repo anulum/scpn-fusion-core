@@ -1,0 +1,12 @@
+{
+  "name": "scpn-fusion-core-web-checks",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Accessibility check of the built documentation site",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "pa11y": "10.0.0"
+  }
+}

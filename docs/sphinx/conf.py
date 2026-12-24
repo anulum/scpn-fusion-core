@@ -65,7 +65,8 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 source_suffix = ".rst"
 master_doc = "index"
 language = "en"
-pygments_style = "friendly"
+pygments_style = "a11y-high-contrast-light"
+pygments_dark_style = "a11y-high-contrast-dark"
 
 # ---------------------------------------------------------------------------
 # HTML output -- Furo theme
@@ -186,3 +187,16 @@ mathjax3_config = {
 
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
+
+
+def _name_caption_level(app, pagename, templatename, context, doctree):
+    """Give the captions of the contents the level that their heading role requires."""
+    plain = '<p class="caption" role="heading">'
+    for part in ("furo_navigation_tree", "body"):
+        if part in context:
+            context[part] = context[part].replace(plain, f'{plain[:-1]} aria-level="2">')
+
+
+def setup(app):
+    """Connect the handler after the one of the theme, which builds the menu."""
+    app.connect("html-page-context", _name_caption_level, priority=900)

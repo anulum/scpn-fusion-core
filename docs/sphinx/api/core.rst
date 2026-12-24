@@ -423,7 +423,7 @@ Physical Case and Full Multigrid Contracts
 
 The shared thirteen-field TOML case and strict NumPy/Rust full-solve admission,
 geometry, output ownership and errors are specified in
-`Numerical contracts <../../NUMERICAL_CONTRACTS.md>`_.
+`Numerical contracts <https://github.com/anulum/scpn-fusion-core/blob/main/docs/NUMERICAL_CONTRACTS.md>`_.
 
 .. automodule:: scpn_fusion.core.physical_case
    :members:

@@ -29,7 +29,7 @@
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
       color: var(--ink);
-      background: linear-gradient(135deg, #eee6d2 0%, var(--paper) 42%, #e7f0ea 100%);
+      background: var(--paper);
     }
 
     a { color: inherit; }
@@ -240,7 +240,7 @@
       border-radius: 8px;
       padding: clamp(26px, 4vw, 44px);
       background:
-        linear-gradient(135deg, rgba(13, 77, 67, 0.95), rgba(16, 37, 33, 0.94));
+        var(--green);
       color: #fffaf0;
       min-height: 100%;
     }
@@ -345,7 +345,7 @@
       padding: clamp(26px, 5vw, 54px);
       border-radius: 8px;
       color: #fffaf0;
-      background: linear-gradient(135deg, #0d4d43, #102521);
+      background: var(--green);
     }
 
     .closing h2 { margin: 0; font-size: clamp(2rem, 5vw, 4.8rem); line-height: 0.92; letter-spacing: 0; }
@@ -382,7 +382,7 @@
         <a href="https://github.com/anulum/scpn-fusion-core/blob/main/docs/PROJECT_OVERVIEW.md">Overview</a>
         <a href="https://github.com/anulum/scpn-fusion-core/blob/main/docs/ONBOARDING.md">Onboarding</a>
         <a href="python/">Python API</a>
-        <a href="rust/">Rust API</a>
+        <a href="rust/fusion_core/">Rust API</a>
         <a href="notebooks/">Notebooks</a>
       </div>
     </nav>
@@ -551,7 +551,7 @@
           </div>
         </article>
 
-        <div class="hardware-list" aria-label="Hardware funding tiers">
+        <div class="hardware-list" role="group" aria-label="Hardware funding tiers">
           <article class="hardware-item">
             <div>
               <h3>Minimal physical HIL bench</h3>
@@ -611,7 +611,7 @@
             <li><a href="https://github.com/anulum/scpn-fusion-core/blob/main/docs/ONBOARDING.md">Onboarding guide</a></li>
             <li><a href="https://github.com/anulum/scpn-fusion-core/blob/main/docs/API_OVERVIEW.md">API overview</a></li>
             <li><a href="python/">Python API reference</a></li>
-            <li><a href="rust/">Rust API reference</a></li>
+            <li><a href="rust/fusion_core/">Rust API reference</a></li>
             <li><a href="notebooks/">Tutorial notebooks</a></li>
             <li><a href="https://github.com/anulum/scpn-fusion-core">Source repository</a></li>
           </ul>
