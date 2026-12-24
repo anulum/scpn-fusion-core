@@ -74,7 +74,12 @@ done
 # version). Execute that header command verbatim so the script can never drift
 # from it — the drift that previously mis-locked ci-interop / ci-stress / build against 3.12 when
 # their headers required 3.11.
+# The dashboard lock takes its versions from the complete one, which comes first.
+infiles=(requirements/full.in)
 for infile in requirements/*.in; do
+    [ "${infile}" = requirements/full.in ] || infiles+=("${infile}")
+done
+for infile in "${infiles[@]}"; do
     base="$(basename "${infile}" .in)"
     [ "${base}" = "ci" ] && continue  # handled above
     if [[ " ${manual_closures[*]} " == *" ${base} "* ]]; then
