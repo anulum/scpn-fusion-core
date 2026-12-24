@@ -34,7 +34,7 @@ Evidence still needed for plant deployment:
 
 - Facility-specific actuator, diagnostic, timing, and safety-system contracts.
 - Hardware-in-the-loop campaigns with plant-representative I/O latency.
-- Independent review of safety interlocks, fallback behavior, and operator
+- Independent review of safety interlocks, fallback behaviour, and operator
   override paths.
 
 ## Lane entry criteria

@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Benchmark identity
 
@@ -67,7 +67,7 @@ Current transport stack includes analytic and neural surrogate paths, but there 
   - Stable threshold pass on smoke configuration.
 - Failure rollback strategy:
   - Keep additive-only implementation.
-  - Do not modify default transport solver behavior.
+  - Do not modify default transport solver behaviour.
 
 ## 7. Delivery Plan
 

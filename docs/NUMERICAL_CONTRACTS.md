@@ -95,7 +95,7 @@ copies or mesh construction.
 Sensor dimensions are at least two on each axis. Bounds may include nonpositive
 radius, but must be increasing with finite positive nominal spacing. The
 twenty endpoint-inclusive wall probes retain truncation toward zero and clamped
-boundary behavior. The free function is deterministic and adds no noise.
+boundary behaviour. The free function is deterministic and adds no noise.
 `SensorSuite` retains its explicit application conversion and noise layer.
 
 Full multigrid dimensions are at least three; radius is strictly positive.

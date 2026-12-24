@@ -100,8 +100,8 @@ This map is intended as a navigation layer before opening generated API details.
 Use it to confirm that every code edit has a destination and an evidence
 destination:
 
-- Validate expected behavior through tests and benchmark artifacts first.
-- Confirm contract behavior through validation reports before changing public claims.
+- Validate expected behaviour through tests and benchmark artifacts first.
+- Confirm contract behaviour through validation reports before changing public claims.
 - Keep a direct note in changelog and docs whenever a public-facing contract changes.
 
 ## Public interface map
@@ -253,7 +253,7 @@ are tracked in
 | Surface | Stability expectation |
 | --- | --- |
 | CLI smoke commands | Stable enough for demos and CI smoke tests; scientific claims still require validation reports. |
-| Python package APIs | Evolve with tests and changelog entries; public imports should keep backwards-compatible behavior when possible. |
+| Python package APIs | Evolve with tests and changelog entries; public imports should keep backwards-compatible behaviour when possible. |
 | Rust/PyO3 kernels | Optional acceleration path; Python fallbacks remain the compatibility baseline. |
 | Validation schemas | Treated as evidence contracts; changes require report and documentation updates. |
 | External solver adapters | Fail closed when the solver, license, provenance, or output artifact is missing. |

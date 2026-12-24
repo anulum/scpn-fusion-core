@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Task Identity
 
@@ -43,7 +43,7 @@ Existing wall/impurity handling lacks explicit charge-state radiative differenti
 - Primary metrics:
   - Distinct PEC values by impurity charge state (e.g., W20+ vs W40+).
   - Finite positive collisional-radiative power density outputs.
-  - Stable behavior for unsupported charge states (`None` contract).
+  - Stable behaviour for unsupported charge states (`None` contract).
 - Minimum acceptable threshold:
   - `PEC(W40+) > PEC(W20+)` at same reference plasma point in regression test.
   - Radiative power/loss outputs finite and positive for supported states.
@@ -60,7 +60,7 @@ Existing wall/impurity handling lacks explicit charge-state radiative differenti
   - Unsupported lookup states return `None`.
   - Output remains finite for positive physical inputs.
 - Failure rollback strategy:
-  - Keep CR model additive; existing wall-interaction behavior preserved.
+  - Keep CR model additive; existing wall-interaction behaviour preserved.
 
 ## 7. Delivery Plan
 

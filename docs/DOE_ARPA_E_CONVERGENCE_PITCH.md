@@ -37,7 +37,7 @@ tools.
 
 ## 1. Executive Summary
 
-Fusion energy programs increasingly need software that joins physics modeling,
+Fusion energy programs increasingly need software that joins physics modelling,
 validation evidence, and control-loop experiments in one auditable workflow.
 ITER, SPARC, and private compact-reactor programs provide the context for this
 pitch, but this document does not claim that SCPN-Fusion-Core is a reactor
@@ -104,7 +104,7 @@ certification, procurement, or facility-adoption decisions.
 
 | SCPN-Fusion-Core Capability | BETHE Technical Area | Readiness | Key Metric |
 | :---- | :---- | :---: | :---- |
-| Grad-Shafranov solver with multigrid preconditioning | Core plasma performance modeling | TRL 5 | Converges on all 8 SPARC GEQDSKs |
+| Grad-Shafranov solver with multigrid preconditioning | Core plasma performance modelling | TRL 5 | Converges on all 8 SPARC GEQDSKs |
 | IPB98(y,2) confinement scaling implementation | Confinement prediction and validation | TRL 5 | 3-10% error vs. ITPA database (JET, DIII-D, C-Mod) |
 | Neural equilibrium surrogate | Rapid scenario scanning | TRL 3-4 | Millisecond inference vs. seconds for full solve |
 | Disruption predictor (Transformer + modified Rutherford) | Disruption avoidance | TRL 3 | Tearing mode detection + prediction pipeline |
@@ -114,10 +114,10 @@ certification, procurement, or facility-adoption decisions.
 
 | SCPN-Fusion-Core Capability | FES Milestone Area | Contribution |
 | :---- | :---- | :---- |
-| VMEC-compatible boundary state interface | Stellarator optimization (Priority Research Direction) | Fourier boundary exchange with external VMEC workflows |
+| VMEC-compatible boundary state interface | Stellarator optimisation (Priority Research Direction) | Fourier boundary exchange with external VMEC workflows |
 | Hall-MHD spectral simulation (Rust) | Turbulence and transport (FES FY26-28 priorities) | Drift-Alfven turbulence with zonal flow generation on 64x64 grid |
 | BOUT++ coupling interface | Edge physics and scrape-off-layer (ITER urgent needs) | 3D MHD stability integration pathway |
-| Tritium breeding ratio solver (1-D slab neutronics) | Fusion nuclear science (blanket development) | Li-6 enrichment optimization for TBR > 1.1 |
+| Tritium breeding ratio solver (1-D slab neutronics) | Fusion nuclear science (blanket development) | Li-6 enrichment optimisation for TBR > 1.1 |
 | Balance-of-plant thermal cycle model | Fusion pilot plant design (FPP studies) | End-to-end power conversion efficiency estimation |
 
 ### 2.4 DOE ASCR / Exascale Computing Alignment
@@ -126,7 +126,7 @@ certification, procurement, or facility-adoption decisions.
 | :---- | :---- | :---- |
 | wgpu GPU compute shaders | Portable GPU programming models | Cross-vendor GPU acceleration without CUDA lock-in |
 | MPI 2D domain decomposition with Rayon threading | Hybrid MPI+threads on exascale nodes | Deterministic domain partitioning + halo exchange primitives; Frontier/Aurora use remains future work |
-| Rust performance + safety guarantees | Memory-safe HPC (DOE software sustainability) | No undefined behavior, no data races, zero-cost abstractions |
+| Rust performance + safety guarantees | Memory-safe HPC (DOE software sustainability) | No undefined behaviour, no data races, zero-cost abstractions |
 | PyO3 bindings for Python interoperability | Accessible HPC (broadening the user base) | Scientists use Python; performance-critical paths run in Rust |
 
 ---
@@ -289,18 +289,18 @@ The fusion control room (`fusion_control_room.py`) unifies all subsystems into a
 - Synthetic diagnostics (soft X-ray tomography, magnetic probes, interferometry)
 - Real-time telemetry and data logging
 
-### 4.4 Digital Twin for Predictive Maintenance and Scenario Optimization
+### 4.4 Digital Twin for Predictive Maintenance and Scenario Optimisation
 
 The digital twin framework enables two high-value applications for DOE-funded facilities:
 
 **Predictive maintenance:**
 
 - Continuous monitoring of plasma-facing component heat loads via Eich lambda_q model
-- Tritium breeding ratio tracking with Li-6 enrichment optimization
+- Tritium breeding ratio tracking with Li-6 enrichment optimisation
 - Neutron fluence accumulation and first-wall lifetime estimation
-- PWI erosion modeling for tungsten divertor targets
+- PWI erosion modelling for tungsten divertor targets
 
-**Scenario optimization:**
+**Scenario optimisation:**
 
 - Global design scan across millions of parameter combinations (R, a, B_t, I_p, n_e, kappa, delta)
 - Physics constraints: beta limit, Greenwald density limit, Lawson criterion
@@ -522,7 +522,7 @@ pub struct VmecBoundaryState {
 }
 ```
 
-This interface supports stellarator geometry specification with arbitrary numbers of field periods and Fourier boundary harmonics, enabling coupling to Wendelstein 7-X, HSX, and next-generation stellarator optimization workflows.
+This interface supports stellarator geometry specification with arbitrary numbers of field periods and Fourier boundary harmonics, enabling coupling to Wendelstein 7-X, HSX, and next-generation stellarator optimisation workflows.
 
 ### 7.2 BOUT++ Coupling Interface
 
@@ -542,16 +542,16 @@ The two-way coupling strategy:
 3. Import BOUT++ transport coefficients and stability boundaries back to SCPN-FC
 4. Digital twin updates control strategy based on 3D stability assessment
 
-This preserves the computational efficiency of SCPN-FC for real-time control while leveraging BOUT++'s established 3D MHD capability for offline validation.
+This preserves the computational efficiency of SCPN-FC for real-time control while using BOUT++'s established 3D MHD capability for offline validation.
 
-### 7.3 Path to Stellarator Optimization
+### 7.3 Path to Stellarator Optimisation
 
 | Milestone | Timeline | Deliverable |
 | :---- | :---: | :---- |
 | 3D field-line tracing in stellarator geometry | Month 6 | Poincare section generator from VMEC boundary |
 | Spectral stellarator equilibrium solver | Month 12 | Variational 3D force balance (fixed boundary) |
-| Neoclassical transport in non-axisymmetric geometry | Month 18 | 1/nu regime optimization for W7-X parameters |
-| AI-guided coil optimization | Month 24 | Neural surrogate for QA/QH stellarator quality metrics |
+| Neoclassical transport in non-axisymmetric geometry | Month 18 | 1/nu regime optimisation for W7-X parameters |
+| AI-guided coil optimisation | Month 24 | Neural surrogate for QA/QH stellarator quality metrics |
 | Full stellarator digital twin | Month 30 | Integrated 3D equilibrium + transport + coil optimizer |
 
 **Target stellarator machines for validation:**
@@ -595,7 +595,7 @@ claim-boundary artifacts.
 **2. Rust performance with Python accessibility:** The dual-language architecture
 keeps Python APIs while routing measured hot paths through Rust where benchmarks
 show a benefit. PyO3 bindings provide interoperation, and NumPy fallback paths
-preserve runnable behavior when compiled extensions are unavailable.
+preserve runnable behaviour when compiled extensions are unavailable.
 
 **3. Portable GPU acceleration:** By choosing `wgpu` (WebGPU standard) over
 CUDA-only implementation paths, SCPN-FC keeps a route to NVIDIA, AMD, and Intel
@@ -619,8 +619,8 @@ needs proprietary deployment terms.
 | P-EFIT (GPU) | Reconstruction | < 1 ms (65x65) | Fortran+OpenACC |
 | CHEASE | Equilibrium | ~5 s (257x257) | Fortran |
 | HELENA | Equilibrium | ~10 s (201 flux) | Fortran |
-| JINTRAC | Integrated modeling | ~10 min/shot | Fortran/Python |
-| TORAX | Integrated modeling | ~30 s (GPU) | Python/JAX |
+| JINTRAC | Integrated modelling | ~10 min/shot | Fortran/Python |
+| TORAX | Integrated modelling | ~30 s (GPU) | Python/JAX |
 | GENE | Gyrokinetic | ~10^6 CPU-h | Fortran/MPI |
 | SCPN-FC (Rust) | Repository reconstruction lane | ~4 s recon (65x65) | Rust+Python |
 | SCPN-FC (Python) | Repository reconstruction lane | ~40 s recon (65x65) | Python |
@@ -675,12 +675,12 @@ benchmark evidence before any P-EFIT-level comparison is claimed.
 
 **Year 2 Budget: $2.5M** (same allocation structure, with increased computing allocation for leadership facility access)
 
-### Year 3: Compact Reactor Optimization and Technology Transfer (Months 25-36)
+### Year 3: Compact Reactor Optimisation and Technology Transfer (Months 25-36)
 
 | Quarter | Milestone | Deliverable | Success Metric |
 | :---: | :---- | :---- | :---- |
-| Q9 | AI-guided compact reactor design optimization | Pareto-front design database (> 10,000 configurations) | Candidate designs with explicit reduced-order and external-evidence boundaries |
-| Q9 | Stellarator optimization capability | QA/QH metric predictor | Neoclassical transport within 2x of W7-X measured values |
+| Q9 | AI-guided compact reactor design optimisation | Pareto-front design database (> 10,000 configurations) | Candidate designs with explicit reduced-order and external-evidence boundaries |
+| Q9 | Stellarator optimisation capability | QA/QH metric predictor | Neoclassical transport within 2x of W7-X measured values |
 | Q10 | Technology-transfer package for private fusion companies | API documentation, deployment guides, Docker images | Pilot feedback from at least 2 private fusion entities |
 | Q10 | Workforce development program | Summer school curriculum, online tutorials | > 100 students/postdocs trained |
 | Q11 | ITER scenario library | 50+ ITER equilibria with transport and stability analysis | Integrated in ITER IMAS data model |

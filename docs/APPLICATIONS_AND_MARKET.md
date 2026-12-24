@@ -34,7 +34,7 @@ are:
 
 | Value proposition | Why it matters |
 | --- | --- |
-| Faster controller iteration | Teams can test logic, replay faults, and compare runtime behavior before committing to plant-specific integration. |
+| Faster controller iteration | Teams can test logic, replay faults, and compare runtime behaviour before committing to plant-specific integration. |
 | Evidence-backed funding decisions | Blocked rows show exactly which reference runs, licenses, hardware, or datasets are missing. |
 | Accelerator budget clarity | CPU, Rust, CUDA, MPI, and hardware metadata can be separated from unsupported performance prose. |
 | Safer collaboration boundary | Public artifacts can be audited while proprietary facility data remains outside the repository. |

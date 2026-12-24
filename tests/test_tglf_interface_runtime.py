@@ -343,7 +343,7 @@ def test_run_tglf_binary_retries_and_cleans_auto_work_dir(
     assert not auto_dir.exists()
 
 
-@pytest.mark.parametrize("failure", ["unparseable", "timeout"])
+@pytest.mark.parametrize("failure", ["unparsable", "timeout"])
 def test_run_tglf_binary_fails_closed_after_final_attempt(
     failure: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

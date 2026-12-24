@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Benchmark identity
 
@@ -23,7 +23,7 @@ This RFC is a planning contract for an explicit implementation lane in SCPN-FUSI
 
 ## 2. Problem Statement
 
-Current divertor load estimation in the global design scanner uses a static scaling path and does not model magnetic-shadow attenuation from advanced divertor geometry. This RFC introduces a deterministic HEAT-ML surrogate lane to reduce heat-flux estimation bias and expose optimization leverage in compact-reactor scans.
+Current divertor load estimation in the global design scanner uses a static scaling path and does not model magnetic-shadow attenuation from advanced divertor geometry. This RFC introduces a deterministic HEAT-ML surrogate lane to reduce heat-flux estimation bias and expose optimisation leverage in compact-reactor scans.
 
 ## 3. Target Paths
 

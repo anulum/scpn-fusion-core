@@ -139,7 +139,7 @@ Hardening checks enforced by loader:
 
 ## 6. Reproducibility notes
 
-- Pin a seed (`--seed`, default `42`) for deterministic split/shuffle behavior.
+- Pin a seed (`--seed`, default `42`) for deterministic split/shuffle behaviour.
 - Archive both files for claims/evidence:
   - `weights/neural_transport_qlknn.npz`
   - `weights/neural_transport_qlknn.metrics.json`

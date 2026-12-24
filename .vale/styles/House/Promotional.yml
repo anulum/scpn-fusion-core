@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Core — statements of fact
+extends: existence
+message: "'%s' praises instead of stating a measured fact."
+level: error
+ignorecase: true
+tokens:
+  - superior
+  - world-class
+  - best-in-class
+  - leveraging
+  - cutting-edge
+  - state-of-the-art
+  - groundbreaking
+  - revolutionary
+  - seamless(?:ly)?
+  - unparalleled

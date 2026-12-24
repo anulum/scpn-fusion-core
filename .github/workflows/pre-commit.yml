@@ -42,6 +42,15 @@ jobs:
           pip install --require-hashes -r requirements/ci-py312.txt
           pip install --no-deps -e .
 
+      - name: Install hadolint (verified digest)
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
+            --output "$RUNNER_TEMP/hadolint" \
+            https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64
+          echo "a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244  $RUNNER_TEMP/hadolint" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/hadolint"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
       - name: Cache pre-commit environments
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:

@@ -21,7 +21,7 @@ in SCPN-Fusion-Core using three reference machines:
 
 The objective is not to force exact equality with all published values in a single
 0D scaling expression. The objective is to detect regressions and preserve physically
-reasonable scaling behavior over time.
+reasonable scaling behaviour over time.
 
 ## Position and scope
 
@@ -157,7 +157,7 @@ confinement_density = tau_E / V
 V = 2 * pi^2 * R * a^2 * kappa
 ```
 
-The expected behavior is:
+The expected behaviour is:
 
 - SPARC has higher `tau_E / V` than ITER (high-field compact advantage)
 

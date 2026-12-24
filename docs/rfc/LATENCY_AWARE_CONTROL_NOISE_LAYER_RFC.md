@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Task Identity
 
@@ -43,7 +43,7 @@ Controller performance degrades when latency and stochastic perturbations are ig
 
 - Primary metrics:
   - Deterministic vector OU noise under fixed seed.
-  - Explicit delay-line behavior with controllable lag dynamics.
+  - Explicit delay-line behaviour with controllable lag dynamics.
   - Delay-aware MPC action generation with clipping and directional correction.
 - Minimum acceptable threshold:
   - Seeded vector OU channels produce reproducible sequences.
@@ -57,11 +57,11 @@ Controller performance degrades when latency and stochastic perturbations are ig
 - CI jobs to update:
   - Ensure `fusion-control` tests include new delay/noise paths.
 - Property/invariant tests:
-  - Delay-line shape guard and reset behavior.
+  - Delay-line shape guard and reset behaviour.
   - OU noise channel determinism.
   - MPC output clipping under delay-aware rollout.
 - Failure rollback strategy:
-  - Keep new methods additive with no default behavior replacement.
+  - Keep new methods additive with no default behaviour replacement.
 
 ## 7. Delivery Plan
 

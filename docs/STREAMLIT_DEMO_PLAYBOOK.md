@@ -52,7 +52,7 @@ Dashboard URL:
 ## Recommended Recording Flow
 
 1. Start on landing screen with sidebar controls visible.
-2. Open `Shot Replay` tab and select a disruption-labeled shot.
+2. Open `Shot Replay` tab and select a disruption-labelled shot.
 3. Show key metrics:
    - `Disruption Type`
    - `Is Disruption`
@@ -75,5 +75,5 @@ Dashboard URL:
 
 A recorded demo is only used as evidence when its runtime command, screenshot
 set, and report linkage are preserved together. If a recording only shows
-interface behavior without commands and benchmark references, keep it labeled
+interface behaviour without commands and benchmark references, keep it labelled
 as internal demonstration material.

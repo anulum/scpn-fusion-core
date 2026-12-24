@@ -12,7 +12,7 @@ safety-relevant control property has actually been accepted in the repo.
 
 ## Practical role in the project
 
-This lane protects fail-closed behavior and safety-relevant control contracts.
+This lane protects fail-closed behaviour and safety-relevant control contracts.
 It supplements numerical benchmarks by ensuring formal assertions are linked to
 specific contract surfaces and acceptance gates.
 
@@ -116,7 +116,7 @@ limits, plasma current ramp rates).
 **Verification**: The `disruption_contracts.py:run_disruption_episode()`
 lane enforces bounded state/risk signals and computes p95 uncertainty
 intervals for risk, wall-damage index, and TBR proxy. The unit-explicit,
-scenario-bound behavior of `stress_test_campaign.py` is documented in
+scenario-bound behaviour of `stress_test_campaign.py` is documented in
 [Controller stress campaign](STRESS_CAMPAIGN.md). Simulation evidence is valid
 only for lanes marked `complete`; the campaign records physical disruption
 independently and refuses promotion comparisons involving failed, unavailable,
@@ -164,5 +164,5 @@ This is verified by `HInfinityController.is_stable` property.
 
 Use this page as a status map for what is proven in CI versus what is only
 tracked as an experimental or planning result. When a property in this file is
-not labeled machine-checked, it should not be treated as a formal acceptance gate
+not labelled machine-checked, it should not be treated as a formal acceptance gate
 in release claims.

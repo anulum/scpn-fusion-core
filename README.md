@@ -808,7 +808,7 @@ cargo bench                      # Criterion benchmarks
 | -------- | --------- |
 | `alfven_eigenmodes` | TAE/RSAE continuum + fast-particle drive |
 | `tearing_mode_coupling` | Multi-mode nonlinear interaction + disruption triggering |
-| `orbit_following` | Alpha particle guiding-center orbits + confinement time |
+| `orbit_following` | Alpha particle guiding-centre orbits + confinement time |
 | `vmec_lite` | 3D fixed-boundary MHD equilibrium (Fourier harmonics) |
 | `neural_turbulence` | QLKNN-class 10-parameter MLP surrogate |
 | `vessel_model` | Vacuum vessel eddy currents (lumped circuit) |
@@ -850,7 +850,7 @@ cargo bench                      # Criterion benchmarks
 | `06_inverse_and_transport_benchmarks` | Inverse solver & neural transport |
 | `07_multi_ion_transport` | Multi-species transport evolution |
 | `08_mhd_stability` | Ballooning & Mercier criteria |
-| `09_coil_optimization` | Coil current optimization (Tikhonov) |
+| `09_coil_optimization` | Coil current optimisation (Tikhonov) |
 | `10_uncertainty_quantification` | Monte Carlo UQ chain |
 
 </details>
@@ -934,7 +934,7 @@ Validation artifacts:
   equivalence thresholds.
 - The TORAX/native same-physics configuration boundary is tracked at
   [`validation/reports/torax_same_physics_config_study.md`](validation/reports/torax_same_physics_config_study.md).
-  The report proves the TORAX final profiles initialize the native transport
+  The report proves the TORAX final profiles initialise the native transport
   solver, then keeps threshold tightening blocked on model/source/time-trace
   mismatches.
 - The external TORAX and FreeGS/FreeGSNKE parity score is tracked at

@@ -2,7 +2,7 @@
 
 ## Context and scope
 
-This note captures the current pulsed-compression modeling contract in the project, including active assumptions, module coverage, and links to the validation commands that keep results reproducible.
+This note captures the current pulsed-compression modelling contract in the project, including active assumptions, module coverage, and links to the validation commands that keep results reproducible.
 
 This page documents the supplied-current and voltage-driven
 pulsed-compression surface. The implementation evolves a pressure-driven FRC

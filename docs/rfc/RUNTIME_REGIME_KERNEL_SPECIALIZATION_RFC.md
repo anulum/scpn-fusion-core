@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Task Identity
 
@@ -70,7 +70,7 @@ Fixed generic solver paths cannot represent regime-specific runtime specializati
 - Milestone 2:
   - implement `RuntimeKernelJit` compile/cache/activate API.
 - Milestone 3:
-  - add deterministic tests for cache reuse, hot-swap behavior, and identity-preserving route resolution.
+  - add deterministic tests for cache reuse, hot-swap behaviour, and identity-preserving route resolution.
 
 ## 8. Go/No-Go Criteria
 

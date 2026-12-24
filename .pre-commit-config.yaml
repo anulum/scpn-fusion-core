@@ -34,6 +34,37 @@ repos:
     hooks:
       - id: reuse
 
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.53.0
+    hooks:
+      - id: typos
+        # report only: some texts are bound by digests in the evidence
+        args: [--force-exclude]
+
+  - repo: https://github.com/vale-cli/vale
+    rev: v3.33.1
+    hooks:
+      - id: vale
+        types: [markdown]
+        args: [--no-wrap]
+        # these reports are written by the validation tools and bound by digests
+        exclude: ^validation/reports/
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
@@ -57,6 +88,13 @@ repos:
         args: [build, chore, ci, docs, feat, fix, perf, refactor, release, revert, style, test]
   - repo: local
     hooks:
+      # hadolint 2.16.1; the hosted workflow installs it after checking its digest.
+      - id: hadolint
+        name: container definition (hadolint)
+        entry: hadolint
+        language: system
+        files: '(^|/)Dockerfile$'
+
       - id: version-metadata-consistency
         name: version metadata consistency guard
         entry: python tools/sync_metadata.py --check

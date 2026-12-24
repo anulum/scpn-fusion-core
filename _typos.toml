@@ -4,36 +4,44 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SCPN Fusion Core — source/config header compliance
+# SCPN Fusion Core — spelling check settings
+# Symbols, solver names and cited names that the dictionary takes for mistakes.
 [default.extend-words]
-# Domain-specific terms that are not typos
-nli = "nli"
-qlknn = "qlknn"
-fno = "fno"
-tokamak = "tokamak"
-geqdsk = "geqdsk"
-eqdsk = "eqdsk"
-solovev = "solovev"
-mhd = "mhd"
-nrmse = "nrmse"
-rmse = "rmse"
-iter = "iter"
-sparc = "sparc"
-divertor = "divertor"
-stellarator = "stellarator"
-pedestal = "pedestal"
-eped = "eped"
-sawtooth = "sawtooth"
-gyrokinetic = "gyrokinetic"
-tglf = "tglf"
-hmode = "hmode"
-itpa = "itpa"
-diii = "diii"
-kstar = "kstar"
-scpn = "scpn"
-freegs = "freegs"
-torax = "torax"
-fpr = "fpr"
+abl = "abl"             # subscript of the ablation constant
+afe = "afe"             # cell identifier of a notebook
+ane = "ane"             # density gradient input of QuaLiKiz
+arange = "arange"       # numpy
+ba = "ba"               # reversed Poisson bracket
+certifi = "certifi"     # Python package
+clen = "clen"           # connection length
+commun = "commun"       # Computer Physics Communications, abbreviated
+comput = "comput"       # Journal of Computational Physics, abbreviated
+dne = "dne"             # density gradient
+dout = "dout"           # output data
+equil = "equil"         # equilibrium in table heads
+fpr = "fpr"             # false positive rate
+gam = "gam"             # geodesic acoustic mode
+hel = "hel"             # host name of a benchmark record
+inh = "inh"             # inhibitor arc
+iy = "iy"               # grid index
+iz = "iz"               # grid index
+lond = "lond"           # Proceedings of the Royal Society of London, abbreviated
+mape = "mape"           # mean absolute percentage error
+mis = "mis"             # prefix
+numer = "numer"         # numerator
+odf = "odf"             # optical depth factor
+ono = "ono"             # Y. Ono, flux closure
+pn = "pn"               # normalised flux
+precess = "precess"     # motion of trapped particles
+sart = "sart"           # simultaneous algebraic reconstruction
+setp = "setp"           # matplotlib
+thi = "thi"             # thermal ion speed
+thr = "thr"             # threshold
+vai = "vai"             # validation indices
+writeable = "writeable" # numpy flag
+
+[default]
+extend-ignore-re = ["ANDed"]
 
 [files]
 extend-exclude = [
@@ -43,5 +51,9 @@ extend-exclude = [
     "*.pt",
     "weights/",
     "artifacts/",
+    "docs/notebooks/*.html",
+    "licenses/",
+    "LICENSES/",
     "scpn-fusion-rs/target/",
+    "validation/reference_data/",
 ]

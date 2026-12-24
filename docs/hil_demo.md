@@ -5,14 +5,14 @@ deploying the SNN controller on an Alveo U250 accelerator card.
 
 ## Scope and constraints
 
-This note is technical documentation for a demonstration interface, not a production control certifiability claim. It records one implementation path for evaluation hardware and is intended to be used to validate latency, fault tolerance behavior, and I/O conformance in a bounded test environment.
+This note is technical documentation for a demonstration interface, not a production control certifiability claim. It records one implementation path for evaluation hardware and is intended to be used to validate latency, fault tolerance behaviour, and I/O conformance in a bounded test environment.
 
-For HIL readiness decisions, pair this interface specification with `docs/security/CONTAINER_HARDENING.md`, `docs/formal_verification.md`, and the replay/fault-injection benchmarks. The current scope remains deterministic behavior and evidence traceability, not plant deployment certification.
+For HIL readiness decisions, pair this interface specification with `docs/security/CONTAINER_HARDENING.md`, `docs/formal_verification.md`, and the replay/fault-injection benchmarks. The current scope remains deterministic behaviour and evidence traceability, not plant deployment certification.
 
 ## Scope
 
 This document defines the HIL reference for the Alveo U250 demonstration path.
-It records the fixed interfaces, timing budget, and fault tolerance behavior that
+It records the fixed interfaces, timing budget, and fault tolerance behaviour that
 software and hardware teams must align before any synthesis or deployment step.
 
 ## Position in the public evidence base

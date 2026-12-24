@@ -63,7 +63,7 @@ compatibility alias.
 
 The command returns status 2 under `--strict` when the configured minimum
 feasible count is not met. Thresholds are public command-line and Python inputs
-with explicit finite/range validation, so pass and fail behavior can be tested
+with explicit finite/range validation, so pass and fail behaviour can be tested
 through the real interface.
 
 ## Evidence boundary

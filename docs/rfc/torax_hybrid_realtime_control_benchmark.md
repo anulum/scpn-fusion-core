@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Benchmark identity
 
@@ -23,7 +23,7 @@ This RFC is a planning contract for an explicit implementation lane in SCPN-FUSI
 
 ## 2. Problem Statement
 
-The realtime simulation path lacks a deterministic integration lane that combines a TORAX-style transport surrogate with the existing neuro-symbolic controller. This RFC defines a bounded, offline implementation that exercises the realtime coupling contract before external TORAX repository synchronization and machine-data ingest.
+The realtime simulation path lacks a deterministic integration lane that combines a TORAX-style transport surrogate with the existing neuro-symbolic controller. This RFC defines a bounded, offline implementation that exercises the realtime coupling contract before external TORAX repository synchronisation and machine-data ingest.
 
 ## 3. Target Paths
 
@@ -69,7 +69,7 @@ The realtime simulation path lacks a deterministic integration lane that combine
   - Thresholded pass/fail contract in validation output.
 - Failure rollback strategy:
   - Keep integration additive and behind explicit invocation path (`--torax-hybrid`).
-  - Preserve legacy realtime simulation default behavior.
+  - Preserve legacy realtime simulation default behaviour.
 
 ## 7. Delivery Plan
 

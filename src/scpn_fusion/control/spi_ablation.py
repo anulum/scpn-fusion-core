@@ -13,7 +13,7 @@ into the plasma. Based on the Parks ablation model.
 
 Physics:
 - Lagrangian tracking of N fragments (position r, velocity v).
-- Shielding-modifed Parks ablation rate:
+- Shielding-modified Parks ablation rate:
   dm/dt = -1.25e16 * n_e^(1/3) * T_e^(1.64) * r_p^(1.33) / v_p
   (Reduced-order scaling calibrated for fast control studies)
 - Deposition of ablated material into the plasma density profile.

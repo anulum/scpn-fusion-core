@@ -133,7 +133,7 @@ local model while still keeping external parity blocked.
 **Alternatives considered.**
 
 - Treat surrogate outputs as replacements for published physics formulas.
-  Rejected; surrogate cards keep fallback behavior and uncertainty/OOD gaps
+  Rejected; surrogate cards keep fallback behaviour and uncertainty/OOD gaps
   explicit.
 - Accept local agreement without external same-case output. Rejected for
   external parity claims; local agreement remains local evidence.
@@ -258,7 +258,7 @@ visible and reproducible.
   report before changing public docs.
 - When adding an accelerator, register it only after ADR-002 parity and
   fallback evidence exists.
-- When adding an external adapter, keep ADR-006 fail-closed behavior until the
+- When adding an external adapter, keep ADR-006 fail-closed behaviour until the
   external evidence package is present.
 - When adding docs, keep ADR-005 public/internal boundaries intact.
 - When changing validation claims, update ADR-004-linked reports and public

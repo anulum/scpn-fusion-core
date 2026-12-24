@@ -150,7 +150,7 @@ Different readers should not start in the same place:
   runbooks in ignored internal paths.
 - Do not promote synthetic, reduced-order, or diagnostic-only output to accepted
   parity evidence.
-- Update documentation and changelog entries when behavior, benchmarks, public
+- Update documentation and changelog entries when behaviour, benchmarks, public
   claims, or user-visible APIs change.
 
 ## 6. Before publishing benchmark numbers

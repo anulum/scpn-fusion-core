@@ -18,7 +18,7 @@ formal claims tied to controller artifacts and parity checks.
 **Contact us:** [www.anulum.li](https://www.anulum.li) <protoscience@anulum.li>
 **ORCID** <https://orcid.org/0009-0009-3560-0851>
 **License** GNU AFFERO GENERAL PUBLIC LICENSE v3
-**Comercial Licensing** Available
+**Commercial Licensing** Available
 
 **Document Version:** 1.0
 

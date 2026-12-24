@@ -773,7 +773,7 @@
   batched-element equivalence at most 8.010e-15 (was 9.205e-15), and the
   compiled versus eager equivalence stays 1.988e-9. README, RESULTS and the claims
   manifest follow; accuracy gates are unchanged.
-- The CodeQL actions (init, analyze, upload-sarif) move from v4.39.4 to v4.39.5.
+- The CodeQL actions (`init`, `analyze`, `upload-sarif`) move from v4.39.4 to v4.39.5.
 
 - The README header illustration is the owner's new artwork
   (`docs/assets/repo_header.png`). Its alt text now describes what the
@@ -2350,7 +2350,7 @@ MPI/multi-GPU parity remain fail-closed).
 
 - Added Rust `fusion-core::source` parity for GEQDSK second-order and current-conserving flux-profile interpolation, matching the Python profile-source source-construction contract.
 
-- Added integrated `solve_free_boundary(..., optimize_shape=True)` diagnostics and a benchmark gate for shape-current optimization residuals, response rank, current recovery, and vacuum-boundary consistency.
+- Added integrated `solve_free_boundary(..., optimize_shape=True)` diagnostics and a benchmark gate for shape-current optimisation residuals, response rank, current recovery, and vacuum-boundary consistency.
 
 - Added native Rust free-boundary shape-current inversion parity through `fusion-core::vacuum::reconstruct_shape_currents_from_boundary_flux`, matching the Python boundary-flux current-recovery benchmark contract without wrapper delegation.
 
@@ -2457,7 +2457,7 @@ MPI/multi-GPU parity remain fail-closed).
 - Regression test for deprecated FNO-controller missing-weight fallback path.
 - Regression tests for TORAX benchmark deterministic fallback seeding and backend/fallback metadata fields.
 - Regression tests for SPARC GEQDSK RMSE benchmark backend provenance and strict backend gating.
-- Regression tests for internal-readiness drift-check behavior (up-to-date, missing-output, and drift detection paths).
+- Regression tests for internal-readiness drift-check behaviour (up-to-date, missing-output, and drift detection paths).
 - Validation hardening: added `tools/fallback_budget_guard.py` + thresholds config and wired CI fallback-budget contract on TORAX/SPARC/FreeGS benchmark artifacts.
 - Runtime hardening: added `tools/runtime_parity_perf_guard.py` + thresholds config and new CI `Runtime Parity + Perf Gate` artifact contract.
 - Validation hardening: added `tools/real_shot_validation_guard.py` + thresholds config and CI guard summary artifact for strict real-shot coverage lanes.
@@ -2606,7 +2606,7 @@ MPI/multi-GPU parity remain fail-closed).
   - Uses a **Neural ODE** surrogate model ($dx/dt = f_{\theta}(x, u)$) for high-fidelity nonlinear prediction.
   - Full **JAX integration** with JIT-compiled gradients, achieving **17.4x speedup** over SciPy baseline (13.18 ms vs 229 ms).
   - Robust fallback to SciPy L-BFGS-B when JAX is unavailable.
-- **Resistive MHD (Rutherford)**: Upgraded magnetic island modeling in the Digital Twin (`tokamak_digital_twin.py`):
+- **Resistive MHD (Rutherford)**: Upgraded magnetic island modelling in the Digital Twin (`tokamak_digital_twin.py`):
   - Implemented the **Rutherford Equation** ($dW/dt = \eta \Delta'$) for dynamic island width evolution.
   - Replaced static q-surface masking with physically evolved island growth and saturation.
 - **SOC Physical Calibration**: Hardened the sandpile reactor model (`advanced_soc_fusion_learning.py`):
@@ -2635,8 +2635,8 @@ MPI/multi-GPU parity remain fail-closed).
   - summary metrics for interlock trips and contract violations
 - Added safety test suite `tests/test_safety_interlocks.py` covering:
   - inhibitor compile path
-  - per-channel inhibition behavior
-  - combined trip behavior
+  - per-channel inhibition behaviour
+  - combined trip behaviour
   - formal contract violation detection
 
 ### Changed
@@ -2708,7 +2708,7 @@ MPI/multi-GPU parity remain fail-closed).
     - `validation/reports/disruption_replay_pipeline_benchmark.json`
     - `validation/reports/disruption_replay_pipeline_benchmark.md`
   - Added release preflight wiring for `validation/benchmark_disruption_replay_pipeline.py --strict`.
-  - Added contract tests for replay-pipeline config validation, deterministic behavior, and disabled-lane invariants.
+  - Added contract tests for replay-pipeline config validation, deterministic behaviour, and disabled-lane invariants.
 - Added transport uncertainty-envelope contracts (A13):
   - `validation/validate_real_shots.py` transport lane now emits p50/p95 uncertainty-envelope metrics for absolute relative error, residual spread, sigma spread, and z-score coverage.
   - Added benchmark gate + release artifacts:
@@ -2753,7 +2753,7 @@ MPI/multi-GPU parity remain fail-closed).
 ### Added / Changed — v3.3.0: Phase 1+2+3 Integration Wave
 
 - Integrated multi-ion transport lane and coupled physics guardrails from the Phase 1+2 train.
-- Added coil-optimization and extended physics-invariant coverage in the main suite.
+- Added coil-optimisation and extended physics-invariant coverage in the main suite.
 - Advanced OMAS/TGLF coupling scaffolding and related interoperability paths.
 - Updated publication/paper artifacts in the Phase 3 documentation wave.
 
@@ -3198,7 +3198,7 @@ solver-method bridge regression tests.
 - Added `validation/run_experimental_validation.py`: unified runner for all 8 SPARC equilibrium files
   with topology checks (axis, q-profile, GS sign) and solver validation modes
 
-### Cutting-Edge Release Staging
+### Release staging of `v2.0-cutting-edge`
 
 - Prepared `v2.0-cutting-edge` release contract:
   - Novum elevated - SNN + GyroSwin hybrids for resilient, 1000x fast control; MVR grounded in 2025-2026 liquid metal/HTS.

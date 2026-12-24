@@ -578,7 +578,7 @@ Key measured diagnostics:
 
 The current thirteen-field TOML contract is shared by Python, Julia, Go, Rust
 and Lean. [Numerical contracts](NUMERICAL_CONTRACTS.md) specifies admission,
-work limits, strict array migration and numerical failure behavior.
+work limits, strict array migration and numerical failure behaviour.
 The reference deck remains SHA256
 `3836c33598d4b98d44991e26a945ccc504c1076179696d98b2133e6b1ce50257`.
 
@@ -1500,7 +1500,7 @@ diagnostic-only rows into full-fidelity parity evidence.
 
 ### Vertical-Control Replay Release Gate
 
-Before this lane is labeled production-grade, all of the following must pass and be
+Before this lane is labelled production-grade, all of the following must pass and be
 recorded in the latest strict run:
 
 - `python validation/vertical_control_replay_benchmark.py --strict`
@@ -1985,7 +1985,7 @@ physics-equivalence claim. The default tracked report does not execute the
 optional OMAS roundtrip, so release drift checks stay identical on hosts with
 and without `omas`; use `--run-omas-roundtrip` for an environment-specific
 diagnostic report. The same-physics configuration study proves the TORAX final
-profiles initialize the native transport solver, then keeps threshold tightening
+profiles initialise the native transport solver, then keeps threshold tightening
 blocked on the native transport-model mismatch, missing same-deck source/boundary
 controls, and missing step-by-step TORAX trace.
 The external parity score rollup records this TORAX lane as
@@ -2451,7 +2451,7 @@ log-amplitude state before emitting Criterion estimates.
 
 This is same-codebase coupling evidence, not external nonlinear MRTI parity.
 Redistributable pulsed-power MRTI image/diagnostic references remain blocked
-until public same-case outputs with provenance and license terms are available.
+until public same-case outputs with provenance and licence terms are available.
 
 ## Benchmark Environment
 

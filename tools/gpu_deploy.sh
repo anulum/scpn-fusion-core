@@ -65,6 +65,7 @@ if [ ! -d ".venv" ]; then
     ok "Created virtualenv"
 fi
 
+# shellcheck source=/dev/null
 source .venv/bin/activate
 python -m pip install --upgrade --require-hashes -r requirements/gpu-bootstrap.txt -q
 
@@ -207,7 +208,7 @@ step "DEPLOYMENT COMPLETE"
 echo ""
 echo "  Weights produced:"
 for w in weights/*.npz; do
-    [ -f "$w" ] && echo "    $(ls -lh "$w" | awk '{print $5, $NF}')"
+    [ -f "$w" ] && echo "    $(du -h "$w" | tr '\t' ' ')"
 done
 echo ""
 

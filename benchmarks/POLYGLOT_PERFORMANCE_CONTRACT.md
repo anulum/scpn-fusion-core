@@ -65,7 +65,7 @@ The command writes:
 - `validation/reports/transport_jax_comparison.json`
 - `validation/reports/transport_jax_comparison.md`
 
-For small device-backed workloads, transfer and synchronization costs can make
+For small device-backed workloads, transfer and synchronisation costs can make
 an accelerator slower than NumPy. The automatic runtime order must follow the
 retained same-scope result; callers can still request an available reconciled
 backend explicitly when they require its differentiability or device semantics.

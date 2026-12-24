@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document defines the Faraday recovery lane and its coupling assumptions in the current physics stack. It is intended for model owners and reviewers assessing recovery behavior under fast transient conditions.
+This document defines the Faraday recovery lane and its coupling assumptions in the current physics stack. It is intended for model owners and reviewers assessing recovery behaviour under fast transient conditions.
 
 This page documents the classical Faraday recovery surface for MIF/FRC
 trajectories. The implementation is a closed-form electromagnetic calculation

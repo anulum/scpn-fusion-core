@@ -12,7 +12,7 @@ Status: Draft for review
 
 ## Scope and decision context
 
-This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behavior or external release claims.
+This RFC is a planning contract for an explicit implementation lane in SCPN-FUSION-CORE. It records the intended scope, target modules, metrics, and acceptance path before work is promoted to default behaviour or external release claims.
 
 ## 1. Task Identity
 
@@ -60,7 +60,7 @@ Current equilibrium source updates are fluid-only. This task introduces a determ
 - Property/invariant tests:
   - Shape guard for particle current map mismatch.
   - Coupling clamp to `[0, 1]`.
-  - Optional feedback path does not alter default behavior when disabled.
+  - Optional feedback path does not alter default behaviour when disabled.
 - Failure rollback strategy:
   - Keep overlay additive with explicit setter/clear APIs.
 

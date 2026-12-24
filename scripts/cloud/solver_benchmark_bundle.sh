@@ -19,7 +19,7 @@ cd "$ROOT"
 
 for arg in "$@"; do
   case "$arg" in
-    *=*) export "$arg" ;;
+    *=*) export "${arg?}" ;;
     *)
       echo "Unsupported argument '$arg'. Use KEY=value arguments only." >&2
       exit 2

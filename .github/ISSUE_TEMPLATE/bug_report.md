@@ -16,11 +16,11 @@ A clear and concise description of the bug.
 2. Run: `python run_fusion_suite.py <mode>`
 3. Observe: ...
 
-## Expected Behavior
+## Expected Behaviour
 
 What you expected to happen.
 
-## Actual Behavior
+## Actual Behaviour
 
 What actually happened. Include error messages and tracebacks.
 

@@ -22,7 +22,7 @@ internal locations.
 
 ## What is verified before a release commit
 
-Before a tag is considered ready, the release gate ties public-facing behavior
+Before a tag is considered ready, the release gate ties public-facing behaviour
 changes, benchmark contracts, and documentation to current artifacts and
 preflight checks so claim state changes are evidence-backed.
 

@@ -183,7 +183,7 @@ Benchmarks").
 
 The Rust inverse module has two distinct surfaces:
 
-| Surface | Coordinates | Jacobian behavior |
+| Surface | Coordinates | Jacobian behaviour |
 | --- | --- | --- |
 | `reconstruct_equilibrium` | normalized probe flux | selectable closed-form mtanh or finite difference |
 | `reconstruct_equilibrium_with_kernel` | physical `(R, Z)` probes | full nonlinear forward-solve finite difference |

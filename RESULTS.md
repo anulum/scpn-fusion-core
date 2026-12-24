@@ -193,7 +193,7 @@ Honest boundaries (recorded inside the artifacts themselves):
 
 *Transfer efficiency (target/source recall): 1.000 | Overall: PASS*
 
-## Disruption Threshold Optimization
+## Disruption Threshold Optimisation
 
 | Metric | Value | Notes |
 |--------|-------|-------|

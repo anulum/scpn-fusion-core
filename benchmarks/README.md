@@ -105,7 +105,7 @@ the canonical NumPy implementation:
 ```
 
 The JAX path uses one compiled `lax.scan` rollout. The timed boundary includes
-array construction, host/device transfers, ten CN steps, synchronization, and
+array construction, host/device transfers, ten CN steps, synchronisation, and
 final readback. The report also compares the JAX source gradient with a central
 finite-difference replay through the NumPy path.
 

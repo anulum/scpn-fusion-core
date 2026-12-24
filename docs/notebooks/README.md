@@ -48,7 +48,7 @@ MPI/multi-GPU evidence remains blocked.
 | `06_inverse_and_transport_benchmarks.ipynb` | Inverse/transport workflow | Benchmark support, not parity by itself |
 | `07_multi_ion_transport.ipynb` | Multi-ion conservation workflow | Local contract plus linked benchmark |
 | `08_mhd_stability.ipynb` | MHD stability criteria | Educational/local analysis |
-| `09_coil_optimization.ipynb` | Coil design workflow | Research optimization |
+| `09_coil_optimization.ipynb` | Coil design workflow | Research optimisation |
 | `10_uncertainty_quantification.ipynb` | UQ and uncertainty propagation | Method tutorial |
 | `Q10_closed_loop_demo.ipynb` | Closed-loop scenario demonstration | Reduced-order scenario |
 | `neuro_symbolic_control_demo.ipynb` | Original end-to-end control demo | Historical tutorial |
