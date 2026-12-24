@@ -8,7 +8,7 @@
 
 # The native library. The image of maturin brings Rust and CPython; both are
 # fixed by its digest, and the crates by Cargo.lock.
-FROM ghcr.io/pyo3/maturin:v1.15.0@sha256:1c897d72a79c083cdea8829662f7b28e7657cf5b0d7f44fb4231e55998cf52ed AS native
+FROM ghcr.io/pyo3/maturin:v1.17.0@sha256:6e723130120ea0835868c53a3f216dd9bc89c95a5c9a90a3cb9377a08b6613cc AS native
 COPY scpn-fusion-rs/ /io/scpn-fusion-rs/
 RUN ["maturin", "build", "--release", "--locked", "--interpreter", "python3.12", \
      "--manifest-path", "/io/scpn-fusion-rs/crates/fusion-python/Cargo.toml", "--out", "/wheels"]
