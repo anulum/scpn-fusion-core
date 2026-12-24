@@ -19,7 +19,8 @@ optional requirements without upgrading an existing SCPN environment:
 
 ```bash
 python3.12 -m venv /path/to/cfspopcon-env
-/path/to/cfspopcon-env/bin/python -m pip install -r requirements/cfspopcon.txt
+/path/to/cfspopcon-env/bin/python -m pip install --require-hashes -r requirements/cfspopcon.txt
+/path/to/cfspopcon-env/bin/python -m pip install --no-deps -r requirements/cfspopcon.in
 PYTHONPATH=src:. /path/to/cfspopcon-env/bin/python -m validation.cfspopcon_operating_map \
   validation/reference_data/cfspopcon_uniform_dt.json /path/to/map.json \
   --reference-python /path/to/scpn-env/bin/python

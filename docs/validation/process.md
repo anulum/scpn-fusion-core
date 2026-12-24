@@ -36,9 +36,12 @@ This local provenance check is not a signed external attestation or a validation
 of transitive dependencies. Build-generated version metadata may report `0.0.0`;
 the source commit and file manifest define the inspected implementation.
 
-Install `requirements/process.txt` in an isolated Python environment, then run:
+Install the locked packages and then the pinned source in an isolated Python 3.12
+environment, and run:
 
 ```bash
+/path/to/process-env/bin/python -m pip install --require-hashes -r requirements/process.txt
+/path/to/process-env/bin/python -m pip install --no-deps -r requirements/process.in
 PYTHONPATH=. /path/to/process-env/bin/python -m validation.process_reference_run \
   /path/to/pinned-PROCESS/examples/data/large_tokamak_eval_IN.DAT \
   /path/to/new-result-directory --equality-tolerance 1e-8
