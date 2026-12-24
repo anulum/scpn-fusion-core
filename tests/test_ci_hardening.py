@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime
 import posixpath
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -113,7 +114,7 @@ def test_every_job_starts_with_pinned_egress_hardening(
 
 
 def test_osv_scan_covers_every_lock() -> None:
-    """The OSV scan names every requirements lock and every Cargo lock."""
+    """The OSV scan names every requirements lock and every lock of another language."""
     runs = scan_runs()
     assert "osv-scanner" in runs
     assert "--config osv-scanner.toml" in runs
@@ -126,6 +127,15 @@ def test_osv_scan_covers_every_lock() -> None:
     for lock in CARGO_LOCKS:
         assert (ROOT / lock).is_file(), lock
         assert f"-L Cargo.lock:{lock} " in runs + " ", lock
+    tracked = subprocess.run(
+        ["git", "ls-files", "*Cargo.lock", "*go.mod", "*package-lock.json"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    named = re.findall(r"-L (?:Cargo\.lock|go\.mod|package-lock\.json):(\S+)", runs)
+    assert sorted(named) == sorted(tracked)
 
 
 def test_osv_and_cargo_audit_scan_the_same_cargo_locks() -> None:

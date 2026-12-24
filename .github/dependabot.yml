@@ -137,3 +137,24 @@ updates:
         versions: [">= 0.30"]
       - dependency-name: "pyo3"
         versions: [">= 0.30"]
+  - package-ecosystem: "gomod"
+    directory: "/scpn-fusion-go"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    ignore:
+      # Version 1.6 reads TOML 1.1 by default; the shared case-contract corpus is
+      # TOML 1.0, read alike by Python, Julia, Go, Rust and Lean.
+      - dependency-name: "github.com/BurntSushi/toml"
+        versions: [">= 1.6"]
+  # The accessibility check of the documentation site.
+  - package-ecosystem: "npm"
+    directory: "/.github/web-checks"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"

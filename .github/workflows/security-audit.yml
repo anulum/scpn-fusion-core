@@ -190,6 +190,8 @@ jobs:
           -L Cargo.lock:scpn-fusion-rs/Cargo.lock
           -L Cargo.lock:scpn-fusion-rs/fuzz/Cargo.lock
           -L Cargo.lock:validation/reference_data/rustbca.Cargo.lock
+          -L go.mod:scpn-fusion-go/go.mod
+          -L package-lock.json:.github/web-checks/package-lock.json
       - name: Repository Semgrep policy (local rules, no network)
         run: >-
           docker run --rm --network none --read-only --tmpfs /tmp:rw,size=256m
