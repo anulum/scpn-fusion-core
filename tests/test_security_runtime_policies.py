@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import json
+import resource
 import subprocess
 from pathlib import Path
 from typing import Any, cast
@@ -21,6 +22,7 @@ from tools.sanitize_scorecard_sarif import (
     PLACEHOLDER_URI,
     REPOSITORY_ANCHORS,
     ScorecardSarifError,
+    main,
     sanitize_file,
     sanitize_scorecard_sarif,
 )
@@ -164,22 +166,48 @@ def test_scorecard_sarif_maps_placeholder_and_preserves_real_location() -> None:
     }
 
 
-def test_scorecard_sarif_maps_code_review_to_contributing_policy() -> None:
-    """The code-review finding uses its semantically relevant policy anchor."""
+@pytest.mark.parametrize(
+    ("rule_id", "anchor"),
+    [
+        ("BranchProtectionID", "CONTRIBUTING.md"),
+        ("CIIBestPracticesID", "README.md"),
+        ("CITestsID", ".github/workflows/ci.yml"),
+        ("CodeReviewID", "CONTRIBUTING.md"),
+        ("DependencyUpdateToolID", ".github/dependabot.yml"),
+        ("FuzzingID", "scpn-fusion-rs/fuzz/Cargo.toml"),
+        ("LicenseID", "LICENSE"),
+        ("MaintainedID", "CHANGELOG.md"),
+        ("PackagingID", ".github/workflows/publish.yml"),
+        ("SASTID", ".github/workflows/codeql.yml"),
+        ("SecurityPolicyID", "SECURITY.md"),
+        ("VulnerabilitiesID", "SECURITY.md"),
+    ],
+)
+def test_scorecard_sarif_maps_each_check_without_a_file(rule_id: str, anchor: str) -> None:
+    """A finding on the whole repository points to the existing file that its check is about."""
     placeholder = {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
-    payload = _scorecard_sarif("CodeReviewID", placeholder)
+    payload = _scorecard_sarif(rule_id, placeholder)
 
     assert sanitize_scorecard_sarif(payload) == 1
     result = _first_result(payload)
-    assert (
-        result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "CONTRIBUTING.md"
-    )
+    assert result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == anchor
+    assert (ROOT / anchor).is_file()
 
 
-def test_scorecard_sarif_rejects_unknown_repository_finding() -> None:
-    """Future placeholder-bearing rules require an explicit truthful anchor."""
+@pytest.mark.parametrize(
+    "rule_id",
+    [
+        "BinaryArtifactsID",
+        "DangerousWorkflowID",
+        "PinnedDependenciesID",
+        "TokenPermissionsID",
+        "UnknownRuleID",
+    ],
+)
+def test_scorecard_sarif_rejects_an_unexpected_finding_without_a_file(rule_id: str) -> None:
+    """Checks that always name a file, and rules nobody has mapped, stop the upload."""
     placeholder = {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
-    payload = _scorecard_sarif("UnknownRuleID", placeholder)
+    payload = _scorecard_sarif(rule_id, placeholder)
 
     with pytest.raises(ScorecardSarifError, match="unmapped repository-level"):
         sanitize_scorecard_sarif(payload)
@@ -192,6 +220,22 @@ def test_scorecard_sarif_rejects_unknown_repository_finding() -> None:
         {"version": "2.0.0", "runs": []},
         {"version": "2.1.0", "runs": {}},
         {"version": "2.1.0", "runs": [{"results": {}}]},
+        {
+            "version": "2.1.0",
+            "runs": [
+                {
+                    "results": [
+                        {
+                            "ruleId": "CodeReviewID",
+                            "properties": [],
+                            "locations": [
+                                {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
+                            ],
+                        }
+                    ]
+                }
+            ],
+        },
     ],
 )
 def test_scorecard_sarif_rejects_invalid_structure(payload: object) -> None:
@@ -200,15 +244,95 @@ def test_scorecard_sarif_rejects_invalid_structure(payload: object) -> None:
         sanitize_scorecard_sarif(payload)
 
 
+def test_scorecard_sarif_leaves_results_without_a_physical_location() -> None:
+    """A result without locations, or with a logical one only, stays as it is."""
+    payload = _scorecard_sarif("CodeReviewID", {"logicalLocations": [{"name": "main"}]})
+    runs = cast(list[dict[str, Any]], payload["runs"])
+    runs[0]["results"].append({"ruleId": "CodeReviewID"})
+    before = json.dumps(payload)
+
+    assert sanitize_scorecard_sarif(payload) == 0
+    assert json.dumps(payload) == before
+
+
+def test_scorecard_sarif_keeps_the_properties_of_a_result() -> None:
+    """The anchor joins the properties that a result already has."""
+    placeholder = {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
+    payload = _scorecard_sarif("SASTID", placeholder)
+    _first_result(payload)["properties"] = {"precision": "high"}
+
+    assert sanitize_scorecard_sarif(payload) == 1
+    assert _first_result(payload)["properties"] == {
+        "precision": "high",
+        "scpn.repositoryLevelAnchor": ".github/workflows/codeql.yml",
+        "scpn.originalArtifactLocationUri": PLACEHOLDER_URI,
+    }
+
+
+def _anchored_sarif(folder: Path, name: str) -> Path:
+    """Write every anchor and a result file on branch protection into a folder."""
+    for anchor in REPOSITORY_ANCHORS.values():
+        (folder / anchor).parent.mkdir(parents=True, exist_ok=True)
+        (folder / anchor).write_text("policy\n", encoding="utf-8")
+    placeholder = {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
+    path = folder / name
+    path.write_text(json.dumps(_scorecard_sarif("BranchProtectionID", placeholder)), "utf-8")
+    return path
+
+
+def test_scorecard_sarif_command_reports_the_replacements(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command of the workflow rewrites the file and says how many places it changed."""
+    path = _anchored_sarif(tmp_path, "results.sarif")
+
+    assert main([str(path)]) == 0
+    assert capsys.readouterr().out == f"sanitized {path}: replaced 1 placeholder location(s)\n"
+    result = _first_result(json.loads(path.read_text(encoding="utf-8")))
+    location = result["locations"][0]["physicalLocation"]["artifactLocation"]
+    assert location == {"uri": "CONTRIBUTING.md"}
+
+
+@pytest.mark.parametrize("content", [b"{", b"\xff"])
+def test_scorecard_sarif_file_rejects_unreadable_content(tmp_path: Path, content: bytes) -> None:
+    """A file that is no JSON or no UTF-8 stops the upload and stays as it is."""
+    path = tmp_path / "results.sarif"
+    path.write_bytes(content)
+
+    with pytest.raises(ScorecardSarifError, match="cannot read valid UTF-8 JSON"):
+        sanitize_file(path)
+    assert path.read_bytes() == content
+
+
+def test_scorecard_sarif_file_survives_a_failed_write(tmp_path: Path) -> None:
+    """When the disk takes no more bytes, the old file stays and no partial file is left."""
+    path = _anchored_sarif(tmp_path, "results.sarif")
+    original = path.read_bytes()
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (16, hard))
+    try:
+        with pytest.raises(ScorecardSarifError, match="cannot atomically replace SARIF"):
+            sanitize_file(path)
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+
+    assert path.read_bytes() == original
+    assert not list(tmp_path.glob(".results.sarif.*"))
+
+
+def test_scorecard_sarif_file_needs_room_for_the_partial_name(tmp_path: Path) -> None:
+    """A name that leaves no room for the partial file is refused and the file stays."""
+    path = _anchored_sarif(tmp_path, "r" * 250)
+    original = path.read_bytes()
+
+    with pytest.raises(ScorecardSarifError, match="cannot atomically replace SARIF"):
+        sanitize_file(path)
+    assert path.read_bytes() == original
+
+
 def test_scorecard_sarif_file_replacement_is_deterministic(tmp_path: Path) -> None:
     """The CLI-facing file operation emits stable UTF-8 JSON."""
-    placeholder = {"physicalLocation": {"artifactLocation": {"uri": PLACEHOLDER_URI}}}
-    for anchor in REPOSITORY_ANCHORS.values():
-        (tmp_path / anchor).write_text("policy\n", encoding="utf-8")
-    path = tmp_path / "results.sarif"
-    path.write_text(
-        json.dumps(_scorecard_sarif("VulnerabilitiesID", placeholder)), encoding="utf-8"
-    )
+    path = _anchored_sarif(tmp_path, "results.sarif")
 
     assert sanitize_file(path) == 1
     first = path.read_text(encoding="utf-8")

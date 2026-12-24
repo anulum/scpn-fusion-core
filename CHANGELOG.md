@@ -402,6 +402,10 @@
 
 ### Fixed
 
+- The Scorecard workflow uploads its result again. Since `main` has a rule for a
+  linear history, Scorecard also reports on branch protection. That finding names no
+  file, and `tools/sanitize_scorecard_sarif.py` knew only two checks of this kind. It
+  now names a file for each of the twelve, and a failed write leaves no partial file.
 - The test of a shard that ignores SIGTERM no longer depends on how fast pytest
   starts. pytest installed the refusal of the signal itself while it loaded a test
   module, so on a busy machine the deadline came first and the step that kills

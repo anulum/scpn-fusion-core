@@ -19,8 +19,20 @@ from typing import Any
 
 
 PLACEHOLDER_URI = "no file associated with this alert"
+# Every enforced check that can miss its score without naming a file. The checks on
+# binary artefacts, workflows, token permissions and pinned dependencies always name one.
 REPOSITORY_ANCHORS = {
+    "BranchProtectionID": "CONTRIBUTING.md",
+    "CIIBestPracticesID": "README.md",
+    "CITestsID": ".github/workflows/ci.yml",
     "CodeReviewID": "CONTRIBUTING.md",
+    "DependencyUpdateToolID": ".github/dependabot.yml",
+    "FuzzingID": "scpn-fusion-rs/fuzz/Cargo.toml",
+    "LicenseID": "LICENSE",
+    "MaintainedID": "CHANGELOG.md",
+    "PackagingID": ".github/workflows/publish.yml",
+    "SASTID": ".github/workflows/codeql.yml",
+    "SecurityPolicyID": "SECURITY.md",
     "VulnerabilitiesID": "SECURITY.md",
 }
 
@@ -30,12 +42,14 @@ class ScorecardSarifError(ValueError):
 
 
 def _object(value: Any, *, context: str) -> dict[str, Any]:
+    """Return a JSON object, or refuse the document and name the place."""
     if not isinstance(value, dict):
         raise ScorecardSarifError(f"{context} must be an object")
     return value
 
 
 def _array(value: Any, *, context: str) -> list[Any]:
+    """Return a JSON array, or refuse the document and name the place."""
     if not isinstance(value, list):
         raise ScorecardSarifError(f"{context} must be an array")
     return value
@@ -111,7 +125,7 @@ def sanitize_file(path: Path) -> int:
             raise ScorecardSarifError(f"{path}: repository anchor is missing: {anchor}")
 
     removed = sanitize_scorecard_sarif(payload)
-    serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    document = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     temporary_path: str | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -122,8 +136,8 @@ def sanitize_file(path: Path) -> int:
             suffix=".tmp",
             delete=False,
         ) as temporary:
-            temporary.write(serialized)
             temporary_path = temporary.name
+            temporary.write(document)
         os.replace(temporary_path, path)
     except OSError as exc:
         if temporary_path is not None:
