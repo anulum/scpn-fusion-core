@@ -1905,6 +1905,10 @@
         "path": "src/scpn_fusion/core/tglf_surrogate_candidates.py"
       },
       {
+        "name": "RankCommunicationContract",
+        "path": "src/scpn_fusion/core/gk_domain_decomposition.py"
+      },
+      {
         "name": "RankPhaseTile",
         "path": "src/scpn_fusion/core/gk_domain_decomposition.py"
       },
@@ -3120,10 +3124,10 @@
     "optional_extras": 14,
     "public_api_exports": 2,
     "public_documentation_pages": 72,
-    "python_capability_classes": 651,
+    "python_capability_classes": 652,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 718
+    "test_files": 720
   },
   "documentation": {
     "public_pages": [
@@ -3333,6 +3337,7 @@
       "tests/test_blanket_validators.py",
       "tests/test_blob_transport.py",
       "tests/test_boris_pyo3_bridge.py",
+      "tests/test_bounded_process.py",
       "tests/test_burn_controller.py",
       "tests/test_c2u_public_frc_reference.py",
       "tests/test_cad_raytrace.py",
@@ -3861,6 +3866,7 @@
       "tests/test_rust_compat_wrapper.py",
       "tests/test_rust_equilibrium_checkpoint.py",
       "tests/test_rust_flight_sim_wrapper.py",
+      "tests/test_rust_multigrid_scaling_report.py",
       "tests/test_rust_multigrid_wiring.py",
       "tests/test_rust_notices.py",
       "tests/test_rust_python_parity.py",

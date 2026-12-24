@@ -21,8 +21,8 @@ unavailable).
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
-import importlib
 import json
 import os
 import platform
@@ -35,6 +35,18 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
+sys.path[:0] = [entry for entry in (str(SRC), str(ROOT)) if entry not in sys.path]
+
+from scpn_fusion.core.frc_rigid_rotor import (
+    ELEMENTARY_CHARGE_C,
+    MU_0,
+    RigidRotorFRCInputs,
+    rotating_frc_bvp_acceptance_status,
+    solve_frc_equilibrium,
+    validate_equilibrium,
+)
+from validation.evidence_output import evidence_label, public_report
+
 RUST_WORKSPACE = ROOT / "scpn-fusion-rs"
 REPORT_DIR = ROOT / "validation" / "reports"
 JSON_REPORT = REPORT_DIR / "frc_rotating_bvp_acceptance.json"
@@ -46,17 +58,6 @@ REFERENCE_MANIFEST = (
     / "full_fidelity_public_artifacts"
     / "frc_reference_papers_manifest.json"
 )
-
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
-
-_frc = importlib.import_module("scpn_fusion.core.frc_rigid_rotor")
-ELEMENTARY_CHARGE_C = _frc.ELEMENTARY_CHARGE_C
-MU_0 = _frc.MU_0
-RigidRotorFRCInputs = _frc.RigidRotorFRCInputs
-rotating_frc_bvp_acceptance_status = _frc.rotating_frc_bvp_acceptance_status
-solve_frc_equilibrium = _frc.solve_frc_equilibrium
-validate_equilibrium = _frc.validate_equilibrium
 
 # Sub-sonic drive used for the accepted rotating equilibrium (Mach ~ 0.07).
 ROTATING_ACCEPTANCE_THETA_DOT = 3.0e5
@@ -292,7 +293,8 @@ def build_report(*, run_rust: bool = True) -> dict[str, Any]:
     }
 
 
-def _write_markdown(report: dict[str, Any]) -> None:
+def _markdown(report: dict[str, Any]) -> str:
+    """Return the page of the report."""
     lines = [
         "# FRC Rotating Rigid-Rotor Acceptance",
         "",
@@ -337,16 +339,37 @@ def _write_markdown(report: dict[str, Any]) -> None:
         "",
         report["claim_boundary"],
     ]
-    MD_REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "\n".join(lines) + "\n"
 
 
-def main() -> int:
+def write_reports(report: dict[str, Any], *, directory: Path = REPORT_DIR) -> None:
+    """Write the JSON and Markdown reports without the directories of this machine.
+
+    Parameters
+    ----------
+    report
+        Report as :func:`build_report` returns it.
+    directory
+        Directory of the two files; it is made when it does not exist.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    report = public_report(report, root=ROOT)
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    (directory / JSON_REPORT.name).write_text(text, encoding="utf-8")
+    (directory / MD_REPORT.name).write_text(_markdown(report), encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
     """Run the rotating rigid-rotor acceptance report generator."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--report-dir", type=Path, default=REPORT_DIR, help="Directory of the two reports."
+    )
+    directory: Path = parser.parse_args(argv).report_dir
     report = build_report(run_rust=True)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    JSON_REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    _write_markdown(report)
-    print(f"FRC rotating rigid-rotor acceptance {report['status']}: {MD_REPORT.relative_to(ROOT)}")
+    write_reports(report, directory=directory)
+    page = evidence_label(directory.absolute() / MD_REPORT.name, root=ROOT)
+    print(f"FRC rotating rigid-rotor acceptance {report['status']}: {page}")
     return 0 if report["accepted_rotating_closure"] else 1
 
 

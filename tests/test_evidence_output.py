@@ -13,7 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from validation.evidence_output import evidence_command, evidence_label, evidence_text, public_row
+from validation.evidence_output import (
+    evidence_command,
+    evidence_label,
+    evidence_text,
+    public_report,
+    public_row,
+)
 
 
 @pytest.mark.parametrize(
@@ -136,3 +142,21 @@ def test_a_row_without_paths_stays_as_it_is(tmp_path: Path) -> None:
         "libraries": [],
     }
     assert public_row(row, root=tmp_path, files=("library", "libraries")) == row
+
+
+def test_every_text_of_a_report_loses_the_directories(tmp_path: Path) -> None:
+    """Nested mappings, lists and tuples are read; other values stay as they are."""
+    root = tmp_path / "repository"
+    report = {
+        "root": str(root),
+        "runs": [{"error": f"{root}/src/a.py: line 3", "tries": 2}, None],
+        "tools": ("/opt/solver/bin/run", 1.5, True),
+        "page": "https://example.org/a/b",
+    }
+    assert public_report(report, root=root) == {
+        "root": ".",
+        "runs": [{"error": "src/a.py: line 3", "tries": 2}, None],
+        "tools": ["run", 1.5, True],
+        "page": "https://example.org/a/b",
+    }
+    assert report["root"] == str(root)

@@ -21,13 +21,16 @@ import hashlib
 from importlib import import_module
 import json
 import os
-import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol, cast
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [entry for entry in (str(REPO_ROOT),) if entry not in sys.path]
+
+from validation.bounded_process import TimeLimitReached, run_bounded
 
 DEFAULT_ENDPOINT_URL = "https://s3.echo.stfc.ac.uk"
 
@@ -62,7 +65,7 @@ def utc_now() -> str:
 
 def repo_root() -> Path:
     """Return the repository root that owns this acquisition script."""
-    return Path(__file__).resolve().parents[1]
+    return REPO_ROOT
 
 
 DEFAULT_CACHE_DIR = repo_root() / "data" / "mast_cache"
@@ -133,7 +136,7 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-def acquire_one(shot_id: int, cache_dir: Path, timeout_s: int) -> dict[str, Any]:
+def acquire_one(shot_id: int, cache_dir: Path, timeout_s: float) -> dict[str, Any]:
     """Acquire only the legacy summary diagnostic for one shot in a subprocess."""
     root = repo_root()
     code = (
@@ -155,13 +158,16 @@ def acquire_one(shot_id: int, cache_dir: Path, timeout_s: int) -> dict[str, Any]
     env["SCPN_MAST_CACHE_DIR"] = str(cache_dir)
 
     started = time.time()
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        env=env,
-        text=True,
-        timeout=timeout_s,
-    )
+    try:
+        result = run_bounded([sys.executable, "-c", code], env=env, timeout=timeout_s)
+    except TimeLimitReached as reached:
+        return {
+            "shot_id": shot_id,
+            "duration_s": round(time.time() - started, 3),
+            "status": "timeout",
+            "stderr_tail": reached.errors[-1600:],
+            "stdout_tail": reached.output[-1600:],
+        }
     entry: dict[str, Any] = {
         "shot_id": shot_id,
         "duration_s": round(time.time() - started, 3),
@@ -264,10 +270,6 @@ def main() -> int:
         entry = {"shot_id": shot_id, "status": "started", "started_utc": utc_now()}
         try:
             entry.update(acquire_one(shot_id, cache_dir, args.timeout_s))
-        except subprocess.TimeoutExpired as exc:
-            entry["status"] = "timeout"
-            entry["stderr_tail"] = (exc.stderr or "")[-1600:] if isinstance(exc.stderr, str) else ""
-            entry["stdout_tail"] = (exc.stdout or "")[-1600:] if isinstance(exc.stdout, str) else ""
         except Exception as exc:  # pragma: no cover - operational fault boundary
             entry["status"] = "error"
             entry["error"] = f"{type(exc).__name__}: {exc}"

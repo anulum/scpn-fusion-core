@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, TypedDict, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -381,7 +381,18 @@ def reconstruct_owned_phase_state(
     return reconstructed
 
 
-def rank_tile_communication_contract(plan: GKDomainDecompositionPlan) -> list[dict[str, object]]:
+class RankCommunicationContract(TypedDict):
+    """Neighbours of one rank and the shapes of the halo faces it exchanges."""
+
+    communication_contract_ready: bool
+    halo_face_payload_shapes: dict[str, list[int] | None]
+    neighbour_ranks: dict[str, int | None]
+    rank: int
+
+
+def rank_tile_communication_contract(
+    plan: GKDomainDecompositionPlan,
+) -> list[RankCommunicationContract]:
     """Return deterministic neighbour and halo-face payload contracts per rank.
 
     This is the fail-closed CPU contract that a future MPI or multi-GPU runtime
@@ -404,7 +415,7 @@ def rank_tile_communication_contract(plan: GKDomainDecompositionPlan) -> list[di
         neighbour = by_block.get((radial_start, radial_stop, toroidal_start, toroidal_stop))
         return None if neighbour is None else neighbour.rank
 
-    rows: list[dict[str, object]] = []
+    rows: list[RankCommunicationContract] = []
     velocity_shape = [plan.n_theta, plan.n_vpar, plan.n_mu]
     for tile in plan.tiles:
         radial_width = tile.radial.size
@@ -659,6 +670,7 @@ __all__ = [
     "GKDomainDecompositionPlan",
     "LocalDecomposedExecutionResult",
     "LocalMultiprocessExecutionResult",
+    "RankCommunicationContract",
     "RankPhaseTile",
     "RankTile",
     "build_radial_toroidal_decomposition",

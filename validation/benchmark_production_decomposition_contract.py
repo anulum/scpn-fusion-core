@@ -16,7 +16,6 @@ import os
 import platform
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
@@ -33,12 +32,14 @@ sys.path[:0] = [entry for entry in (str(SRC), str(ROOT)) if entry not in sys.pat
 
 from scpn_fusion.core.gk_domain_decomposition import (  # noqa: E402
     GKDomainDecompositionPlan,
+    RankCommunicationContract,
     build_radial_toroidal_decomposition,
     local_decomposed_phase_execution,
     local_multiprocess_rank_tile_execution,
     rank_tile_communication_contract,
     serial_halo_exchange,
 )
+from validation.bounded_process import TimeLimitReached, run_bounded
 from validation.evidence_output import evidence_label, evidence_text, public_row
 
 REPORT_DIR = ROOT / "validation" / "reports"
@@ -64,6 +65,7 @@ REQUIRED_DISTRIBUTED_RUN_FIELDS = [
     "artifact_sha256",
 ]
 MPI_RUNTIME_RANK_COUNT = 4
+MPI_RUNTIME_LIMIT_S = 30.0
 OPTIONAL_RUNTIME_DEPENDENCIES = {
     "cupy": "cupy-cuda12x>=13.6,<14.0",
     "mpi4py": "mpi4py>=4.1",
@@ -419,15 +421,12 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
         ]
         started = time.perf_counter()
         try:
-            completed = subprocess.run(
+            completed = run_bounded(
                 command,
-                check=False,
+                timeout=MPI_RUNTIME_LIMIT_S,
                 env={**os.environ, "OMPI_MCA_rmaps_base_oversubscribe": "1"},
-                capture_output=True,
-                text=True,
-                timeout=30.0,
             )
-        except subprocess.TimeoutExpired as exc:
+        except TimeLimitReached as exc:
             elapsed = max(time.perf_counter() - started, 1.0e-12)
             return {
                 "blocking_reason": f"mpi_runtime_timeout_after_{exc.timeout}_s",
@@ -484,14 +483,17 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
 
 
 def _preload_cuda_nvrtc() -> str | None:
-    """Preload venv-packaged CUDA NVRTC for CuPy wheels when needed."""
-    venv_lib = ROOT / ".venv" / "lib"
-    candidates = list(venv_lib.glob("python*/site-packages/nvidia/cuda_nvrtc/lib/libnvrtc.so.12"))
-    if not candidates:
+    """Load the CUDA compiler library of the installed wheel, which CuPy does not find by itself."""
+    try:
+        files = metadata.files("nvidia-cuda-nvrtc-cu12")
+    except metadata.PackageNotFoundError:
         return None
-    lib_path = candidates[0]
-    ctypes.CDLL(str(lib_path), mode=ctypes.RTLD_GLOBAL)
-    return str(lib_path)
+    for file in files or ():
+        if file.name == "libnvrtc.so.12":
+            library = str(file.locate())
+            ctypes.CDLL(library, mode=ctypes.RTLD_GLOBAL)
+            return library
+    return None
 
 
 def _gpu_rank_tile_evidence() -> dict[str, Any]:
@@ -629,9 +631,7 @@ def _halo_face_integrity_evidence(case_id: str, plan: GKDomainDecompositionPlan)
         plan.n_mu,
     )
     local_tiles = serial_halo_exchange(plan, state)
-    communication_by_rank = {
-        int(row["rank"]): row for row in rank_tile_communication_contract(plan)
-    }
+    communication_by_rank = {row["rank"]: row for row in rank_tile_communication_contract(plan)}
     face_rows: list[dict[str, Any]] = []
     for local in local_tiles:
         tile = plan.tiles[local.rank]
@@ -700,7 +700,7 @@ def _halo_face_integrity_evidence(case_id: str, plan: GKDomainDecompositionPlan)
 
 
 def _communication_volume_evidence(
-    plan: GKDomainDecompositionPlan, communication_rows: list[dict[str, Any]]
+    plan: GKDomainDecompositionPlan, communication_rows: list[RankCommunicationContract]
 ) -> dict[str, Any]:
     """Return fail-closed per-step halo communication volume evidence."""
     rank_rows: list[dict[str, Any]] = []
@@ -770,7 +770,7 @@ def _payload_bytes(shape: list[int] | None) -> int | None:
 
 
 def _reciprocal_neighbour_graph_evidence(
-    plan: GKDomainDecompositionPlan, communication_rows: list[dict[str, Any]]
+    plan: GKDomainDecompositionPlan, communication_rows: list[RankCommunicationContract]
 ) -> dict[str, Any]:
     """Return reciprocal rank-neighbour and payload-symmetry evidence."""
     rows_by_rank = {int(row["rank"]): row for row in communication_rows}

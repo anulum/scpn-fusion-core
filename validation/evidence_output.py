@@ -129,6 +129,35 @@ def evidence_text(text: str, *, root: Path) -> str:
     return _DIRECTORIES_IN_TEXT.sub("", inside)
 
 
+def public_report(report: Mapping[str, Any], *, root: Path) -> dict[str, Any]:
+    """Return a report whose texts name no directory of the measuring machine.
+
+    Parameters
+    ----------
+    report
+        Report as a tool builds it, with any nesting of mappings and lists.
+    root
+        Root of the repository.
+
+    Returns
+    -------
+    dict[str, Any]
+        The same report with every text as :func:`evidence_text` returns it. A text
+        that was cut to a length has to be cleaned before the cut.
+    """
+
+    def clean(value: Any) -> Any:
+        if isinstance(value, str):
+            return evidence_text(value, root=root)
+        if isinstance(value, Mapping):
+            return {key: clean(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [clean(item) for item in value]
+        return value
+
+    return {key: clean(item) for key, item in report.items()}
+
+
 def public_row(row: Mapping[str, Any], *, root: Path, files: Sequence[str] = ()) -> dict[str, Any]:
     """Return a row of a report without the directories of the measuring machine.
 

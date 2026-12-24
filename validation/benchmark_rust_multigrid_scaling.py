@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import os
@@ -20,6 +21,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [entry for entry in (str(ROOT),) if entry not in sys.path]
+
+from validation.evidence_output import evidence_label, public_report
+
 RUST_WORKSPACE = ROOT / "scpn-fusion-rs"
 REPORT_DIR = ROOT / "validation" / "reports"
 JSON_REPORT = REPORT_DIR / "rust_multigrid_scaling.json"
@@ -90,7 +95,8 @@ def _row_passes(row: dict[str, Any]) -> bool:
     )
 
 
-def _write_markdown(report: dict[str, Any]) -> None:
+def _markdown(report: dict[str, Any]) -> str:
+    """Return the page of the report."""
     rows = report["rows"]
     lines = [
         "# Rust Multigrid Scaling Validation",
@@ -130,11 +136,11 @@ def _write_markdown(report: dict[str, Any]) -> None:
             "It is not an isolated release-performance claim and must not be cited as a production speedup.",
         ]
     )
-    MD_REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "\n".join(lines) + "\n"
 
 
-def main() -> int:
-    """Run the Rust multigrid scaling example and persist local evidence."""
+def build_report() -> dict[str, Any]:
+    """Run the Rust multigrid example and return its convergence and scaling report."""
     command = [
         "cargo",
         "run",
@@ -145,7 +151,7 @@ def main() -> int:
         "multigrid_scaling",
     ]
     env = os.environ.copy()
-    env.setdefault("CARGO_TARGET_DIR", "/tmp/scpn-fusion-rs-target")
+    env.setdefault("CARGO_TARGET_DIR", str(RUST_WORKSPACE / "target"))
     completed = subprocess.run(
         command,
         cwd=RUST_WORKSPACE,
@@ -158,7 +164,7 @@ def main() -> int:
     checks = [{"grid": row["grid"], "passed": _row_passes(row)} for row in rows]
     status = "passed" if all(check["passed"] for check in checks) else "failed"
 
-    report: dict[str, Any] = {
+    return {
         "schema": "rust-multigrid-scaling-report.v1",
         "generated_at_utc": dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat(),
         "status": status,
@@ -180,12 +186,36 @@ def main() -> int:
         "stderr": completed.stderr.strip(),
     }
 
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    JSON_REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    _write_markdown(report)
 
-    print(f"Rust multigrid scaling validation {status}: {MD_REPORT.relative_to(ROOT)}")
-    return 0 if status == "passed" else 1
+def write_reports(report: dict[str, Any], *, directory: Path = REPORT_DIR) -> None:
+    """Write the JSON and Markdown reports without the directories of this machine.
+
+    Parameters
+    ----------
+    report
+        Report as :func:`build_report` returns it.
+    directory
+        Directory of the two files; it is made when it does not exist.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    report = public_report(report, root=ROOT)
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    (directory / JSON_REPORT.name).write_text(text, encoding="utf-8")
+    (directory / MD_REPORT.name).write_text(_markdown(report), encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the Rust multigrid scaling example and persist local evidence."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--report-dir", type=Path, default=REPORT_DIR, help="Directory of the two reports."
+    )
+    directory: Path = parser.parse_args(argv).report_dir
+    report = build_report()
+    write_reports(report, directory=directory)
+    page = evidence_label(directory.absolute() / MD_REPORT.name, root=ROOT)
+    print(f"Rust multigrid scaling validation {report['status']}: {page}")
+    return 0 if report["status"] == "passed" else 1
 
 
 if __name__ == "__main__":

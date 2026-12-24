@@ -8,11 +8,11 @@
 | Package version | 4.1.0 |
 | Public API exports | 2 |
 | Python capability source modules | 376 |
-| Python capability classes | 651 |
+| Python capability classes | 652 |
 | Capability documentation pages | 72 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 718 |
+| Python test files | 720 |
 | Public documentation pages | 72 |
 | GitHub Actions workflows | 40 |
 

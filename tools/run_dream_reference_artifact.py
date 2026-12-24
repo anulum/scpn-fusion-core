@@ -28,6 +28,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [entry for entry in (str(ROOT),) if entry not in sys.path]
+
+from validation.evidence_output import public_report
+
 DREAM_REPO = ROOT / "data" / "external" / "full_fidelity_public_sources" / "repos" / "dream"
 DREAM_EXAMPLE = DREAM_REPO / "examples" / "2kinetic"
 DREAM_SETTINGS = DREAM_EXAMPLE / "dream_settings.h5"
@@ -197,9 +201,24 @@ def _run_backend(dreami: Path | None, *, execute: bool) -> dict[str, Any]:
 
 
 def build_dream_reference_execution_report(
-    *, write: bool = True, execute_backend: bool = True
+    *, write: bool = True, execute_backend: bool = True, report_dir: Path = REPORT_DIR
 ) -> dict[str, Any]:
-    """Generate a DREAM settings deck and return execution readiness."""
+    """Generate a DREAM settings deck and return execution readiness.
+
+    Parameters
+    ----------
+    write
+        Write the JSON and Markdown reports.
+    execute_backend
+        Run a compiled DREAM backend when one is found.
+    report_dir
+        Directory of the written reports.
+
+    Returns
+    -------
+    dict[str, Any]
+        The report, with the names of this machine still in it.
+    """
     commit = _git_commit(DREAM_REPO)
     settings = _generate_settings()
     dreami = _dreami_path()
@@ -259,14 +278,16 @@ def build_dream_reference_execution_report(
         "status": status,
     }
     if write:
-        write_reports(report)
+        write_reports(report, directory=report_dir)
     return report
 
 
-def write_reports(report: dict[str, Any]) -> None:
-    """Write JSON and Markdown DREAM execution reports."""
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    JSON_REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+def write_reports(report: dict[str, Any], *, directory: Path = REPORT_DIR) -> None:
+    """Write the JSON and Markdown reports without the directories of this machine."""
+    directory.mkdir(parents=True, exist_ok=True)
+    report = public_report(report, root=ROOT)
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    (directory / JSON_REPORT.name).write_text(text, encoding="utf-8")
     lines = [
         "# DREAM Reference Execution Request",
         "",
@@ -295,7 +316,7 @@ def write_reports(report: dict[str, Any]) -> None:
         report["next_action"],
         "",
     ]
-    MD_REPORT.write_text("\n".join(lines), encoding="utf-8")
+    (directory / MD_REPORT.name).write_text("\n".join(lines), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -313,8 +334,13 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Only generate the settings deck and backend-readiness report.",
     )
+    parser.add_argument(
+        "--report-dir", type=Path, default=REPORT_DIR, help="Directory of the two reports."
+    )
     args = parser.parse_args(argv)
-    report = build_dream_reference_execution_report(execute_backend=not args.no_execute_backend)
+    report = build_dream_reference_execution_report(
+        execute_backend=not args.no_execute_backend, report_dir=args.report_dir
+    )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0
 
