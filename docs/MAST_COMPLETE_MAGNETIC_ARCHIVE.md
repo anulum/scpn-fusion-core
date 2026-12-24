@@ -103,6 +103,11 @@ python validation/verify_mast_magnetic_diagnostic_qualification.py \
   --report artifacts/mast-magnetic-diagnostic-qualification.json
 ```
 
+When the archive service is out of reach, the acquisition repeats its calls with
+pauses that grow from one second to a minute, and gives up after
+`--outage-seconds` (300 by default, 900 in the workflow). An object whose size or
+digest differs from the manifest is downloaded `--attempts` times.
+
 The dedicated `Complete FAIR-MAST Magnetic Archive` workflow performs that
 single authentic acquisition, complete archive verification, pinned mapping
 download, and byte-identical qualification reproduction on every push and pull

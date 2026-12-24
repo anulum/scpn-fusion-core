@@ -51,6 +51,7 @@ def verify_magnetic_diagnostic_qualification(
     mapping_path: Path | None,
     attempts: int,
     timeout_seconds: float,
+    outage_seconds: float,
 ) -> dict[str, object]:
     """Reproduce the complete archive and every qualification fact."""
     if attempts < 1:
@@ -71,6 +72,7 @@ def verify_magnetic_diagnostic_qualification(
                 directory,
                 attempts=attempts,
                 timeout_seconds=timeout_seconds,
+                outage_seconds=outage_seconds,
             )
             materialised_root = directory / f"{actual_archive.payload['shot_id']}.zarr"
         else:
@@ -164,6 +166,12 @@ def main() -> int:
     parser.add_argument("--mapping-path", type=Path)
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--timeout-seconds", type=float, default=60.0)
+    parser.add_argument(
+        "--outage-seconds",
+        type=float,
+        default=300.0,
+        help="Time for which the archive service may stay out of reach.",
+    )
     parser.add_argument("--report", type=Path)
     parser.add_argument("--regenerate-expected", action="store_true")
     arguments = parser.parse_args()
@@ -205,6 +213,7 @@ def main() -> int:
         mapping_path=arguments.mapping_path,
         attempts=arguments.attempts,
         timeout_seconds=arguments.timeout_seconds,
+        outage_seconds=arguments.outage_seconds,
     )
     encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if arguments.report is not None:

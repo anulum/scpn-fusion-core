@@ -38,6 +38,7 @@ def verify_complete_magnetic_archive(
     archive_root: Path | None,
     attempts: int,
     timeout_seconds: float,
+    outage_seconds: float,
 ) -> dict[str, object]:
     """Verify the tracked contract against every authentic source object and array."""
     expected = decode_mast_complete_magnetic_archive_envelope(expected_envelope_path.read_bytes())
@@ -48,6 +49,7 @@ def verify_complete_magnetic_archive(
                 Path(directory),
                 attempts=attempts,
                 timeout_seconds=timeout_seconds,
+                outage_seconds=outage_seconds,
             )
             materialised_root = Path(directory) / f"{actual.payload['shot_id']}.zarr"
             return _verification_report(expected, actual, materialised_root)
@@ -91,6 +93,12 @@ def main() -> int:
     parser.add_argument("--archive-root", type=Path)
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--timeout-seconds", type=float, default=60.0)
+    parser.add_argument(
+        "--outage-seconds",
+        type=float,
+        default=300.0,
+        help="Time for which the archive service may stay out of reach.",
+    )
     parser.add_argument("--report", type=Path)
     parser.add_argument(
         "--regenerate-expected",
@@ -126,6 +134,7 @@ def main() -> int:
         archive_root=arguments.archive_root,
         attempts=arguments.attempts,
         timeout_seconds=arguments.timeout_seconds,
+        outage_seconds=arguments.outage_seconds,
     )
     encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if arguments.report is not None:

@@ -50,6 +50,7 @@ jobs:
       - name: Acquire and qualify the complete authentic group
         run: |
           python validation/verify_mast_magnetic_diagnostic_qualification.py \
+            --outage-seconds 900 \
             --report artifacts/mast-magnetic-diagnostic-qualification.json
       - name: Upload verification evidence
         if: always()
