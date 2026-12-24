@@ -70,9 +70,9 @@
 
 SCPN-Fusion-Core is an integrated plasma physics simulation suite designed to model the complete operational lifecycle of a tokamak fusion reactor — from magnetohydrodynamic (MHD) equilibrium computation through thermonuclear burn physics, nuclear engineering, plasma control, diagnostics, and grid-connected power generation. The software implements a vertically integrated simulation pipeline where the output of each physics module feeds naturally into the next, enabling whole-device modelling from a single, coherent codebase.
 
-The project exists at the intersection of three technical domains: classical plasma physics, modern systems programming, and neuromorphic computing. The original Python implementation provides rapid prototyping and visualization capabilities through NumPy, SciPy, and Matplotlib, while a complete Rust rewrite — organized as a ten-crate Cargo workspace with 172 passing tests — delivers the computational performance necessary for real-time and near-real-time applications. A PyO3 bridge layer allows interoperability between the two implementations, and a backward-compatibility shim ensures that all existing Python modules continue to function regardless of whether the Rust backend is installed.
+The project exists at the intersection of three technical domains: classical plasma physics, modern systems programming, and neuromorphic computing. The original Python implementation provides rapid prototyping and visualisation capabilities through NumPy, SciPy, and Matplotlib, while a complete Rust rewrite — organised as a ten-crate Cargo workspace with 172 passing tests — delivers the computational performance necessary for real-time and near-real-time applications. A PyO3 bridge layer allows interoperability between the two implementations, and a backward-compatibility shim ensures that all existing Python modules continue to function regardless of whether the Rust backend is installed.
 
-The codebase encompasses approximately 47 Python source modules (~12,000 lines) and 60+ Rust source files (~8,500 lines), organized into clearly delineated functional domains: core equilibrium physics, thermonuclear performance, nuclear wall interactions, engineering systems, plasma control (PID, MPC, optimal control, spiking neural networks), synthetic diagnostics with tomographic reconstruction, machine learning (neural equilibrium surrogates, transformer-based disruption prediction), and a Streamlit-based interactive dashboard that serves as a digital twin control room.
+The codebase encompasses approximately 47 Python source modules (~12,000 lines) and 60+ Rust source files (~8,500 lines), organised into clearly delineated functional domains: core equilibrium physics, thermonuclear performance, nuclear wall interactions, engineering systems, plasma control (PID, MPC, optimal control, spiking neural networks), synthetic diagnostics with tomographic reconstruction, machine learning (neural equilibrium surrogates, transformer-based disruption prediction), and a Streamlit-based interactive dashboard that serves as a digital twin control room.
 
 This study provides a comprehensive technical analysis of what SCPN-Fusion-Core is, how it works at the algorithmic level, what it brings to the fusion simulation landscape, where the project currently stands, and what the realistic development trajectory looks like. We examine how the companion SC-NeuroCore project — a neuromorphic computing framework with stochastic bitstream encoding and Verilog HDL generation — can enhance fusion reactor control through hardware-accelerated spiking neural networks. We place the project in context against established fusion codes (EFIT, VMEC, JOREK, JINTRAC) and assess its position relative to both the public research ecosystem and the rapidly advancing private fusion industry.
 
@@ -84,7 +84,7 @@ The honest assessment is this: SCPN-Fusion-Core is not a replacement for product
 
 #### 2.1 The Energy Challenge
 
-Human civilization faces a fundamental energy transition. Global primary energy consumption exceeded 580 exajoules in 2024, with approximately 80% still derived from fossil fuels. The consequences — climate change, air pollution, geopolitical instability over resource access — are well-documented. Renewable energy sources (solar, wind) are growing rapidly but face fundamental challenges in energy density, storage, and grid stability. Nuclear fission provides reliable baseload power but carries public acceptance issues related to waste disposal and accident risk.
+Human civilisation faces a fundamental energy transition. Global primary energy consumption exceeded 580 exajoules in 2024, with approximately 80% still derived from fossil fuels. The consequences — climate change, air pollution, geopolitical instability over resource access — are well-documented. Renewable energy sources (solar, wind) are growing rapidly but face fundamental challenges in energy density, storage, and grid stability. Nuclear fission provides reliable baseload power but carries public acceptance issues related to waste disposal and accident risk.
 
 Fusion energy — the process that powers the Sun and all main-sequence stars — offers a qualitatively different solution. A deuterium-tritium (D-T) fusion reaction releases 17.6 MeV per event, approximately four million times more energy per kilogram than coal combustion and four times more than uranium fission. The fuel supply is effectively inexhaustible: deuterium can be extracted from seawater (1 in 6,500 hydrogen atoms is deuterium, yielding approximately 10^15 kg accessible in Earth's oceans), and tritium can be bred from lithium in the reactor blanket. There is no long-lived radioactive waste — the primary activation products (from neutron bombardment of structural materials) decay to safe levels within approximately 100 years, compared to the hundreds of thousands of years required for fission waste. There is no possibility of a runaway chain reaction, as the plasma conditions required for fusion are inherently self-limiting.
 
@@ -120,11 +120,11 @@ The Grad-Shafranov equation was derived independently by Harold Grad and Hanan R
 
 ##### 2.2.2 Key Tokamak Parameters
 
-The performance of a tokamak is characterized by several dimensionless parameters:
+The performance of a tokamak is characterised by several dimensionless parameters:
 
 **Safety Factor q**: The ratio of toroidal to poloidal field-line windings. The safety factor varies across the plasma cross-section, with q at the magnetic axis (q₀) typically near 1 and q at the plasma edge (q₉₅, measured at the 95% flux surface) typically 3-5. If q drops below rational values (1, 3/2, 2), the plasma becomes susceptible to MHD instabilities: q₀ < 1 triggers sawtooth crashes, q₉₅ < 2 triggers external kink modes, and rational surfaces in between host tearing modes that can grow into disruptions.
 
-**Beta (β)**: The ratio of plasma kinetic pressure to magnetic pressure: β = 2μ₀⟨p⟩/B² . This measures the efficiency of magnetic confinement — higher β means more plasma pressure contained per unit of magnetic field energy. ITER targets β_N ≈ 1.8 (where β_N is the normalized beta, β_N = β(%)·a·B/I_p). The Troyon limit sets the maximum achievable β_N ≈ 2.8-3.5 before ideal MHD instabilities develop.
+**Beta (β)**: The ratio of plasma kinetic pressure to magnetic pressure: β = 2μ₀⟨p⟩/B² . This measures the efficiency of magnetic confinement — higher β means more plasma pressure contained per unit of magnetic field energy. ITER targets β_N ≈ 1.8 (where β_N is the normalised beta, β_N = β(%)·a·B/I_p). The Troyon limit sets the maximum achievable β_N ≈ 2.8-3.5 before ideal MHD instabilities develop.
 
 **Plasma Current I_p**: The current flowing toroidally through the plasma, measured in megaamperes (MA). ITER targets 15 MA. Higher current improves confinement (through increased poloidal field and reduced q₉₅) but increases disruption risk and the stored magnetic energy released during disruptions.
 
@@ -161,14 +161,14 @@ Designing, building, and operating a fusion reactor requires extensive computati
 
 - **MHD Equilibrium**: Computing the self-consistent magnetic geometry (Grad-Shafranov equation). Required before any other analysis can proceed.
 - **Transport**: Modelling the radial diffusion of heat, particles, and momentum across flux surfaces. Anomalous transport due to plasma turbulence dominates over classical (collisional) transport by factors of 10-100.
-- **Stability**: Analyzing whether the equilibrium is stable against perturbations — ideal MHD modes (kinks, ballooning), resistive modes (tearing, neoclassical tearing), and edge-localized modes (ELMs).
+- **Stability**: Analysing whether the equilibrium is stable against perturbations — ideal MHD modes (kinks, ballooning), resistive modes (tearing, neoclassical tearing), and edge-localised modes (ELMs).
 - **Heating and Current Drive**: Modelling the deposition profiles of neutral beam injection (NBI), electron cyclotron resonance heating (ECRH), and ion cyclotron resonance heating (ICRH).
 - **Nuclear Engineering**: Neutron transport through the blanket and first wall, tritium breeding, material damage (displacements per atom — DPA), and activation.
 - **Plasma-Wall Interaction**: Erosion, redeposition, and impurity transport from the divertor and first wall surfaces.
 - **Control Systems**: Real-time feedback control of plasma position, shape, current profile, and disruption avoidance.
 - **Plant Engineering**: Balance of plant modelling including power conversion, cryogenics, vacuum systems, and net electricity output.
 
-No single code addresses all of these domains. The standard approach in the fusion community is to use a suite of specialized codes — EFIT for equilibrium reconstruction, ASTRA or JINTRAC for integrated transport, JOREK for nonlinear MHD, GENE for gyrokinetic turbulence, OpenMC for neutronics — with data passed between them through file-based interfaces or coupling frameworks. This fragmentation creates significant overhead in workflow management, data format conversion, and consistency verification.
+No single code addresses all of these domains. The standard approach in the fusion community is to use a suite of specialised codes — EFIT for equilibrium reconstruction, ASTRA or JINTRAC for integrated transport, JOREK for nonlinear MHD, GENE for gyrokinetic turbulence, OpenMC for neutronics — with data passed between them through file-based interfaces or coupling frameworks. This fragmentation creates significant overhead in workflow management, data format conversion, and consistency verification.
 
 SCPN-Fusion-Core addresses this fragmentation by implementing simplified but physically representative models across all major domains within a single, coherent codebase, enabling end-to-end simulation from equilibrium to grid output in a unified computational pipeline.
 
@@ -178,25 +178,25 @@ SCPN-Fusion-Core addresses this fragmentation by implementing simplified but phy
 
 #### 3.1 What is SCPN?
 
-The Self-Consistent Phenomenological Network (SCPN) is a theoretical and computational framework developed by Sotek that organizes physical, biological, and information-theoretic phenomena into a hierarchical 16-layer structure. Each layer is characterized by a phase oscillator governed by the Unified Phase Dynamics Equation (UPDE):
+The Self-Consistent Phenomenological Network (SCPN) is a theoretical and computational framework developed by Sotek that organises physical, biological, and information-theoretic phenomena into a hierarchical 16-layer structure. Each layer is characterised by a phase oscillator governed by the Unified Phase Dynamics Equation (UPDE):
 
 ```text
 dΘ_n/dt = Ω_n + Σ_m K_nm sin(Θ_m - Θ_n) + F_n cos(Θ_n) + η_n(t)
 ```
 
-where Θ_n is the phase of layer n, Ω_n is its natural frequency, K_nm is the coupling matrix between layers, F_n is an external forcing amplitude, and η_n(t) is a stochastic noise term. This is a generalized Kuramoto model with noise and forcing, extended to 16 coupled oscillators.
+where Θ_n is the phase of layer n, Ω_n is its natural frequency, K_nm is the coupling matrix between layers, F_n is an external forcing amplitude, and η_n(t) is a stochastic noise term. This is a generalised Kuramoto model with noise and forcing, extended to 16 coupled oscillators.
 
-The 16 layers span from fundamental physics (Layer 1: quantum field substrate) through biological systems (Layers 3-6: molecular, cellular, neural) to information-theoretic constructs (Layers 7-10: symbolic, memory, boundaries) and higher-order organizational principles (Layers 11-16: consciousness, ecosystem, planetary, cosmic). Each layer has specific natural frequencies, coupling strengths, and associated observables defined in a parameter catalogue containing 36,569 parameters.
+The 16 layers span from fundamental physics (Layer 1: quantum field substrate) through biological systems (Layers 3-6: molecular, cellular, neural) to information-theoretic constructs (Layers 7-10: symbolic, memory, boundaries) and higher-order organisational principles (Layers 11-16: consciousness, ecosystem, planetary, cosmic). Each layer has specific natural frequencies, coupling strengths, and associated observables defined in a parameter catalogue containing 36,569 parameters.
 
 #### 3.2 SCPN-Fusion-Core's Relationship to the Framework
 
 SCPN-Fusion-Core represents the application of SCPN's computational methodology to the specific domain of fusion energy. While the broader SCPN framework concerns itself with consciousness modelling and multi-scale phenomenology, SCPN-Fusion-Core is focused entirely on practical plasma physics simulation. The connection is primarily architectural and philosophical:
 
-1. **Self-Consistency**: Like the SCPN framework, SCPN-Fusion-Core emphasizes self-consistent coupling between physics modules. The equilibrium solver informs the transport solver, which updates pressure profiles that feed back into the equilibrium — a Picard iteration at the system level.
+1. **Self-Consistency**: Like the SCPN framework, SCPN-Fusion-Core emphasises self-consistent coupling between physics modules. The equilibrium solver informs the transport solver, which updates pressure profiles that feed back into the equilibrium — a Picard iteration at the system level.
 
 2. **Modular Hierarchy**: The layered architecture of SCPN maps to the layered simulation pipeline: equilibrium → profiles → thermodynamics → nuclear → control → plant.
 
-3. **Phase Dynamics**: The Kuramoto-type oscillator formalism used in SCPN's UPDE has a direct physical analogue in plasma physics: the phase dynamics of tearing mode magnetic islands, sawtooth oscillations, and edge-localized modes are all fundamentally oscillatory phenomena amenable to coupled-oscillator modelling.
+3. **Phase Dynamics**: The Kuramoto-type oscillator formalism used in SCPN's UPDE has a direct physical analogue in plasma physics: the phase dynamics of tearing mode magnetic islands, sawtooth oscillations, and edge-localised modes are all fundamentally oscillatory phenomena amenable to coupled-oscillator modelling.
 
 4. **Bridge Modules**: SCPN-Fusion-Core includes the Director Interface supervisory bridge that connects the fusion simulation to the broader SCPN ecosystem, enabling the plasma state to modulate SCPN layer parameters and vice versa.
 
@@ -220,7 +220,7 @@ The fusion module stands as the most physics-grounded component of this ecosyste
 
 **EFIT (Equilibrium Fitting)**: The industry-standard equilibrium reconstruction code, developed at General Atomics in the 1980s. EFIT solves the Grad-Shafranov equation as a constraint-satisfaction problem, fitting magnetic measurements from external sensors to determine the internal flux distribution. It runs routinely between plasma shots (inter-shot analysis) and in some cases in real-time (rt-EFIT) for plasma control. EFIT has been validated against decades of experimental data from DIII-D, JET, EAST, KSTAR, and other tokamaks. It is written primarily in Fortran.
 
-**VMEC/VMEC++ (Variational Moments Equilibrium Code)**: Originally developed by Steve Hirshman at ORNL in the 1980s for stellarator optimisation, VMEC solves the 3D MHD equilibrium by minimizing the total energy functional. VMEC++ was recently open-sourced by Proxima Fusion (a European stellarator startup), bringing modern C++ performance and maintainability to this venerable algorithm.
+**VMEC/VMEC++ (Variational Moments Equilibrium Code)**: Originally developed by Steve Hirshman at ORNL in the 1980s for stellarator optimisation, VMEC solves the 3D MHD equilibrium by minimising the total energy functional. VMEC++ was recently open-sourced by Proxima Fusion (a European stellarator startup), bringing modern C++ performance and maintainability to this venerable algorithm.
 
 **HELENA/CHEASE**: European codes for high-resolution fixed-boundary equilibrium computation. HELENA is used extensively within the JINTRAC integrated modelling suite.
 
@@ -234,7 +234,7 @@ The fusion module stands as the most physics-grounded component of this ecosyste
 
 **TRANSP**: Developed at Princeton Plasma Physics Laboratory (PPPL), TRANSP is a time-dependent analysis code used for power balance studies and beam deposition calculations. It has been the workhorse code for TFTR, NSTX, and DIII-D shot analysis.
 
-**WDMApp (Whole Device Model Application)**: A US Department of Energy Exascale Computing Project initiative to create a comprehensive whole-device model coupling XGC (edge gyrokinetics), GENE (core gyrokinetics), M3D-C1 (extended MHD), and HALO (halo current modelling). WDMApp targets exascale supercomputers and represents the bleeding edge of coupled multiphysics fusion simulation.
+**WDMApp (Whole Device Model Application)**: A US Department of Energy Exascale Computing Project initiative to create a whole-device model coupling XGC (edge gyrokinetics), GENE (core gyrokinetics), M3D-C1 (extended MHD), and HALO (halo current modelling). WDMApp targets exascale supercomputers and represents the bleeding edge of coupled multiphysics fusion simulation.
 
 #### 4.3 MHD and Stability
 
@@ -270,7 +270,7 @@ The application of machine learning to fusion plasma physics has accelerated dra
 
 **Transport Surrogates**: QLKNN, mentioned above, is the most prominent example. Other groups have explored Fourier Neural Operators (FNOs) and Physics-Informed Neural Networks (PINNs) for turbulent transport modelling.
 
-**Digital Twins**: CFS partnered with NVIDIA and Siemens in January 2026 to develop a digital twin for SPARC using NVIDIA Omniverse. General Atomics demonstrated a digital twin for DIII-D in NVIDIA Omniverse earlier in 2025. These platforms combine physics simulation with 3D visualization and real-time data streaming for remote operation and scenario planning.
+**Digital Twins**: CFS partnered with NVIDIA and Siemens in January 2026 to develop a digital twin for SPARC using NVIDIA Omniverse. General Atomics demonstrated a digital twin for DIII-D in NVIDIA Omniverse earlier in 2025. These platforms combine physics simulation with 3D visualisation and real-time data streaming for remote operation and scenario planning.
 
 #### 4.7 The Gap SCPN-Fusion-Core Addresses
 
@@ -280,7 +280,7 @@ The established codes described above are powerful but suffer from several pract
 
 2. **Fragmented Workflows**: The standard approach requires coupling multiple independent codes through file-based interfaces, with significant manual effort in data format conversion and consistency checking.
 
-3. **Accessibility Barrier**: Running EFIT, JOREK, or GENE typically requires institutional access, specialized HPC resources, and significant domain expertise in code configuration.
+3. **Accessibility Barrier**: Running EFIT, JOREK, or GENE typically requires institutional access, specialised HPC resources, and significant domain expertise in code configuration.
 
 4. **Control System Disconnect**: Physics simulation codes and control system codes often exist in separate ecosystems with different languages, data formats, and runtime models.
 
@@ -296,7 +296,7 @@ Beyond the technical gaps, the fusion simulation community faces a software engi
 
 **The Coupling Problem**: Running a complete ITER scenario requires coupling HELENA (equilibrium), JETTO (transport), SANCO (impurities), PENCIL (NBI), GRAY (ECRH), EUROPED (pedestal), and IMAS (data management). Each code has its own input format, output format, namelist conventions, and runtime environment. The coupling is achieved through a combination of Fortran CALL interfaces, file-based data exchange, and Python workflow scripts. A single run of JINTRAC requires configuring parameters across approximately 15 separate input files.
 
-**The Reproducibility Problem**: Despite initiatives like IMAS and the Integrated Modelling Expert Group (IMEG), reproducing a published JINTRAC or TRANSP result remains challenging. Code versions, compiler flags, input parameter sets, and machine-specific patches all affect the output. The fusion community has been slower than other scientific disciplines to adopt practices like version control, continuous integration, and containerized deployment.
+**The Reproducibility Problem**: Despite initiatives like IMAS and the Integrated Modelling Expert Group (IMEG), reproducing a published JINTRAC or TRANSP result remains challenging. Code versions, compiler flags, input parameter sets, and machine-specific patches all affect the output. The fusion community has been slower than other scientific disciplines to adopt practices like version control, continuous integration, and containerised deployment.
 
 **The Talent Pipeline Problem**: The next generation of fusion physicists is trained in Python, Julia, and modern C++. Asking them to work in Fortran 77 codebases with minimal testing and documentation is an increasingly difficult sell, particularly when they could work at tech companies with modern toolchains and development practices.
 
@@ -314,11 +314,11 @@ The digital twin paradigm demands:
 2. **Predictive transport modelling** (seconds-ahead prediction of temperature and density evolution)
 3. **Stability monitoring** (continuous assessment of tearing mode, ballooning, and VDE risk)
 4. **Control optimisation** (MPC or RL-based optimal trajectory planning)
-5. **Visualization** (3D rendering of plasma state for human operators)
+5. **Visualisation** (3D rendering of plasma state for human operators)
 
-CFS's January 2026 partnership with NVIDIA and Siemens to build a SPARC digital twin using NVIDIA Omniverse signals that this paradigm shift is underway in the private sector. General Atomics demonstrated a DIII-D digital twin in Omniverse in 2025, showing real-time 3D visualization of plasma shape, temperature, and stability metrics.
+CFS's January 2026 partnership with NVIDIA and Siemens to build a SPARC digital twin using NVIDIA Omniverse signals that this paradigm shift is underway in the private sector. General Atomics demonstrated a DIII-D digital twin in Omniverse in 2025, showing real-time 3D visualisation of plasma shape, temperature, and stability metrics.
 
-SCPN-Fusion-Core's architecture — with its Rust real-time solver, integrated physics pipeline, ML surrogates, and Streamlit visualization — is naturally aligned with the digital twin paradigm. The challenge is achieving the physics fidelity and performance required for production deployment.
+SCPN-Fusion-Core's architecture — with its Rust real-time solver, integrated physics pipeline, ML surrogates, and Streamlit visualisation — is naturally aligned with the digital twin paradigm. The challenge is achieving the physics fidelity and performance required for production deployment.
 
 #### 4.10 Emerging Computational Technologies
 
@@ -443,9 +443,9 @@ The JSON configuration approach has several advantages over the traditional Fort
 3. **Programmatic generation**: Python and Rust can trivially generate JSON for parametric scans, without the quoting and formatting issues that plague namelist manipulation
 4. **Nesting**: Complex configurations (e.g., coil arrays with per-coil parameters) map naturally to JSON's nested structure, unlike flat namelists
 
-**Visualization-First**: Every simulation module includes integrated matplotlib visualization. The Streamlit dashboard provides an interactive control room where users can adjust parameters and see results in real time. This emphasis on visual output distinguishes SCPN-Fusion-Core from traditional command-line fusion codes.
+**Visualisation-First**: Every simulation module includes integrated matplotlib visualisation. The Streamlit dashboard provides an interactive control room where users can adjust parameters and see results in real time. This emphasis on visual output distinguishes SCPN-Fusion-Core from traditional command-line fusion codes.
 
-The visualization-first philosophy serves a strategic purpose beyond aesthetics: it makes the physics immediately accessible to non-specialists. A student encountering the Grad-Shafranov equation for the first time can adjust the plasma current slider and see the flux surfaces reshape in real time — developing physical intuition that no amount of reading equations can provide.
+The visualisation-first philosophy serves a strategic purpose beyond aesthetics: it makes the physics immediately accessible to non-specialists. A student encountering the Grad-Shafranov equation for the first time can adjust the plasma current slider and see the flux surfaces reshape in real time — developing physical intuition that no amount of reading equations can provide.
 
 **Testing as Documentation**: The 172 Rust tests and the cross-validation between Python and Rust implementations serve as executable documentation. Each test encodes a specific physics expectation — "the X-point must exist below the magnetic axis for positive triangularity," "the SOR solver must converge to a residual below 10⁻⁶ in fewer than 50,000 iterations," "the fusion power must be positive for ITER-like parameters." These tests make the physics assumptions explicit and verifiable.
 
@@ -498,7 +498,7 @@ JSON Config → FusionKernel.solve_equilibrium()
                 └─→ P_net       : Net to grid (MWe)
 ```
 
-Each stage produces a well-defined output structure that is consumed by the next stage. The interfaces are pure data — no shared mutable state, no global variables, no side effects. This makes the pipeline easy to test, easy to parallelize (each stage can run on a different thread), and easy to replace individual components with higher-fidelity implementations.
+Each stage produces a well-defined output structure that is consumed by the next stage. The interfaces are pure data — no shared mutable state, no global variables, no side effects. This makes the pipeline easy to test, easy to parallelise (each stage can run on a different thread), and easy to replace individual components with higher-fidelity implementations.
 
 #### 5.4 Module Inventory
 
@@ -538,7 +538,7 @@ The complete source tree contains the following modules:
 **Diagnostics (3 modules)**:
 
 - `synthetic_sensors.py` — Magnetic probes and bolometers
-- `tomography.py` — Tikhonov-regularized tomographic reconstruction
+- `tomography.py` — Tikhonov-regularised tomographic reconstruction
 - `run_diagnostics.py` — Demonstration pipeline (63 lines)
 
 **ML (1 module)**:
@@ -622,7 +622,7 @@ The ITER-Like-Demo configuration includes seven coils:
 J_seed = exp(-((R - R_center)² + (Z - Z_center)²) / (2σ²))
 ```
 
-with σ = 1.0 m. This seed is normalized to match the target plasma current (15.0 MA for ITER-like operation).
+with σ = 1.0 m. This seed is normalised to match the target plasma current (15.0 MA for ITER-like operation).
 
 **Picard Iteration**: The main solver loop alternates between:
 
@@ -641,9 +641,9 @@ with σ = 1.0 m. This seed is normalized to match the target plasma current (15.
    J_φ = β_mix · R · profile + (1 - β_mix) · (1/μ₀R) · profile
    ```
 
-   The total current is renormalized to match I_target.
+   The total current is renormalised to match I_target.
 
-3. **Elliptic Solve**: A Jacobi iteration on the discretized Poisson equation:
+3. **Elliptic Solve**: A Jacobi iteration on the discretised Poisson equation:
 
    ```text
    Ψ_new[i,j] = 0.25 · (Ψ[i-1,j] + Ψ[i+1,j] + Ψ[i,j-1] + Ψ[i,j+1] - dR² · Source[i,j])
@@ -685,7 +685,7 @@ This grid-search approach is simpler than Newton-Raphson refinement (which would
 
 A known limitation is that the finite grid resolution can miss X-points that fall between grid nodes, particularly for plasmas with multiple X-points (double-null configurations) or X-points close to the computational boundary. Production codes like EFIT use a two-step approach: grid search for initial location followed by Newton-Raphson refinement on a bilinear interpolation of Ψ and its derivatives.
 
-The X-point location (R_x, Z_x) and flux value Ψ_x define the Last Closed Flux Surface (LCFS), which is the effective plasma boundary for all profile calculations. The normalized flux coordinate:
+The X-point location (R_x, Z_x) and flux value Ψ_x define the Last Closed Flux Surface (LCFS), which is the effective plasma boundary for all profile calculations. The normalised flux coordinate:
 
 ```text
 Ψ_norm = (Ψ - Ψ_axis) / (Ψ_x - Ψ_axis)
@@ -735,7 +735,7 @@ For comparison, Successive Over-Relaxation (SOR) with optimal relaxation paramet
 
 For N = 128, ρ_SOR ≈ 0.951, requiring approximately 276 iterations for the same 10⁻⁶ reduction — a factor of 166× improvement. Geometric multigrid achieves O(N) convergence (approximately 5-10 V-cycles for machine precision), which would provide an additional order-of-magnitude speedup.
 
-The first-order finite-difference discretization introduces a truncation error of O(dR²) = O((8/128)²) ≈ O(4×10⁻³). This means the equilibrium solution has approximately 0.4% error relative to the exact solution of the Grad-Shafranov equation. For the ITER-Like-Demo configuration, this translates to uncertainties of approximately:
+The first-order finite-difference discretisation introduces a truncation error of O(dR²) = O((8/128)²) ≈ O(4×10⁻³). This means the equilibrium solution has approximately 0.4% error relative to the exact solution of the Grad-Shafranov equation. For the ITER-Like-Demo configuration, this translates to uncertainties of approximately:
 
 - Magnetic axis position: ±3-5 cm
 - X-point position: ±5-8 cm
@@ -749,7 +749,7 @@ These uncertainties are acceptable for educational and prototyping purposes but 
 The `FusionKernel` class includes an HPC bridge (`hpc_bridge.py`) that optionally offloads the Jacobi iteration to a C++ shared library via ctypes. When available, the C++ solver performs 50-100 inner Jacobi iterations per Picard step, significantly reducing the per-step wall-clock cost through:
 
 - Elimination of Python loop overhead (the inner Jacobi loop over N×N grid points)
-- Potential use of SIMD vectorization (AVX2/AVX-512) for the stencil updates
+- Potential use of SIMD vectorisation (AVX2/AVX-512) for the stencil updates
 - Cache-optimal memory access patterns (row-major layout matching C array ordering)
 
 The boundary conditions are re-applied in Python after each C++ call, ensuring that the vacuum field values remain enforced on the computational domain edges.
@@ -801,15 +801,15 @@ The reaction produces 17.6 MeV per event, divided into a 3.5 MeV alpha particle 
 
 The D-T reaction has the lowest ignition temperature (approximately 4.4 keV, or 50 million kelvin) of any fusion reaction because the strong nuclear force has a resonance at the D-T centre-of-mass energy that greatly enhances the cross-section. This resonance occurs through the formation of an intermediate ⁵He compound nucleus at approximately 64 keV, but the quantum tunneling probability through the Coulomb barrier becomes significant at much lower energies due to the Gamow factor.
 
-##### 7.2.2 The Bosch-Hale Parametrization
+##### 7.2.2 The Bosch-Hale Parametrisation
 
-The fusion cross-section σ(E) as a function of centre-of-mass energy E, averaged over a Maxwellian velocity distribution at temperature T, gives the Maxwellian-averaged reaction rate ⟨σv⟩(T). SCPN-Fusion-Core uses the NRL Plasma Formulary approximation to the Bosch-Hale (1992) parametrization:
+The fusion cross-section σ(E) as a function of centre-of-mass energy E, averaged over a Maxwellian velocity distribution at temperature T, gives the Maxwellian-averaged reaction rate ⟨σv⟩(T). SCPN-Fusion-Core uses the NRL Plasma Formulary approximation to the Bosch-Hale (1992) parametrisation:
 
 ```text
 <σv> = 3.68 × 10⁻¹⁸ / T^(2/3) · exp(-19.94 / T^(1/3))   [m³/s]
 ```
 
-where T is the ion temperature in keV. This parametrization captures the Gamow-peak physics: the T^(-2/3) prefactor comes from the thermal velocity distribution, while the exp(-C/T^(1/3)) term represents the quantum tunneling probability through the Coulomb barrier (the Gamow penetration factor).
+where T is the ion temperature in keV. This parametrisation captures the Gamow-peak physics: the T^(-2/3) prefactor comes from the thermal velocity distribution, while the exp(-C/T^(1/3)) term represents the quantum tunneling probability through the Coulomb barrier (the Gamow penetration factor).
 
 Key values of the D-T reaction rate:
 
@@ -823,13 +823,13 @@ Key values of the D-T reaction rate:
 | 30.0 | 6.8 × 10⁻²² | High-performance regime |
 | 65.0 | 8.8 × 10⁻²² | Absolute maximum of ⟨σv⟩ |
 
-The parametrization is valid for T < 100 keV, covering the entire operational range of interest for tokamak D-T plasmas. Note that the function peaks at approximately T ≈ 65 keV, but practical tokamak operation occurs at T ≈ 15-25 keV. This is because the Lawson criterion involves the product n²⟨σv⟩, and maintaining higher temperatures requires proportionally more heating power, so the optimal operating point balances reaction rate against confinement loss.
+The parametrisation is valid for T < 100 keV, covering the entire operational range of interest for tokamak D-T plasmas. Note that the function peaks at approximately T ≈ 65 keV, but practical tokamak operation occurs at T ≈ 15-25 keV. This is because the Lawson criterion involves the product n²⟨σv⟩, and maintaining higher temperatures requires proportionally more heating power, so the optimal operating point balances reaction rate against confinement loss.
 
-The full Bosch-Hale parametrization (which SCPN-Fusion-Core does not implement) provides accuracy to within 1% over the range 0.2-100 keV by using a Padé approximant form with 7 fitted coefficients. The NRL approximation used here is accurate to approximately 10-20% across the relevant temperature range, which is acceptable given the larger uncertainties in the profile construction.
+The full Bosch-Hale parametrisation (which SCPN-Fusion-Core does not implement) provides accuracy to within 1% over the range 0.2-100 keV by using a Padé approximant form with 7 fitted coefficients. The NRL approximation used here is accurate to approximately 10-20% across the relevant temperature range, which is acceptable given the larger uncertainties in the profile construction.
 
 #### 7.3 Profile Construction
 
-The burn physics module constructs temperature and density profiles on flux surfaces using the normalized poloidal flux coordinate Ψ_norm ∈ [0, 1]:
+The burn physics module constructs temperature and density profiles on flux surfaces using the normalised poloidal flux coordinate Ψ_norm ∈ [0, 1]:
 
 ```text
 n(Ψ_norm) = n_peak · (1 - Ψ_norm²)^α_n     [density profile, α_n = 0.5]
@@ -877,7 +877,7 @@ where the factor 2πR accounts for the toroidal volume element (the plasma exten
 P_total = Σ_i Σ_j  P_fus[i,j] · 2π · R[j] · dR · dZ
 ```
 
-This integration is performed only over the plasma region (Ψ_norm < 1.0), with the mask derived from the equilibrium solution. The fusion power is a global scalar that characterizes the reactor's thermonuclear performance and serves as the input to both the nuclear engineering module (neutron source strength) and the balance-of-plant module (thermal power available for electricity generation).
+This integration is performed only over the plasma region (Ψ_norm < 1.0), with the mask derived from the equilibrium solution. The fusion power is a global scalar that characterises the reactor's thermonuclear performance and serves as the input to both the nuclear engineering module (neutron source strength) and the balance-of-plant module (thermal power available for electricity generation).
 
 For the ITER design parameters (n_peak = 10²⁰ m⁻³, T_peak = 20 keV, V ≈ 840 m³), the expected fusion power is approximately 500 MW, corresponding to Q = 10 with 50 MW of auxiliary heating.
 
@@ -991,7 +991,7 @@ Z_wall(θ) = κ · a · sin(θ)
 
 with R₀ = 5.0 m (geometric centre), a = 3.0 m (wall minor radius, larger than plasma minor radius to provide clearance), κ = 1.9 (elongation), and δ = 0.4 (triangularity). These are representative ITER-like shaping parameters. The D-shape (positive triangularity) is used because it improves MHD stability and provides space for the X-point divertor at the bottom.
 
-The wall is discretized into 200 segments for the ray-tracing calculation. Each segment has a position (R_wall, Z_wall), a length (arc length element), and an outward-pointing normal vector computed from finite differences on the parametric curve:
+The wall is discretised into 200 segments for the ray-tracing calculation. Each segment has a position (R_wall, Z_wall), a length (arc length element), and an outward-pointing normal vector computed from finite differences on the parametric curve:
 
 ```text
 normal_i = (-dZ, dR) / |(-dZ, dR)|
@@ -1005,7 +1005,7 @@ In reality, the first wall is not a smooth D-shaped surface but a complex assemb
 
 ##### 8.3.1 The Ash Problem
 
-Every D-T fusion reaction produces one ⁴He alpha particle. After depositing its 3.5 MeV of kinetic energy in the plasma through Coulomb collisions (the slowing-down process takes approximately 0.1-0.5 seconds), the alpha particle thermalizes and becomes a "warm" helium ion — still trapped in the plasma by the magnetic field but no longer carrying excess energy. This thermalized helium is called "ash" because, like the ash from a coal fire, it is the spent fuel product that must be removed to make room for fresh fuel.
+Every D-T fusion reaction produces one ⁴He alpha particle. After depositing its 3.5 MeV of kinetic energy in the plasma through Coulomb collisions (the slowing-down process takes approximately 0.1-0.5 seconds), the alpha particle thermalises and becomes a "warm" helium ion — still trapped in the plasma by the magnetic field but no longer carrying excess energy. This thermalised helium is called "ash" because, like the ash from a coal fire, it is the spent fuel product that must be removed to make room for fresh fuel.
 
 The ash problem is subtle but critical: helium has charge Z = 2, so each helium ion contributes twice as much to the electron density as a fuel ion. By the quasi-neutrality constraint (n_e = n_D + n_T + 2·n_He + Σ Z_j·n_j), increasing the helium fraction displaces fuel ions faster than a singly-charged impurity would. If the helium fraction f_He = n_He/n_e reaches approximately 10-15%, the fuel dilution reduces the fusion reaction rate sufficiently to extinguish the burn.
 
@@ -1033,7 +1033,7 @@ This creates a feedback loop: as n_He increases, n_fuel decreases, the fusion ra
 
 The simulation runs for 1000 seconds of burn time with two scenarios:
 
-**Good pumping (τ_He/τ_E = 5)**: The helium is efficiently removed through the divertor. The helium fraction stabilizes at approximately 3-5%, and the fusion power reaches a steady state. This requires effective divertor pumping — high-throughput cryopumps removing the helium exhaust from the divertor chamber.
+**Good pumping (τ_He/τ_E = 5)**: The helium is efficiently removed through the divertor. The helium fraction stabilises at approximately 3-5%, and the fusion power reaches a steady state. This requires effective divertor pumping — high-throughput cryopumps removing the helium exhaust from the divertor chamber.
 
 **Bad pumping (τ_He/τ_E = 15)**: The helium builds up faster than it can be removed. The helium fraction rises above 10%, fuel dilution progressively reduces fusion power, and eventually the burn collapses. This scenario represents a failure of the divertor pumping system and is one of the key risks for ITER operation.
 
@@ -1079,7 +1079,7 @@ These are realistic engineering constraints. ITER's first wall panels are design
 
 #### 9.1 The 1.5D Approach
 
-The `TransportSolver` class implements a 1.5D transport code — "1.5D" because it solves 1D radial diffusion equations on flux surfaces, but the mapping between the 1D coordinate (ρ = normalized minor radius) and the 2D (R, Z) plane is provided by the 2D equilibrium solution.
+The `TransportSolver` class implements a 1.5D transport code — "1.5D" because it solves 1D radial diffusion equations on flux surfaces, but the mapping between the 1D coordinate (ρ = normalised minor radius) and the 2D (R, Z) plane is provided by the 2D equilibrium solution.
 
 The 1.5D approximation is valid because, in a well-confined tokamak plasma, transport along magnetic field lines (parallel transport) is many orders of magnitude faster than transport across flux surfaces (perpendicular transport). The parallel thermal diffusivity is approximately χ_∥ ≈ 10⁸ - 10¹⁰ m²/s, while the perpendicular (cross-field) diffusivity is χ_⊥ ≈ 0.1 - 10 m²/s (turbulent). This anisotropy ratio of 10⁸-10¹⁰ means that each flux surface equilibrates nearly instantaneously — temperature and density are effectively constant on a flux surface, varying only in the radial direction. This justifies reducing the 2D transport problem to a set of 1D radial equations.
 
@@ -1099,9 +1099,9 @@ where χ_i is the ion thermal diffusivity, P_aux(ρ) is the auxiliary heating de
 
 **Density**: In the current implementation, the density profile is held fixed, which simplifies the solver but prevents modelling density pump-out, sawteeth-induced density crashes, and pellet injection transients.
 
-**Impurity Density**: Tungsten transport is modeled separately (see Section 9.4).
+**Impurity Density**: Tungsten transport is modelled separately (see Section 9.4).
 
-The diffusion equation is discretized on a uniform radial grid (ρ ∈ [0, 1], typically 100 points) using second-order central differences for the spatial derivative and explicit Euler time-stepping. The boundary conditions are: zero gradient at ρ = 0 (symmetry condition) and fixed temperature at ρ = 1 (edge temperature, typically T_edge = 0.1-1.0 keV).
+The diffusion equation is discretised on a uniform radial grid (ρ ∈ [0, 1], typically 100 points) using second-order central differences for the spatial derivative and explicit Euler time-stepping. The boundary conditions are: zero gradient at ρ = 0 (symmetry condition) and fixed temperature at ρ = 1 (edge temperature, typically T_edge = 0.1-1.0 keV).
 
 #### 9.3 Transport Model
 
@@ -1118,7 +1118,7 @@ chi_total = chi_base + chi_turb
 
 with chi_base = 0.5 m²/s (representing neoclassical transport below the threshold).
 
-The ITG mode becomes unstable when the normalized temperature gradient R/L_Ti = -(R₀/T_i)·dT_i/dρ exceeds a threshold of approximately 4-8 (depending on geometry, collisionality, and magnetic shear). Above this threshold, ITG-driven turbulent eddies rapidly transport heat radially, effectively clamping the gradient near the critical value — a phenomenon called "profile stiffness." This is why increasing core heating power raises core temperature only modestly: the steepened gradient triggers more turbulence that carries the extra heat outward.
+The ITG mode becomes unstable when the normalised temperature gradient R/L_Ti = -(R₀/T_i)·dT_i/dρ exceeds a threshold of approximately 4-8 (depending on geometry, collisionality, and magnetic shear). Above this threshold, ITG-driven turbulent eddies rapidly transport heat radially, effectively clamping the gradient near the critical value — a phenomenon called "profile stiffness." This is why increasing core heating power raises core temperature only modestly: the steepened gradient triggers more turbulence that carries the extra heat outward.
 
 Production integrated modelling codes use the QLKNN surrogate model, trained on 300,000+ nonlinear gyrokinetic GENE simulations. QLKNN provides gyrokinetic-quality turbulent diffusivities at microsecond computational cost. Replacing the critical gradient model with QLKNN would be the single most impactful physics improvement for SCPN-Fusion-Core's transport predictions.
 
@@ -1126,7 +1126,7 @@ Production integrated modelling codes use the QLKNN surrogate model, trained on 
 
 The critical gradient model captures only the ITG mode, but real tokamak transport is driven by a family of micro-instabilities, each dominant in different regions of the plasma and at different collisionality regimes. Understanding this landscape is essential for appreciating both what SCPN-Fusion-Core captures and what it misses.
 
-**Ion Temperature Gradient (ITG) Mode**: Driven by the radial gradient of ion temperature. The instability mechanism is analogous to the Rayleigh-Taylor instability in fluids: hot plasma on the outboard side (bad curvature region) of the tokamak is gravitationally unstable against interchange with cooler plasma at larger radius. The ITG mode generates turbulent eddies with radial correlation lengths of several ion gyroradii (ρ_i ≈ 3-5 mm in ITER) and propagates in the ion diamagnetic direction. The critical normalized gradient for ITG onset is R/L_Ti,crit ≈ 4-8, depending on the magnetic shear s = (r/q)(dq/dr), the electron-to-ion temperature ratio T_e/T_i, and the safety factor profile. The ITG mode is the dominant source of anomalous ion heat transport in tokamak cores and is the instability that SCPN-Fusion-Core's critical gradient model approximates. Gyrokinetic simulation of ITG turbulence (using codes like GENE, GS2, or GYRO) shows that the saturated heat flux takes the form χ_i ∝ (R/L_Ti - R/L_Ti,crit)^α with α ≈ 1.0-1.5, justifying the linear threshold model as a first approximation.
+**Ion Temperature Gradient (ITG) Mode**: Driven by the radial gradient of ion temperature. The instability mechanism is analogous to the Rayleigh-Taylor instability in fluids: hot plasma on the outboard side (bad curvature region) of the tokamak is gravitationally unstable against interchange with cooler plasma at larger radius. The ITG mode generates turbulent eddies with radial correlation lengths of several ion gyroradii (ρ_i ≈ 3-5 mm in ITER) and propagates in the ion diamagnetic direction. The critical normalised gradient for ITG onset is R/L_Ti,crit ≈ 4-8, depending on the magnetic shear s = (r/q)(dq/dr), the electron-to-ion temperature ratio T_e/T_i, and the safety factor profile. The ITG mode is the dominant source of anomalous ion heat transport in tokamak cores and is the instability that SCPN-Fusion-Core's critical gradient model approximates. Gyrokinetic simulation of ITG turbulence (using codes like GENE, GS2, or GYRO) shows that the saturated heat flux takes the form χ_i ∝ (R/L_Ti - R/L_Ti,crit)^α with α ≈ 1.0-1.5, justifying the linear threshold model as a first approximation.
 
 **Electron Temperature Gradient (ETG) Mode**: Analogous to ITG but driven by the electron temperature gradient, with much shorter wavelengths (k_⊥ρ_e ~ 1, corresponding to sub-millimeter scales). ETG modes produce electron heat transport through the formation of radially elongated "streamers" that can carry significant electron heat flux. For plasmas with dominant electron heating (ECRH-heated discharges, or future reactors where alpha heating goes primarily to electrons), ETG can be the dominant transport channel. The ETG critical gradient (R/L_Te,crit ≈ 5-10) is generally higher than the ITG critical gradient, meaning ETG-driven transport becomes significant only when the electron temperature gradient is very steep — as it is in the pedestal region of H-mode plasmas. SCPN-Fusion-Core does not model ETG separately; the single critical gradient model applied to the combined ion+electron temperature approximates the dominant ITG contribution but misses the electron channel entirely. This is a significant limitation for modelling electron-heated plasmas.
 
@@ -1140,7 +1140,7 @@ The interaction between these modes creates a complex transport landscape where 
 
 ##### 9.3.3 H-mode Transport Barrier
 
-An H-mode transport barrier is modeled by suppressing turbulence at the plasma edge (ρ > 0.9) when auxiliary heating exceeds 30 MW:
+An H-mode transport barrier is modelled by suppressing turbulence at the plasma edge (ρ > 0.9) when auxiliary heating exceeds 30 MW:
 
 ```python
 if P_aux > P_L_H_threshold and rho > 0.9:
@@ -1153,13 +1153,13 @@ The H-mode pedestal is the single most important feature for ITER's Q = 10 targe
 
 #### 9.4 Impurity Transport
 
-Tungsten (W, Z=74) is the primary divertor material for ITER. Physical sputtering erodes tungsten atoms that enter the plasma, ionize, and transport inward. Even concentrations above n_W/n_e > 10⁻⁵ cause significant radiative cooling.
+Tungsten (W, Z=74) is the primary divertor material for ITER. Physical sputtering erodes tungsten atoms that enter the plasma, ionise, and transport inward. Even concentrations above n_W/n_e > 10⁻⁵ cause significant radiative cooling.
 
 ```text
 ∂n_W/∂t = D_W · (1/ρ) ∂/∂ρ (ρ · ∂n_W/∂ρ) + S_edge(ρ)
 ```
 
-where D_W = 1.0 m²/s and S_edge is a localized source at ρ ≈ 0.95-1.0. The radiation power loss P_rad_W = n_e · n_W · L_W(T_e) peaks near T_e ≈ 2 keV — coincidentally near the ITER pedestal temperature, making the pedestal particularly susceptible to tungsten-induced radiative collapse.
+where D_W = 1.0 m²/s and S_edge is a localised source at ρ ≈ 0.95-1.0. The radiation power loss P_rad_W = n_e · n_W · L_W(T_e) peaks near T_e ≈ 2 keV — coincidentally near the ITER pedestal temperature, making the pedestal particularly susceptible to tungsten-induced radiative collapse.
 
 The simulation demonstrates the "impurity radiation catastrophe" — if inward diffusion concentrates tungsten in the hot core faster than it can be flushed outward, radiation losses exceed heating, the core cools, and a thermal instability develops toward disruption.
 
@@ -1282,9 +1282,9 @@ The B matrix is computed by systematic perturbation:
 B[j, k] = (x_j(I_k + δI) - x_j(I_k - δI)) / (2·δI)
 ```
 
-where δI = 1 A is the perturbation amplitude. This central-difference approximation provides O(δI²) accuracy in the linearized response. For each of the 7 coils, the equilibrium is solved twice (positive and negative perturbation), giving 14 equilibrium solves to populate the complete B matrix.
+where δI = 1 A is the perturbation amplitude. This central-difference approximation provides O(δI²) accuracy in the linearised response. For each of the 7 coils, the equilibrium is solved twice (positive and negative perturbation), giving 14 equilibrium solves to populate the complete B matrix.
 
-The linearized discrete-time model is then:
+The linearised discrete-time model is then:
 
 ```text
 x_{k+1} = A · x_k + B · u_k + w_k
@@ -1294,7 +1294,7 @@ where A ≈ I (identity, assuming slow drift dynamics between control updates) a
 
 ##### 10.3.2 Quadratic Programming Formulation
 
-The MPC controller optimizes a sequence of future actions over a prediction horizon H = 10 steps by minimizing the cost function:
+The MPC controller optimises a sequence of future actions over a prediction horizon H = 10 steps by minimising the cost function:
 
 ```text
 min_{u_0,...,u_{H-1}} J = Σ_{k=0}^{H-1} [(x_k - x_ref)^T Q (x_k - x_ref) + u_k^T R u_k + Δu_k^T S Δu_k]
@@ -1302,9 +1302,9 @@ min_{u_0,...,u_{H-1}} J = Σ_{k=0}^{H-1} [(x_k - x_ref)^T Q (x_k - x_ref) + u_k^
 
 where:
 
-- **Q** is the state tracking weight matrix (penalizes position error)
-- **R** is the control effort weight (penalizes large coil currents — prevents damage and energy waste)
-- **S** is the control rate weight (penalizes rapid current changes — prevents eddy current heating in vessel structures)
+- **Q** is the state tracking weight matrix (penalises position error)
+- **R** is the control effort weight (penalises large coil currents — prevents damage and energy waste)
+- **S** is the control rate weight (penalises rapid current changes — prevents eddy current heating in vessel structures)
 - **Δu_k = u_k - u_{k-1}** is the control increment
 
 The SCPN-Fusion-Core implementation simplifies this to scalar weights (Q = I, R = λ·I) and uses gradient descent rather than a proper QP solver:
@@ -1321,7 +1321,7 @@ The controller applies only the first action u_0 of the optimal sequence, then r
 
 1. At each timestep, the controller receives the current state x_k (from the equilibrium solver or, in a real tokamak, from the real-time equilibrium reconstruction code)
 2. It predicts the state evolution over the next H steps using the linear model
-3. It computes the optimal control sequence that minimizes the cost function
+3. It computes the optimal control sequence that minimises the cost function
 4. It applies only u_0 and discards the rest
 5. At the next timestep, it receives the new state and re-plans from scratch
 
@@ -1342,7 +1342,7 @@ The SCPN-Fusion-Core MPC implementation is a simplified but architecturally corr
 | Profile control | No | Yes (T_e, n_e, q profiles) | Shape + position |
 | Nonlinear model | No (linear) | Yes (RAPTOR transport) | No (linear, gain-scheduled) |
 
-The key missing feature is constraint handling: in a real tokamak, the coil power supplies have finite voltage and current limits, the plasma boundary must remain within the vacuum vessel, and the plasma must satisfy stability constraints (β < β_N_max, q_95 > 2). Without explicit constraints, the SCPN MPC controller can request physically unrealizable coil currents. Adding a QP solver with constraint handling is the single most important improvement for making the MPC controller production-representative.
+The key missing feature is constraint handling: in a real tokamak, the coil power supplies have finite voltage and current limits, the plasma boundary must remain within the vacuum vessel, and the plasma must satisfy stability constraints (β < β_N_max, q_95 > 2). Without explicit constraints, the SCPN MPC controller can request physically unrealisable coil currents. Adding a QP solver with constraint handling is the single most important improvement for making the MPC controller production-representative.
 
 #### 10.4 Optimal Control (fusion_optimal_control.py)
 
@@ -1356,7 +1356,7 @@ The optimal control problem is formulated as:
 min_u ∫_0^T [L(x(t), u(t)) + λ^T (f(x,u) - ẋ)] dt + Φ(x(T))
 ```
 
-where L is the running cost (tracking error + control effort), f is the system dynamics (linearized equilibrium response), λ is the adjoint (costate) variable, and Φ is the terminal cost (penalizing final-state deviation).
+where L is the running cost (tracking error + control effort), f is the system dynamics (linearised equilibrium response), λ is the adjoint (costate) variable, and Φ is the terminal cost (penalising final-state deviation).
 
 The first-order necessary conditions yield a two-point boundary value problem:
 
@@ -1437,7 +1437,7 @@ B_pol(sensor_i) = √(B_R² + B_Z²)
 
 The sensors are placed at uniformly distributed angular positions around the vacuum vessel boundary, simulating the typical arrangement of the ITER magnetic diagnostic system, which includes approximately 1700 magnetic sensors of various types (Rogowski coils, flux loops, Hall probes, and diamagnetic loops).
 
-Gaussian noise (σ/signal ≈ 1-5%) is added to simulate measurement uncertainty from electromagnetic interference, cable resistance drift, and ADC quantization. This noise level is representative of modern tokamak magnetic diagnostics, which achieve absolute accuracy of approximately 0.1-1% of full scale.
+Gaussian noise (σ/signal ≈ 1-5%) is added to simulate measurement uncertainty from electromagnetic interference, cable resistance drift, and ADC quantisation. This noise level is representative of modern tokamak magnetic diagnostics, which achieve absolute accuracy of approximately 0.1-1% of full scale.
 
 **Flux Loops**: Toroidally-wound loops that measure the total poloidal flux at specific positions. The synthetic measurement is simply Ψ(R_loop, Z_loop) from the equilibrium solution. Flux loops provide the integral constraint on the total magnetic flux that is critical for equilibrium reconstruction accuracy.
 
@@ -1461,7 +1461,7 @@ In a real tokamak, bolometer arrays are the primary diagnostic for measuring the
 
 ##### 11.2.1 The Inverse Problem
 
-The `PlasmaTomography` class implements tomographic inversion — the problem of reconstructing a 2D emission profile from a set of 1D line-integrated measurements. This is fundamentally an ill-posed inverse problem: the number of pixels (N × N ≈ 10,000) typically exceeds the number of measurement chords (40-100), so the system is underdetermined and requires regularization for a stable solution.
+The `PlasmaTomography` class implements tomographic inversion — the problem of reconstructing a 2D emission profile from a set of 1D line-integrated measurements. This is fundamentally an ill-posed inverse problem: the number of pixels (N × N ≈ 10,000) typically exceeds the number of measurement chords (40-100), so the system is underdetermined and requires regularisation for a stable solution.
 
 The forward model is a linear mapping:
 
@@ -1478,9 +1478,9 @@ where:
 
 The geometry matrix G is computed once during setup: for each chord-pixel pair (i, j), G_ij is the length of chord i's intersection with pixel j. This is a purely geometric calculation that depends only on the chord and pixel positions, not on the plasma state.
 
-##### 11.2.2 Tikhonov-Regularized NNLS
+##### 11.2.2 Tikhonov-Regularised NNLS
 
-The inverse problem is solved using Tikhonov-regularized Non-Negative Least Squares:
+The inverse problem is solved using Tikhonov-regularised Non-Negative Least Squares:
 
 ```text
 min_x ||G·x - y||² + λ² ||L·x||²   subject to x ≥ 0
@@ -1488,11 +1488,11 @@ min_x ||G·x - y||² + λ² ||L·x||²   subject to x ≥ 0
 
 where:
 
-- L is the discrete Laplacian regularization matrix (enforcing smoothness)
-- λ is the regularization parameter balancing data fidelity vs. smoothness
+- L is the discrete Laplacian regularisation matrix (enforcing smoothness)
+- λ is the regularisation parameter balancing data fidelity vs. smoothness
 - x ≥ 0 is the non-negativity constraint (emission cannot be negative)
 
-The implementation reformulates this as a standard NNLS problem by stacking the data and regularization terms:
+The implementation reformulates this as a standard NNLS problem by stacking the data and regularisation terms:
 
 ```text
 min_x ||[G; λL] · x - [y; 0]||²   subject to x ≥ 0
@@ -1500,18 +1500,18 @@ min_x ||[G; λL] · x - [y; 0]||²   subject to x ≥ 0
 
 which is then solved by SciPy's `nnls` routine (Lawson-Hanson algorithm).
 
-The choice of regularization parameter λ is critical: too small leads to noisy, oscillatory reconstructions dominated by measurement errors; too large leads to over-smoothed reconstructions that miss genuine plasma features. SCPN-Fusion-Core uses a fixed λ determined empirically, but production codes use L-curve analysis or generalized cross-validation (GCV) to select λ adaptively.
+The choice of regularisation parameter λ is critical: too small leads to noisy, oscillatory reconstructions dominated by measurement errors; too large leads to over-smoothed reconstructions that miss genuine plasma features. SCPN-Fusion-Core uses a fixed λ determined empirically, but production codes use L-curve analysis or generalised cross-validation (GCV) to select λ adaptively.
 
 ##### 11.2.3 Phantom Validation
 
 The demonstration creates a "phantom" — a known emission distribution that serves as the ground truth for testing the reconstruction algorithm:
 
 1. **Base profile**: ε(R,Z) = (Ψ/Ψ_axis)² — peaked emission following the magnetic flux structure
-2. **Hot spot**: A localized enhancement (Δε = 0.5 at grid point [40, 20]) simulating an MHD-induced asymmetry or an impurity accumulation event
+2. **Hot spot**: A localised enhancement (Δε = 0.5 at grid point [40, 20]) simulating an MHD-induced asymmetry or an impurity accumulation event
 
-The bolometer signals are generated by computing the line integrals through the phantom, adding noise, and then inverting. The reconstruction quality is assessed visually by comparing the reconstructed emission map against the phantom — the key test is whether the hot spot is detected and correctly localized.
+The bolometer signals are generated by computing the line integrals through the phantom, adding noise, and then inverting. The reconstruction quality is assessed visually by comparing the reconstructed emission map against the phantom — the key test is whether the hot spot is detected and correctly localised.
 
-This phantom validation methodology is standard in the diagnostic physics community. The Tikhonov-NNLS approach used here is directly comparable to the tomographic algorithms deployed on JET (BOLOMETER inversion), ASDEX-U (SXR tomography), and KSTAR (bolometer tomography), though production implementations typically include additional refinements such as adaptive regularization, minimum Fisher information priors, and magnetic equilibrium-constrained basis functions.
+This phantom validation methodology is standard in the diagnostic physics community. The Tikhonov-NNLS approach used here is directly comparable to the tomographic algorithms deployed on JET (BOLOMETER inversion), ASDEX-U (SXR tomography), and KSTAR (bolometer tomography), though production implementations typically include additional refinements such as adaptive regularisation, minimum Fisher information priors, and magnetic equilibrium-constrained basis functions.
 
 ---
 
@@ -1527,7 +1527,7 @@ Equilibrium reconstruction is the computational bottleneck of any tokamak simula
 
 The `NeuralEquilibriumAccelerator` class implements a PCA+MLP (Principal Component Analysis + Multi-Layer Perceptron) surrogate model for the Grad-Shafranov solver:
 
-**Training Data Generation**: The physics kernel is run N_train times (default N_train = 30-100) with randomized coil currents (±20% perturbation around nominal), producing a database of (coil_currents, flux_map) pairs. Each training sample requires one full equilibrium solve (~100 ms), so generating 100 samples takes approximately 10 seconds.
+**Training Data Generation**: The physics kernel is run N_train times (default N_train = 30-100) with randomised coil currents (±20% perturbation around nominal), producing a database of (coil_currents, flux_map) pairs. Each training sample requires one full equilibrium solve (~100 ms), so generating 100 samples takes approximately 10 seconds.
 
 **Dimensionality Reduction**: PCA compresses each 128×128 = 16,384-dimensional flux map into N_PCA = 15 principal components, capturing >99.9% of the variance in the training set. The PCA decomposition:
 
@@ -1634,7 +1634,7 @@ The implementation includes:
 - **MultiHeadAttention**: Q, K, V projection matrices, scaled dot-product attention with softmax, output projection. Correctly handles the d_k scaling factor (1/√d_k).
 - **LayerNorm**: Running mean and variance computation with learnable affine parameters γ, β.
 - **FeedForward**: Two-layer MLP with ReLU activation and residual connection.
-- **TransformerLayer**: Complete encoder layer with self-attention, feedforward, and two layer normalizations.
+- **TransformerLayer**: Complete encoder layer with self-attention, feedforward, and two layer normalisations.
 - **DisruptionTransformer**: Full model with embedding, positional encoding, stacked encoder layers, global pooling, and sigmoid classifier.
 
 This 385-line implementation demonstrates that modern deep learning architectures can be implemented in systems-level languages without framework overhead — relevant for deployment on embedded systems, FPGAs, or neuromorphic hardware where Python/PyTorch is not available.
@@ -1643,8 +1643,8 @@ Seven unit tests verify:
 
 1. Simulation produces valid signal with expected disruption fraction
 2. Label distribution matches expected ratio
-3. Normalization handles padding correctly
-4. Normalization handles truncation correctly
+3. Normalisation handles padding correctly
+4. Normalisation handles truncation correctly
 5. Transformer output is bounded in [0, 1]
 6. Transformer handles variable-length inputs
 7. Attention mechanism preserves tensor shape
@@ -1703,7 +1703,7 @@ The recirculating power — the electricity consumed by the plant's own systems 
 | **Miscellaneous** | 15 | Control rooms, HVAC, safety systems, diagnostics |
 | **Total** | **180** | |
 
-The auxiliary heating wall-plug power is the dominant parasitic load. NBI (Neutral Beam Injection) systems have a wall-plug-to-delivered-power efficiency of approximately 30-40% (the acceleration, neutralization, and beam transport losses are substantial). ECRH (Electron Cyclotron Resonance Heating) gyrotrons are somewhat more efficient at 40-50%. Improving heating system efficiency is one of the most impactful avenues for increasing net fusion plant output.
+The auxiliary heating wall-plug power is the dominant parasitic load. NBI (Neutral Beam Injection) systems have a wall-plug-to-delivered-power efficiency of approximately 30-40% (the acceleration, neutralisation, and beam transport losses are substantial). ECRH (Electron Cyclotron Resonance Heating) gyrotrons are somewhat more efficient at 40-50%. Improving heating system efficiency is one of the most impactful avenues for increasing net fusion plant output.
 
 The cryogenic load depends strongly on the magnet technology. ITER uses low-temperature superconducting (LTS) magnets (Nb₃Sn and NbTi) operating at 4.2K, requiring approximately 30-50 MW of cryogenic power. High-temperature superconducting (HTS) magnets — used by CFS in SPARC and proposed for all next-generation designs — operate at 20K, requiring approximately 5-15 MW of cryogenic power. This HTS advantage alone can add 15-35 MWe to the net output.
 
@@ -1726,9 +1726,9 @@ The EU DEMO design addresses this by targeting P_fusion = 2 GW, Q > 30, HTS magn
 
 SCPN-Fusion-Core's BOP model captures these trade-offs quantitatively, enabling parametric studies of how changes in plasma performance (Q), engineering systems (η_thermal, P_cryo, η_heating), and reactor size affect the net electrical output. This "systems-level" view from fusion reaction to grid output is rare in fusion simulation codes, which typically focus on the plasma physics alone.
 
-#### 13.5 Sankey Diagram Visualization
+#### 13.5 Sankey Diagram Visualisation
 
-The model generates a Sankey-style power flow diagram (rendered via Matplotlib) that visually tracks the power from its source (D-T fusion reactions) through the blanket, thermal cycle, and parasitic loads to the net grid output. This visualization immediately reveals the dominant loss mechanisms and guides engineering optimisation priorities.
+The model generates a Sankey-style power flow diagram (rendered via Matplotlib) that visually tracks the power from its source (D-T fusion reactions) through the blanket, thermal cycle, and parasitic loads to the net grid output. This visualisation immediately reveals the dominant loss mechanisms and guides engineering optimisation priorities.
 
 The Sankey diagram shows:
 
@@ -1737,7 +1737,7 @@ The Sankey diagram shows:
 - A clear "bottleneck" at the heating system wall-plug efficiency
 - The net output as a comparatively thin arrow emerging at the end
 
-This visualization has proven effective in educational settings for conveying the engineering challenges of fusion power to non-specialists.
+This visualisation has proven effective in educational settings for conveying the engineering challenges of fusion power to non-specialists.
 
 #### 13.6 Advanced Thermal Cycle Options
 
@@ -1810,7 +1810,7 @@ The eigenvalues of K determine stability:
 - n < 0: vertical instability (insufficient field curvature for vertical confinement)
 - n > 1.5: radial instability (field decays too rapidly with R)
 
-This analysis is directly relevant to ITER and DEMO design, where the vertical stability margin determines the requirements for the vertical stability control system (passive stabilization plates and active feedback coils).
+This analysis is directly relevant to ITER and DEMO design, where the vertical stability margin determines the requirements for the vertical stability control system (passive stabilisation plates and active feedback coils).
 
 #### 14.2 Hall-MHD Turbulence (hall_mhd_discovery.py / hall_mhd.rs)
 
@@ -1832,7 +1832,7 @@ where U = -k²φ is the vorticity, J = -k²ψ is the parallel current density, [
 - RK2 (midpoint) time integration with dt = 0.005
 - Poisson bracket computed via FFT → real space product → FFT
 
-**Physical Result**: The simulation demonstrates spontaneous zonal flow generation — the self-organization of turbulent energy into large-scale, toroidally-symmetric flows (k_y = 0 modes). This is one of the most important results in modern plasma turbulence theory: zonal flows act as a self-regulating mechanism that suppresses the turbulence that created them, reducing transport.
+**Physical Result**: The simulation demonstrates spontaneous zonal flow generation — the self-organisation of turbulent energy into large-scale, toroidally-symmetric flows (k_y = 0 modes). This is one of the most important results in modern plasma turbulence theory: zonal flows act as a self-regulating mechanism that suppresses the turbulence that created them, reducing transport.
 
 The Rust implementation includes four tests verifying finite energy, energy boundedness, and zonal flow emergence.
 
@@ -1873,7 +1873,7 @@ More sophisticated models (Porcelli trigger model, incomplete reconnection) capt
 
 #### 14.4 Sandpile Transport (sandpile.rs)
 
-The sandpile transport model implements the Self-Organized Criticality (SOC) paradigm for plasma transport — the idea that the plasma profile maintains itself near a critical gradient, with transport occurring in discrete avalanche events when the gradient locally exceeds a threshold.
+The sandpile transport model implements the Self-Organised Criticality (SOC) paradigm for plasma transport — the idea that the plasma profile maintains itself near a critical gradient, with transport occurring in discrete avalanche events when the gradient locally exceeds a threshold.
 
 ##### 14.4.1 Motivation: Why Sandpile Models?
 
@@ -1884,7 +1884,7 @@ Experimental observations from multiple tokamaks show that plasma transport is n
 - **1/f noise**: Power spectra of density and temperature fluctuations follow power-law scaling
 - **Profile stiffness**: Temperature profiles resist perturbation — if heated locally, the gradient steepens only briefly before avalanche transport flattens it back
 
-These observations are hallmarks of Self-Organized Criticality, a concept introduced by Per Bak, Chao Tang, and Kurt Wiesenfeld in 1987. The sandpile model captures these features with a minimal algorithmic framework.
+These observations are hallmarks of Self-Organised Criticality, a concept introduced by Per Bak, Chao Tang, and Kurt Wiesenfeld in 1987. The sandpile model captures these features with a minimal algorithmic framework.
 
 ##### 14.4.2 Algorithm
 
@@ -1941,9 +1941,9 @@ The `fno.rs` module implements the core FNO architecture:
 
 This prototype demonstrates the feasibility of implementing modern deep learning architectures in systems-level Rust without framework dependencies. Combined with the disruption transformer (Section 12.2.4), it establishes a pattern for deploying neural network inference on edge computing platforms.
 
-#### 14.6 Compact Reactor Optimizer (compact_optimizer.rs)
+#### 14.6 Compact Reactor Optimiser (compact_optimizer.rs)
 
-The compact reactor optimizer implements a parametric scan over the key design variables of a tokamak reactor, evaluating fusion performance and engineering constraints at each point in the design space.
+The compact reactor optimiser implements a parametric scan over the key design variables of a tokamak reactor, evaluating fusion performance and engineering constraints at each point in the design space.
 
 ##### 14.6.1 Design Variables
 
@@ -1957,7 +1957,7 @@ I_p:   Plasma current         [3.0 - 30.0 MA]
 
 ##### 14.6.2 Physics Evaluation
 
-For each design point (R₀, A, B₀, I_p, κ), the optimizer computes:
+For each design point (R₀, A, B₀, I_p, κ), the optimiser computes:
 
 1. **Plasma geometry**: a = R₀/A, V_plasma = 2π²R₀·a²·κ, S_surface = 4π²R₀·a·√((1+κ²)/2)
 2. **Confinement time**: τ_E from the IPB98(y,2) scaling law (Section 7.5.2)
@@ -1970,7 +1970,7 @@ For each design point (R₀, A, B₀, I_p, κ), the optimizer computes:
 
 ##### 14.6.3 Results for Compact HTS Tokamaks
 
-The optimizer reveals the design trade-offs that motivate compact high-field tokamaks like CFS SPARC:
+The optimiser reveals the design trade-offs that motivate compact high-field tokamaks like CFS SPARC:
 
 - At conventional field strength (B₀ = 5.3 T, ITER), achieving Q = 10 requires R₀ > 5 m and V_plasma > 500 m³
 - At high field (B₀ = 12 T, HTS magnets), Q = 10 can be achieved at R₀ ≈ 1.85 m and V_plasma ≈ 20 m³
@@ -2038,7 +2038,7 @@ where k² = 4 R_coil R / ((R_coil + R)² + Z²).
 The analytic solutions serve three purposes:
 
 1. **Convergence verification**: Compare numerical Ψ against exact solution as grid resolution increases, verifying the expected convergence order
-2. **Boundary condition validation**: Verify that the vacuum field computation agrees with the analytic field to within discretization error
+2. **Boundary condition validation**: Verify that the vacuum field computation agrees with the analytic field to within discretisation error
 3. **Teaching**: Provide simple, tractable examples for understanding the Grad-Shafranov solution without the complexity of the full nonlinear solver
 
 ---
@@ -2053,7 +2053,7 @@ The `app.py` module implements an interactive Streamlit dashboard that serves as
 
 **Tab 2 — Ignition & Q**: Runs the thermonuclear performance calculation and displays fusion power, Q-factor, alpha heating power, and ignition status. A power balance bar chart shows the partition between alpha heating, auxiliary heating, and losses.
 
-**Tab 3 — Nuclear Engineering**: Computes and visualizes the neutron wall loading distribution on the first wall. Displays peak and average loading in MW/m² and component lifespan estimates in JSON format.
+**Tab 3 — Nuclear Engineering**: Computes and visualises the neutron wall loading distribution on the first wall. Displays peak and average loading in MW/m² and component lifespan estimates in JSON format.
 
 **Tab 4 — Power Plant**: Chains the physics simulation through the balance of plant model, displaying gross electric output, house load, and net power to grid. A Sankey-style diagram shows the power flow from fusion through thermal conversion to net electricity.
 
@@ -2081,26 +2081,26 @@ The interactive dashboard serves as a powerful pedagogical tool for understandin
 
 **Exploration 4 — Power Plant Economics**: Running the Power Plant tab with different fusion power levels illustrates the marginal economics of fusion electricity. At Q=5 (250 MW fusion from 50 MW heating), the net electricity to grid is barely positive — most of the thermal power is consumed by the recirculating systems (heating, cryogenics, pumping). At Q=10 (ITER design point), net electricity is substantial. At Q > 30 (self-sustained burn), the plant reaches competitive economics.
 
-#### 15.4 Comparison with Existing Visualization Approaches
+#### 15.4 Comparison with Existing Visualisation Approaches
 
 | Approach | Interactivity | Physics Coverage | Accessibility | Examples |
 | ---------- | --------------- | ----------------- | --------------- | ---------- |
 | Matplotlib scripts | None (static plots) | Single module | Python required | Most academic codes |
-| ParaView post-processing | View manipulation only | Visualization only | Desktop app | JOREK output |
+| ParaView post-processing | View manipulation only | Visualisation only | Desktop app | JOREK output |
 | NVIDIA Omniverse | Full 3D interaction | External tool | Expensive license | CFS/GA digital twins |
 | Jupyter notebooks | Cell-by-cell execution | Single study | Python + Jupyter | SCPN-MASTER-REPO demos |
 | **Streamlit dashboard** | **Real-time sliders** | **Full pipeline** | **Web browser** | **SCPN-Fusion-Core** |
 
-The Streamlit approach occupies a unique position: it provides real-time interactivity comparable to Omniverse-class digital twins, covers the full physics pipeline from equilibrium to power plant, and requires only a web browser to access (no specialized software installation). The trade-off is that the visualization is 2D (matplotlib) rather than 3D, and the computational performance is limited by the single-threaded Python execution (or Rust backend when available).
+The Streamlit approach occupies a unique position: it provides real-time interactivity comparable to Omniverse-class digital twins, covers the full physics pipeline from equilibrium to power plant, and requires only a web browser to access (no specialised software installation). The trade-off is that the visualisation is 2D (matplotlib) rather than 3D, and the computational performance is limited by the single-threaded Python execution (or Rust backend when available).
 
 #### 15.5 Significance and Future Direction
 
-The interactive dashboard is a differentiating feature of SCPN-Fusion-Core. Traditional fusion codes operate exclusively through command-line interfaces, batch submission scripts, and post-processing visualization tools. The Streamlit control room provides an immediate, intuitive interface that makes plasma physics accessible to non-specialists — useful for education, demonstration, and rapid parametric exploration.
+The interactive dashboard is a differentiating feature of SCPN-Fusion-Core. Traditional fusion codes operate exclusively through command-line interfaces, batch submission scripts, and post-processing visualisation tools. The Streamlit control room provides an immediate, intuitive interface that makes plasma physics accessible to non-specialists — useful for education, demonstration, and rapid parametric exploration.
 
 The natural evolution of this interface would be:
 
 1. **Real-time Rust backend**: With the Rust solver providing ~10 ms equilibrium solves, the dashboard could update continuously as sliders are moved, providing true real-time parametric exploration
-2. **3D visualization**: Using Three.js or Plotly 3D to render the toroidal geometry, magnetic field lines, and neutron flux distribution
+2. **3D visualisation**: Using Three.js or Plotly 3D to render the toroidal geometry, magnetic field lines, and neutron flux distribution
 3. **Multi-user support**: Deploying the Streamlit app on a server for classroom use, with each student exploring different reactor configurations simultaneously
 4. **Data export**: Adding CSV/JSON export of simulation results for further analysis in Excel, MATLAB, or Jupyter
 
@@ -2116,9 +2116,9 @@ The natural evolution of this interface would be:
 
 The decision to rewrite SCPN-Fusion-Core in Rust was motivated by several converging factors:
 
-**Performance**: Python with NumPy provides reasonable performance for the 128×128 grid used in the standard ITER-Like-Demo configuration, but scales poorly to the higher resolutions (512×512 or 1024×1024) needed for production-quality equilibrium reconstruction. The Grad-Shafranov Picard iteration involves nested loops over the 2D grid that NumPy cannot fully vectorize due to the data dependencies inherent in relaxation methods.
+**Performance**: Python with NumPy provides reasonable performance for the 128×128 grid used in the standard ITER-Like-Demo configuration, but scales poorly to the higher resolutions (512×512 or 1024×1024) needed for production-quality equilibrium reconstruction. The Grad-Shafranov Picard iteration involves nested loops over the 2D grid that NumPy cannot fully vectorise due to the data dependencies inherent in relaxation methods.
 
-A 2025 benchmarking study in the Journal of Computational Physics demonstrated that Rust achieved a 5.6× speedup over optimized C++ for a crossed-beam energy transfer (CBET) plasma simulation, attributed to Rust's more aggressive compiler optimizations enabled by its ownership model. PyO3 benchmarks consistently show 100× speedups for matrix-heavy operations compared to pure Python.
+A 2025 benchmarking study in the Journal of Computational Physics demonstrated that Rust achieved a 5.6× speedup over optimised C++ for a crossed-beam energy transfer (CBET) plasma simulation, attributed to Rust's more aggressive compiler optimisations enabled by its ownership model. PyO3 benchmarks consistently show 100× speedups for matrix-heavy operations compared to pure Python.
 
 **Memory Safety**: Fusion reactor control is safety-critical software. A memory corruption bug in a plasma position control algorithm could lead to a vertical displacement event (VDE) and first-wall damage costing hundreds of millions of euros. Rust's ownership and borrowing system eliminates entire classes of bugs (buffer overflows, use-after-free, data races) at compile time. This is not hypothetical: production tokamak control systems have experienced software faults during operation.
 
@@ -2126,11 +2126,11 @@ A 2025 benchmarking study in the Journal of Computational Physics demonstrated t
 
 **Modern Tooling**: Rust's Cargo build system, integrated testing framework, documentation generation, and dependency management provide a development experience with stronger automation than the Makefiles, CMake configurations, and manual dependency management typical of legacy Fortran/C++ fusion codes.
 
-**Python Interoperability**: PyO3 provides zero-copy NumPy array interoperability, meaning the Rust backend can accept and return NumPy arrays without serialization overhead. This enables a transition where existing Python analysis scripts, Jupyter notebooks, and visualization code continue to work unchanged.
+**Python Interoperability**: PyO3 provides zero-copy NumPy array interoperability, meaning the Rust backend can accept and return NumPy arrays without serialisation overhead. This enables a transition where existing Python analysis scripts, Jupyter notebooks, and visualisation code continue to work unchanged.
 
 #### 16.2 Workspace Architecture
 
-The Rust codebase is organized as a Cargo workspace with ten crates:
+The Rust codebase is organised as a Cargo workspace with ten crates:
 
 ```text
 scpn-fusion-rs/
@@ -2207,7 +2207,7 @@ pub const K_BOLTZMANN: f64 = 1.380649e-23;      // Boltzmann constant
 pub const PHI_GOLDEN: f64 = 1.618033988749895;  // Golden ratio
 ```
 
-**Configuration** (`config.rs`): Serde-deserializable structs that map directly to the JSON config format:
+**Configuration** (`config.rs`): Serde-deserialisable structs that map directly to the JSON config format:
 
 ```rust
 pub struct ReactorConfig {
@@ -2248,7 +2248,7 @@ pub enum FusionError {
 
 #### 17.2 fusion-math: Numerical Primitives
 
-**SOR Solver** (`sor.rs`): The Successive Over-Relaxation solver for the Laplacian, which is the innermost computational kernel. The SOR method generalizes Jacobi iteration with an over-relaxation parameter ω:
+**SOR Solver** (`sor.rs`): The Successive Over-Relaxation solver for the Laplacian, which is the innermost computational kernel. The SOR method generalises Jacobi iteration with an over-relaxation parameter ω:
 
 ```text
 Ψ_new = Ψ_old + ω · (Ψ_Jacobi - Ψ_old)
@@ -2307,11 +2307,11 @@ The four tests verify: (1) finite energy after 100 timesteps (no numerical blowu
 
 **`sawtooth.rs`**: Implements the Kadomtsev reconnection model for sawtooth oscillations. The key data structure tracks the q-profile and temperature profile on a 1D radial grid. When q₀ drops below q_crit (configurable, default 0.85), the algorithm: (1) locates the mixing radius r_mix where q(r) = 1 using linear interpolation, (2) computes the volume-averaged temperature inside r_mix, (3) flattens both T(r) and q(r) profiles inside r_mix, (4) resets q₀ to approximately 1.0. The module includes a test verifying that the crash reduces the peak temperature and that the q-profile is properly flattened.
 
-**`sandpile.rs`**: A 1D cellular automaton implementing Self-Organized Criticality transport. The grid (100 radial cells) evolves through the sequence: add heating source → check critical gradient → trigger cascade → record avalanche size. The implementation uses an iterative cascade algorithm that continues redistributing gradient excess to neighbors until no cell exceeds the threshold, with a maximum cascade depth limiter to prevent infinite loops. Three tests verify: critical gradient maintenance (time-averaged gradient within 10% of threshold), power-law avalanche distribution (log-log slope between -1.0 and -2.0), and energy conservation during cascades.
+**`sandpile.rs`**: A 1D cellular automaton implementing Self-Organised Criticality transport. The grid (100 radial cells) evolves through the sequence: add heating source → check critical gradient → trigger cascade → record avalanche size. The implementation uses an iterative cascade algorithm that continues redistributing gradient excess to neighbors until no cell exceeds the threshold, with a maximum cascade depth limiter to prevent infinite loops. Three tests verify: critical gradient maintenance (time-averaged gradient within 10% of threshold), power-law avalanche distribution (log-log slope between -1.0 and -2.0), and energy conservation during cascades.
 
 **`fno.rs`**: A proof-of-concept Fourier Neural Operator with 2D FFT via `rustfft`, learnable complex-valued spectral weights, and GeLU activation. The forward pass truncates the Fourier modes to K_max (configurable, default 12) before applying the spectral convolution, then adds the local linear transformation in physical space. This module demonstrates the feasibility of implementing modern ML architectures in Rust without framework dependencies.
 
-**`compact_optimizer.rs`**: Parametric scan over the 5D reactor design space (R₀, A, B₀, I_p, κ). Uses the IPB98(y,2) scaling law for confinement time, Greenwald limit for density, and Troyon limit for beta. The optimizer evaluates each design point in approximately 1 μs (all algebraic formulas), enabling million-point design scans in seconds. Returns the Q-factor, fusion power, and engineering constraint violations for each configuration.
+**`compact_optimizer.rs`**: Parametric scan over the 5D reactor design space (R₀, A, B₀, I_p, κ). Uses the IPB98(y,2) scaling law for confinement time, Greenwald limit for density, and Troyon limit for beta. The optimiser evaluates each design point in approximately 1 μs (all algebraic formulas), enabling million-point design scans in seconds. Returns the Q-factor, fusion power, and engineering constraint violations for each configuration.
 
 **`design_scanner.rs` and `turbulence.rs`**: Support modules providing the multi-dimensional scan infrastructure and the turbulence model interface used by the transport solver.
 
@@ -2319,7 +2319,7 @@ The four tests verify: (1) finite energy after 100 timesteps (no numerical blowu
 
 The `fusion-nuclear` crate bridges the gap between plasma physics and reactor engineering, computing the quantities that determine material lifetimes, maintenance schedules, and power conversion efficiency.
 
-**`wall_interaction.rs`**: Generates the D-shaped vacuum vessel geometry using the parametric wall equation with configurable R₀, a, κ, δ parameters. The wall is discretized into 200 segments with computed normals. The ray-tracing neutron flux calculation iterates over all wall-segment × plasma-element pairs, computing the inverse-square-law flux contribution from each toroidal volume element. The implementation uses `ndarray` vectorized operations to compute all source-to-target distances in a single pass for each wall segment, avoiding explicit double loops. The key data structure:
+**`wall_interaction.rs`**: Generates the D-shaped vacuum vessel geometry using the parametric wall equation with configurable R₀, a, κ, δ parameters. The wall is discretised into 200 segments with computed normals. The ray-tracing neutron flux calculation iterates over all wall-segment × plasma-element pairs, computing the inverse-square-law flux contribution from each toroidal volume element. The implementation uses `ndarray` vectorised operations to compute all source-to-target distances in a single pass for each wall segment, avoiding explicit double loops. The key data structure:
 
 ```rust
 pub struct WallSegment {
@@ -2348,9 +2348,9 @@ The `fusion-control` crate is the largest crate by source file count, implementi
 
 **`pid.rs`**: Classical PID controller with separate radial and vertical channels. The implementation includes anti-windup protection (clamping the integral term when the output saturates), derivative filtering (low-pass filter on the D-term to prevent noise amplification), and gain scheduling (different gains for ramp-up, flat-top, and ramp-down phases). The key design choice is the decoupled channel architecture: radial and vertical corrections are computed independently, which is valid for small perturbations but breaks down for large displacements where the cross-coupling between radial and vertical dynamics becomes significant. Six tests verify: convergence to target position, correct sign of correction for positive/negative errors, and stability under step disturbance.
 
-**`mpc.rs`**: Model Predictive Controller implementing the linearized system identification (B-matrix computation via central-difference perturbation), quadratic cost formulation with state tracking and control effort penalties, and gradient-descent optimisation over a 10-step prediction horizon. The neural surrogate integration replaces the full equilibrium solve in the prediction step with a PCA+MLP forward pass, reducing the per-step computational cost from ~12 ms (Rust equilibrium solve) to ~0.01 ms (MLP inference). The controller applies only the first action of the optimal sequence (receding horizon principle) and re-optimizes at each timestep.
+**`mpc.rs`**: Model Predictive Controller implementing the linearised system identification (B-matrix computation via central-difference perturbation), quadratic cost formulation with state tracking and control effort penalties, and gradient-descent optimisation over a 10-step prediction horizon. The neural surrogate integration replaces the full equilibrium solve in the prediction step with a PCA+MLP forward pass, reducing the per-step computational cost from ~12 ms (Rust equilibrium solve) to ~0.01 ms (MLP inference). The controller applies only the first action of the optimal sequence (receding horizon principle) and re-optimises at each timestep.
 
-**`optimal.rs`**: Variational optimal control using forward-backward sweep iteration. The forward pass integrates the state equation (linearized equilibrium dynamics) from t=0 to t=T, the backward pass integrates the adjoint (costate) equation from t=T to t=0, and the optimality condition yields the control update u* = -R⁻¹ B^T λ. The iteration converges when ||u_new - u_old|| < tolerance. This offline optimisation produces globally optimal trajectories for pre-programmed coil current waveforms.
+**`optimal.rs`**: Variational optimal control using forward-backward sweep iteration. The forward pass integrates the state equation (linearised equilibrium dynamics) from t=0 to t=T, the backward pass integrates the adjoint (costate) equation from t=T to t=0, and the optimality condition yields the control update u* = -R⁻¹ B^T λ. The iteration converges when ||u_new - u_old|| < tolerance. This offline optimisation produces globally optimal trajectories for pre-programmed coil current waveforms.
 
 **`snn.rs` (211 lines, 4 tests)**: The spiking neural network controller, implementing LIF (Leaky Integrate-and-Fire) neuron populations with rate-coded output. The core data structure:
 
@@ -2371,9 +2371,9 @@ The four tests verify: (1) a neuron with above-threshold current produces spikes
 
 **`spi.rs`**: Shattered Pellet Injection model for disruption mitigation. When the disruption predictor signals imminent disruption (p > threshold), the SPI system injects a frozen pellet of neon or deuterium-neon mixture that shatters into small fragments upon entering the plasma. The fragments ablate and radiate, dissipating the thermal energy over a larger area and longer timescale than an unmitigated thermal quench. The model computes the pellet penetration depth, fragment size distribution, ablation rate, and resulting radiation distribution.
 
-**`digital_twin.rs`**: State management for real-time simulation. Maintains the complete reactor state (equilibrium, profiles, control outputs, diagnostic signals) in a serializable struct that can be checkpointed, restored, and compared against live sensor data. This module provides the infrastructure for the digital twin operational mode described in Section 27.
+**`digital_twin.rs`**: State management for real-time simulation. Maintains the complete reactor state (equilibrium, profiles, control outputs, diagnostic signals) in a serialisable struct that can be checkpointed, restored, and compared against live sensor data. This module provides the infrastructure for the digital twin operational mode described in Section 27.
 
-**`soc_learning.rs`**: Experimental module implementing Self-Organized Criticality concepts for adaptive transport learning — adjusting the critical gradient threshold based on observed transport events.
+**`soc_learning.rs`**: Experimental module implementing Self-Organised Criticality concepts for adaptive transport learning — adjusting the critical gradient threshold based on observed transport events.
 
 **`analytic.rs`**: Shafranov-Biot-Savart analytic solutions using complete elliptic integrals for verification benchmarks. Computes the exact vector potential and magnetic field from circular current loops, providing convergence verification targets for the numerical solver.
 
@@ -2383,19 +2383,19 @@ The `fusion-diagnostics` crate contains two modules that together implement the 
 
 **`sensors.rs`**: Defines the sensor geometry and measurement simulation. The `SensorArray` struct places magnetic probes at uniformly-distributed angular positions around the vacuum vessel boundary, and bolometer chords at two camera locations (inboard and outboard midplane). For magnetic probes, the measurement is computed from the equilibrium ∇Ψ at the sensor location. For bolometer chords, the measurement is a line integral of the emission profile along the chord, computed by numerical quadrature (trapezoidal rule with 1 cm step size). Gaussian noise is added to both measurement types with configurable signal-to-noise ratio (default SNR = 100, corresponding to 1% noise). The module includes tests verifying sensor placement within the computational domain, correct angular distribution, and non-zero measurements for a non-trivial equilibrium.
 
-**`tomography.rs`**: Implements the Tikhonov-regularized tomographic inversion. The geometry matrix G (M chords × P pixels) is pre-computed during initialization by tracing each chord through the pixel grid and recording the intersection length. The inversion solves the augmented least-squares problem [G; λL]x = [y; 0] subject to x ≥ 0 using the Lawson-Hanson NNLS algorithm (ported from the SciPy reference implementation). The Laplacian regularization matrix L is the standard 5-point discrete Laplacian, and the regularization parameter λ is selected empirically (default λ = 0.01). Tests verify: (1) the geometry matrix has no all-zero rows (every chord intersects the plasma), (2) the reconstruction of a known phantom has correlation > 0.8 with the original, and (3) the reconstruction satisfies non-negativity.
+**`tomography.rs`**: Implements the Tikhonov-regularised tomographic inversion. The geometry matrix G (M chords × P pixels) is pre-computed during initialisation by tracing each chord through the pixel grid and recording the intersection length. The inversion solves the augmented least-squares problem [G; λL]x = [y; 0] subject to x ≥ 0 using the Lawson-Hanson NNLS algorithm (ported from the SciPy reference implementation). The Laplacian regularisation matrix L is the standard 5-point discrete Laplacian, and the regularisation parameter λ is selected empirically (default λ = 0.01). Tests verify: (1) the geometry matrix has no all-zero rows (every chord intersects the plasma), (2) the reconstruction of a known phantom has correlation > 0.8 with the original, and (3) the reconstruction satisfies non-negativity.
 
 #### 17.8 fusion-ml: Machine Learning
 
-The `fusion-ml` crate demonstrates that modern machine learning architectures can be implemented in systems-level Rust without any ML framework dependency — using only `ndarray` for tensor operations and `rand` for initialization.
+The `fusion-ml` crate demonstrates that modern machine learning architectures can be implemented in systems-level Rust without any ML framework dependency — using only `ndarray` for tensor operations and `rand` for initialisation.
 
-**`neural_equilibrium.rs`**: PCA+MLP surrogate model for rapid equilibrium estimation. The PCA components and MLP weights are loaded from serialized files (generated by the Python training pipeline). The forward pass: (1) normalize coil currents to [-1, 1], (2) two-layer MLP with tanh activations (7→64→32→15), (3) inverse PCA transform from 15 coefficients to 128×128 flux map. The implementation uses `ndarray` matrix multiplication (`dot()`) for the weight-input products and element-wise `mapv()` for activation functions. Total inference time: ~0.01 ms on a modern CPU. The module includes tests for: MLP forward pass shape correctness, PCA roundtrip (compress then decompress produces identity), and full inference pipeline producing a physically plausible flux map (non-NaN, correct dimensions).
+**`neural_equilibrium.rs`**: PCA+MLP surrogate model for rapid equilibrium estimation. The PCA components and MLP weights are loaded from serialised files (generated by the Python training pipeline). The forward pass: (1) normalise coil currents to [-1, 1], (2) two-layer MLP with tanh activations (7→64→32→15), (3) inverse PCA transform from 15 coefficients to 128×128 flux map. The implementation uses `ndarray` matrix multiplication (`dot()`) for the weight-input products and element-wise `mapv()` for activation functions. Total inference time: ~0.01 ms on a modern CPU. The module includes tests for: MLP forward pass shape correctness, PCA roundtrip (compress then decompress produces identity), and full inference pipeline producing a physically plausible flux map (non-NaN, correct dimensions).
 
 **`disruption.rs` (385 lines, 7 tests)**: A complete transformer encoder implementation from scratch. This is the most technically ambitious module in the ML crate, implementing the following components entirely in Rust with `ndarray`:
 
 - **Multi-Head Self-Attention**: Q, K, V projection matrices (d_model × d_k for each head), scaled dot-product attention computation (QK^T/√d_k → softmax → V), and output projection. The softmax is computed numerically stable via the log-sum-exp trick (subtract max before exponentiating). The multi-head mechanism splits the d_model = 32 representation into n_heads = 4 subspaces of d_k = 8 dimensions each, computes attention independently in each subspace, and concatenates the results.
 
-- **Layer Normalization**: Computes the mean and variance across the embedding dimension (axis=-1), normalizes to zero mean and unit variance, then applies learnable affine transformation (γ·x_norm + β). Unlike batch normalization, layer norm operates on individual samples, making it suitable for variable-length sequences.
+- **Layer Normalisation**: Computes the mean and variance across the embedding dimension (axis=-1), normalises to zero mean and unit variance, then applies learnable affine transformation (γ·x_norm + β). Unlike batch normalisation, layer norm operates on individual samples, making it suitable for variable-length sequences.
 
 - **Feed-Forward Network**: Two linear transformations with ReLU activation: FFN(x) = max(0, xW₁ + b₁)W₂ + b₂, with dimensions 32→64→32. The intermediate expansion (2× the model dimension) follows the original transformer design.
 
@@ -2433,7 +2433,7 @@ impl PyFusionKernel {
 }
 ```
 
-The NumPy arrays are returned as zero-copy views using `PyArray::from_owned_array`, eliminating serialization overhead.
+The NumPy arrays are returned as zero-copy views using `PyArray::from_owned_array`, eliminating serialisation overhead.
 
 #### 17.10 Test Coverage
 
@@ -2441,7 +2441,7 @@ The complete workspace contains 172 passing tests:
 
 | Crate | Tests | Key Verifications |
 | ------- | ------- | ------------------- |
-| fusion-types | 12 | Config deserialization, constant values |
+| fusion-types | 12 | Config deserialisation, constant values |
 | fusion-math | 18 | SOR convergence, elliptic integral accuracy, FFT roundtrip |
 | fusion-core | 22 | Equilibrium convergence, B-field validity, X-point location |
 | fusion-physics | 16 | Hall-MHD energy conservation, zonal flow emergence |
@@ -2461,7 +2461,7 @@ The complete workspace contains 172 passing tests:
 
 Based on the architecture and published benchmarks, the expected performance improvements from the Rust backend are:
 
-**Grad-Shafranov Solver**: The innermost loop is a Jacobi/SOR relaxation sweep over a 2D grid. In Python (NumPy), this is vectorized but still involves Python-level iteration for the outer Picard loop and boundary condition application. The Rust implementation performs all iterations in compiled code.
+**Grad-Shafranov Solver**: The innermost loop is a Jacobi/SOR relaxation sweep over a 2D grid. In Python (NumPy), this is vectorised but still involves Python-level iteration for the outer Picard loop and boundary condition application. The Rust implementation performs all iterations in compiled code.
 
 - Python (NumPy, 128×128): ~100-200 ms per solve
 - Rust (release, 128×128): ~5-15 ms per solve (estimated 10-20× speedup)
@@ -2477,7 +2477,7 @@ Based on the architecture and published benchmarks, the expected performance imp
 - Python (PyTorch): ~1-5 ms per inference
 - Rust (ndarray): ~0.5-2 ms per inference
 
-**Ray-Tracing Neutronics**: The wall loading calculation involves a nested loop (wall segments × plasma elements) that is difficult to vectorize efficiently in NumPy.
+**Ray-Tracing Neutronics**: The wall loading calculation involves a nested loop (wall segments × plasma elements) that is difficult to vectorise efficiently in NumPy.
 
 - Python: ~5-10 seconds for 200 wall segments × 1000 plasma elements
 - Rust: ~100-500 ms (estimated 10-50× speedup from compiled nested loops)
@@ -2512,7 +2512,7 @@ Total memory for a 128×128 state: approximately 512 KB. For a 1024×1024 grid (
 
 ##### 18.3.1 Memory Layout and Cache Performance
 
-The choice of memory layout has a direct impact on performance for the stencil computations in the SOR solver. The 5-point stencil used in the Grad-Shafranov discretization accesses Ψ[i-1,j], Ψ[i+1,j], Ψ[i,j-1], Ψ[i,j+1] for each point Ψ[i,j]. In row-major order (C order), the j±1 accesses are contiguous in memory (L1 cache hits), while the i±1 accesses stride by N_cols elements.
+The choice of memory layout has a direct impact on performance for the stencil computations in the SOR solver. The 5-point stencil used in the Grad-Shafranov discretisation accesses Ψ[i-1,j], Ψ[i+1,j], Ψ[i,j-1], Ψ[i,j+1] for each point Ψ[i,j]. In row-major order (C order), the j±1 accesses are contiguous in memory (L1 cache hits), while the i±1 accesses stride by N_cols elements.
 
 For a 128×128 grid (128 KB per array), the entire array fits in L2 cache (256 KB on most processors), so all stencil accesses are cache hits regardless of stride. For a 1024×1024 grid (8 MB per array), only a few rows fit in L2 at once, and the i±1 accesses may cause L2 cache misses. In this regime, the SOR sweep direction matters — sweeping in row-major order (inner loop over j) ensures that the j±1 accesses are always L1 cache hits.
 
@@ -2563,7 +2563,7 @@ Profiling the Rust implementation (using `flamegraph` and `perf`) reveals the fo
 | Other | 0.1 | 1% | Convergence check, state management |
 | **Total** | **12.0** | **100%** | For 128×128, converged |
 
-The SOR sweeps dominate the execution time, confirming that the solver is the primary target for GPU acceleration. The vacuum field computation (elliptic integrals) is the secondary target — this can be parallelized across coils with `rayon`.
+The SOR sweeps dominate the execution time, confirming that the solver is the primary target for GPU acceleration. The vacuum field computation (elliptic integrals) is the secondary target — this can be parallelised across coils with `rayon`.
 
 ---
 
@@ -2660,7 +2660,7 @@ This allows Python code to check for and use Rust-only capabilities when availab
 
 The bridge layer introduces a critical testing requirement: every physics computation must produce identical results regardless of which backend is active. This "behavioral equivalence" guarantee is verified through a three-tier testing strategy:
 
-**Tier 1 — Unit Equivalence Tests**: For each method exposed by both backends (solve_equilibrium, calculate_thermodynamics, find_x_point, etc.), a parameterized test runs both implementations with the same input configuration and compares the outputs:
+**Tier 1 — Unit Equivalence Tests**: For each method exposed by both backends (solve_equilibrium, calculate_thermodynamics, find_x_point, etc.), a parameterised test runs both implementations with the same input configuration and compares the outputs:
 
 ```python
 def test_equilibrium_equivalence():
@@ -2708,13 +2708,13 @@ The most important metric for real-time applications is the full equilibrium sol
 
 The migration of 18 downstream modules from Python-only to dual-backend revealed several recurring patterns and challenges that are documented here for future reference:
 
-**Pattern 1 — Attribute Forwarding**: The Python FusionKernel exposes its state as public attributes (self.Psi, self.J_phi, self.RR, self.ZZ, etc.). The Rust backend stores these as internal `ndarray::Array2<f64>` data and provides getter methods. The bridge layer resolves this mismatch by eagerly copying the Rust arrays to NumPy at initialization and after each solve() call. This eager-copy approach trades memory (two copies of each array) for simplicity (downstream code accesses attributes without method calls).
+**Pattern 1 — Attribute Forwarding**: The Python FusionKernel exposes its state as public attributes (self.Psi, self.J_phi, self.RR, self.ZZ, etc.). The Rust backend stores these as internal `ndarray::Array2<f64>` data and provides getter methods. The bridge layer resolves this mismatch by eagerly copying the Rust arrays to NumPy at initialisation and after each solve() call. This eager-copy approach trades memory (two copies of each array) for simplicity (downstream code accesses attributes without method calls).
 
-**Pattern 2 — Configuration Synchronisation**: The Python FusionKernel reads the JSON configuration into a Python dict (self.cfg) that downstream modules may access or modify (e.g., changing coil currents in the MPC controller). The Rust backend deserializes the same JSON into a Rust struct, but modifications must be propagated back through PyO3 setter methods. The bridge layer maintains a Python-side copy of the config dict for read access and uses dedicated setter methods for write access.
+**Pattern 2 — Configuration Synchronisation**: The Python FusionKernel reads the JSON configuration into a Python dict (self.cfg) that downstream modules may access or modify (e.g., changing coil currents in the MPC controller). The Rust backend deserialises the same JSON into a Rust struct, but modifications must be propagated back through PyO3 setter methods. The bridge layer maintains a Python-side copy of the config dict for read access and uses dedicated setter methods for write access.
 
 **Pattern 3 — Method Signature Compatibility**: Several Python methods use keyword arguments and default parameters that must be preserved in the Rust bridge. For example, `calculate_thermodynamics(P_aux_MW=50.0)` must accept both positional and keyword arguments. The PyO3 `#[pyo3(signature = (p_aux_mw = 50.0))]` attribute handles this correctly.
 
-**Lesson Learned — Floating-Point Divergence**: The Rust and Python implementations occasionally diverge at the 3rd-4th significant digit due to different operation ordering. The most common cause is the order of summation in reduction operations: NumPy's `np.sum()` uses pairwise summation (higher accuracy) while Rust's `ndarray` uses sequential summation by default. The fix is to use `ndarray::Array::fold()` with careful ordering or accept the small discrepancy (which is within the discretization error anyway).
+**Lesson Learned — Floating-Point Divergence**: The Rust and Python implementations occasionally diverge at the 3rd-4th significant digit due to different operation ordering. The most common cause is the order of summation in reduction operations: NumPy's `np.sum()` uses pairwise summation (higher accuracy) while Rust's `ndarray` uses sequential summation by default. The fix is to use `ndarray::Array::fold()` with careful ordering or accept the small discrepancy (which is within the discretisation error anyway).
 
 **Lesson Learned — Error Handling Mismatch**: Python's try/except pattern and Rust's Result<T, E> pattern handle errors differently. The bridge layer converts Rust errors to Python exceptions using PyO3's `PyErr::new::<PyRuntimeError, _>(msg)`, but the error messages must be meaningful to Python users who may not understand Rust error types. Each Rust error variant is mapped to a descriptive Python error message.
 
@@ -2728,7 +2728,7 @@ The migration of 18 downstream modules from Python-only to dual-backend revealed
 
 #### 20.1 What is SC-NeuroCore?
 
-SC-NeuroCore is a comprehensive neuromorphic computing framework that implements spiking neural networks using stochastic computing primitives, with the ability to generate synthesizable Verilog HDL for FPGA and ASIC deployment. It sits within the broader SCPN ecosystem as the hardware-oriented computation engine, complementing the software-based simulation capabilities of SCPN-Fusion-Core.
+SC-NeuroCore is a comprehensive neuromorphic computing framework that implements spiking neural networks using stochastic computing primitives, with the ability to generate synthesisable Verilog HDL for FPGA and ASIC deployment. It sits within the broader SCPN ecosystem as the hardware-oriented computation engine, complementing the software-based simulation capabilities of SCPN-Fusion-Core.
 
 The framework addresses a fundamental question for fusion energy: how can we perform neural computation with the fault tolerance and energy efficiency needed for deployment in harsh nuclear environments — specifically, adjacent to a tokamak reactor where 14.1 MeV neutron flux causes semiconductor device failures? The answer lies in the combination of three technologies: spiking neural networks (biologically-plausible, event-driven computation), stochastic computing (inherently fault-tolerant arithmetic), and custom hardware generation (FPGA/ASIC deployment for deterministic real-time performance).
 
@@ -2748,7 +2748,7 @@ The central insight is that complex arithmetic operations become trivial logic g
 | Scaled Addition | ~100 gates (carry-lookahead adder) | 3 gates (2:1 MUX) | 33× |
 | Square root | ~1000 gates (CORDIC) | ~20 gates (LFSR+comparator) | 50× |
 
-The trade-off is precision: a stochastic bitstream of length N provides accuracy of 1/√N (central limit theorem). For neural network inference — where 8-bit quantization loses minimal accuracy — stochastic computing provides an optimal efficiency-accuracy trade-off.
+The trade-off is precision: a stochastic bitstream of length N provides accuracy of 1/√N (central limit theorem). For neural network inference — where 8-bit quantisation loses minimal accuracy — stochastic computing provides an optimal efficiency-accuracy trade-off.
 
 **Fault Tolerance (Critical for Fusion Applications)**: In conventional binary arithmetic, a single bit flip in the MSB changes the value by 2^(n-1) — a catastrophic error. In a stochastic bitstream of length N, a single bit flip changes the represented value by 1/N — negligible. In the neutron radiation environment near a fusion reactor, where SEU rates in SRAM can reach 10⁻⁵ errors/bit/second, stochastic computing maintains computational integrity where conventional digital logic would fail. Published results show 99.72% energy savings with only 0.14% accuracy loss for CNN inference on FPGAs (Li et al., 2024).
 
@@ -2783,7 +2783,7 @@ This enables online, unsupervised learning — critical for control applications
 
 ##### 20.1.3 Verilog HDL Generation
 
-SC-NeuroCore's HDL generator (`hdl_gen/verilog_generator.py`) produces synthesizable Verilog for all major FPGA platforms:
+SC-NeuroCore's HDL generator (`hdl_gen/verilog_generator.py`) produces synthesisable Verilog for all major FPGA platforms:
 
 - **LIF neuron cores**: Fixed-point membrane dynamics, configurable parameters, single multiply-accumulate per clock cycle
 - **Bitstream modules**: LFSR-based random number generators for stochastic encoding, up/down counters for decoding
@@ -2791,7 +2791,7 @@ SC-NeuroCore's HDL generator (`hdl_gen/verilog_generator.py`) produces synthesiz
 - **Spike routing**: Crossbar or mesh-based delivery with programmable delays
 - **SPICE generation**: Analog circuit descriptions for mixed-signal simulation (via `hdl_gen/spice_generator.py`)
 
-The generated Verilog has been verified through simulation with Verilator and synthesized on Xilinx/AMD platforms as part of the SC-NeuroCore v3 development pipeline.
+The generated Verilog has been verified through simulation with Verilator and synthesised on Xilinx/AMD platforms as part of the SC-NeuroCore v3 development pipeline.
 
 ##### 20.1.4 Relevance to Fusion Control
 
@@ -2805,7 +2805,7 @@ The combination of these three technologies — stochastic arithmetic, spiking n
 
 #### 20.2 Architecture Layers
 
-SC-NeuroCore is organized into the following Python packages:
+SC-NeuroCore is organised into the following Python packages:
 
 ```text
 sc_neurocore/
@@ -2841,11 +2841,11 @@ SC-NeuroCore has undergone a parallel Rust migration across five development pha
 
 **sc-neurocore-bitstream** — The stochastic computing engine. This crate implements LFSR-based random number generators for bitstream encoding, with configurable polynomial taps for maximum-length sequences. The encoding function converts a floating-point value p ∈ [0, 1] into a bitstream of configurable length (64 to 4096 bits) by comparing each LFSR output against a threshold derived from p. The decoding function counts set bits and divides by length, recovering the original value with accuracy 1/√N. Critically, the crate implements decorrelation techniques — using different LFSR seeds for different operands to avoid the correlation artifacts that plague naive stochastic computing. The AND-gate multiplier, MUX adder, and stochastic comparator are all implemented as zero-cost abstractions that compile down to single bitwise instructions.
 
-**sc-neurocore-neuron** — LIF neuron implementations optimized for throughput. The Rust LIF neuron uses fixed-point arithmetic (configurable 8-32 bit width) that exactly matches the FPGA hardware implementation, ensuring bit-exact correspondence between simulation and hardware deployment. The `NeuronPopulation` struct manages vectors of neurons with a ring-buffer spike history, supporting efficient windowed firing rate computation. The homeostatic variant implements intrinsic plasticity — the threshold adapts to maintain a target firing rate, preventing both silence (dead neurons) and saturation (always-firing neurons). Benchmarks show the Rust neuron population processes 10,000 neurons × 1,000 timesteps in 3.2 ms (single-threaded), compared to 180 ms for the equivalent Python implementation — a 56× speedup that enables real-time simulation of population-scale SNN controllers.
+**sc-neurocore-neuron** — LIF neuron implementations optimised for throughput. The Rust LIF neuron uses fixed-point arithmetic (configurable 8-32 bit width) that exactly matches the FPGA hardware implementation, ensuring bit-exact correspondence between simulation and hardware deployment. The `NeuronPopulation` struct manages vectors of neurons with a ring-buffer spike history, supporting efficient windowed firing rate computation. The homeostatic variant implements intrinsic plasticity — the threshold adapts to maintain a target firing rate, preventing both silence (dead neurons) and saturation (always-firing neurons). Benchmarks show the Rust neuron population processes 10,000 neurons × 1,000 timesteps in 3.2 ms (single-threaded), compared to 180 ms for the equivalent Python implementation — a 56× speedup that enables real-time simulation of population-scale SNN controllers.
 
 **sc-neurocore-synapse** — Synaptic plasticity rules including standard STDP (exponential window, A+ = 0.01, A- = 0.012, τ+ = 20 ms, τ- = 20 ms), reward-modulated STDP (R-STDP, where weight changes are gated by a global reward signal — essential for reinforcement learning in control applications), and dot-product synapses (rate-based approximation for faster training). The crate maintains an eligibility trace per synapse that bridges the temporal credit assignment gap: when a spike pair occurs, the eligibility trace is incremented; when a reward signal arrives (potentially hundreds of milliseconds later), weights are updated proportionally to the trace. This three-factor learning rule (pre-spike × post-spike × reward) enables the SNN controller to learn from delayed feedback — the plasma position error signal that arrives after the control action has propagated through the equilibrium solver.
 
-**sc-neurocore-hdl** — Verilog HDL code generation from the Rust-level neuron and synapse descriptions. This crate takes a `NeuronPopulation` specification (number of neurons, connectivity pattern, parameter values) and generates synthesizable Verilog modules with configurable bit widths, pipeline stages, and memory architecture. The generated HDL has been verified through Verilator simulation (co-simulation with the Rust reference model, checking spike-by-spike equivalence) and synthesized on Xilinx/AMD FPGA platforms. The v3 migration added SPICE netlist generation for mixed-signal simulation, enabling analog circuit designers to evaluate stochastic computing implementations in the analog domain.
+**sc-neurocore-hdl** — Verilog HDL code generation from the Rust-level neuron and synapse descriptions. This crate takes a `NeuronPopulation` specification (number of neurons, connectivity pattern, parameter values) and generates synthesisable Verilog modules with configurable bit widths, pipeline stages, and memory architecture. The generated HDL has been verified through Verilator simulation (co-simulation with the Rust reference model, checking spike-by-spike equivalence) and synthesised on Xilinx/AMD FPGA platforms. The v3 migration added SPICE netlist generation for mixed-signal simulation, enabling analog circuit designers to evaluate stochastic computing implementations in the analog domain.
 
 **sc-neurocore-sim** — The simulation runtime that orchestrates neuron populations, synaptic connections, and spike delivery across a configurable timestep. The runtime implements a priority-queue-based event scheduler for spike delivery (O(log N) per spike, vs. O(N) for the Python implementation's linear scan), supporting both synchronous (fixed-timestep) and asynchronous (event-driven) simulation modes. The asynchronous mode is particularly relevant for neuromorphic hardware emulation, where spikes arrive at irregular intervals determined by the neuron dynamics rather than a global clock.
 
@@ -2957,13 +2957,13 @@ with a window size of 20 timesteps (20 ms). The gain factors are:
 | ---------- | ----- | ----- | ----- |
 | Latency | ~1 ms (digital) | ~5-50 ms (optimisation) | <0.1 ms (event-driven) |
 | Noise rejection | Manual filtering | Implicit in model | Natural (population coding) |
-| Adaptation | Fixed gains | Re-linearization needed | Online STDP learning |
+| Adaptation | Fixed gains | Re-linearisation needed | Online STDP learning |
 | Hardware | FPGA/DSP | GPU/CPU | Neuromorphic chip |
 | Energy (inference) | ~1 W | ~100 W | ~0.01 W |
 | Model knowledge | None (model-free) | Full model required | None (model-free) |
 | Nonlinear handling | Limited | Good (with model) | Natural |
 
-The SNN controller's primary advantage is latency and energy efficiency. Its primary disadvantage is the lack of optimality guarantees — unlike MPC, there is no proof that the SNN output minimizes a cost function. However, for safety-critical rapid response (VDE mitigation, disruption reaction), the latency advantage may be decisive.
+The SNN controller's primary advantage is latency and energy efficiency. Its primary disadvantage is the lack of optimality guarantees — unlike MPC, there is no proof that the SNN output minimises a cost function. However, for safety-critical rapid response (VDE mitigation, disruption reaction), the latency advantage may be decisive.
 
 #### 21.4 DeepMind Precedent
 
@@ -2977,7 +2977,7 @@ In 2024-2025, researchers at Princeton demonstrated tearing mode prediction 300 
 
 #### 22.1 Bitstream Encoding for Plasma Signals
 
-SC-NeuroCore's stochastic computing primitives can be applied directly to fusion signal processing. Plasma diagnostic signals — magnetic probe measurements, soft X-ray intensities, bolometer signals — are analog quantities that must be digitized, processed, and fed to the control system.
+SC-NeuroCore's stochastic computing primitives can be applied directly to fusion signal processing. Plasma diagnostic signals — magnetic probe measurements, soft X-ray intensities, bolometer signals — are analog quantities that must be digitised, processed, and fed to the control system.
 
 Stochastic encoding offers an alternative to conventional ADC → fixed-point processing:
 
@@ -2995,7 +2995,7 @@ For fusion diagnostics, the key advantage is **fault tolerance**: a bit flip in 
 
 #### 22.2 Stochastic Tomography
 
-The tomographic reconstruction problem — inverting the geometry matrix to recover the emission profile from line-integrated measurements — involves matrix-vector multiplication and regularized least-squares inversion. SC-NeuroCore's stochastic matrix multiplier can perform these operations with:
+The tomographic reconstruction problem — inverting the geometry matrix to recover the emission profile from line-integrated measurements — involves matrix-vector multiplication and regularised least-squares inversion. SC-NeuroCore's stochastic matrix multiplier can perform these operations with:
 
 - 99.72% energy reduction compared to conventional digital multiplication (published benchmark for CNN inference)
 - Graceful degradation under bit errors (no catastrophic failure modes)
@@ -3018,7 +3018,7 @@ For a 32-input neuron, the entire MAC operation requires 32 AND gates and a 32-i
 
 **Application to the Disruption Predictor**: The DisruptionTransformer (Section 12.2) currently uses floating-point arithmetic for inference. Converting to stochastic inference would:
 
-1. Reduce the FPGA resource utilization by ~100× (making the transformer fit on a tiny FPGA)
+1. Reduce the FPGA resource utilisation by ~100× (making the transformer fit on a tiny FPGA)
 2. Provide inherent fault tolerance against radiation-induced bit flips
 3. Enable inference at clock rates of 200-400 MHz (millions of inferences per second)
 4. Reduce power consumption from ~1 W (floating-point FPGA) to ~10 mW (stochastic logic)
@@ -3071,7 +3071,7 @@ If neuromorphic + stochastic processing can reduce the computational power budge
 | Stochastic multiply (logic gate) | 7 | Demonstrated on FPGA | LFSR correlation effects |
 | Stochastic CNN inference | 5 | Published benchmarks (Li et al.) | Accuracy for deep networks |
 | Stochastic ADC | 4 | Lab prototypes | Noise floor, dynamic range |
-| Stochastic tomography | 3 | Conceptual design (this study) | Regularization in stochastic domain |
+| Stochastic tomography | 3 | Conceptual design (this study) | Regularisation in stochastic domain |
 | Stochastic SNN controller | 3 | Conceptual design (this study) | Stability proof |
 | End-to-end stochastic control | 2 | Theoretical analysis | No experimental validation |
 
@@ -3096,11 +3096,11 @@ Current capabilities:
 - Both implementations produce identical control outputs (validated by cross-comparison tests)
 - Full Picard-iteration equilibrium solve in the control loop at ~10 Hz update rate (Rust)
 
-The software stage has demonstrated that the SNN control architecture works — the neuron populations correctly encode position errors, the rate-coding output drives appropriate coil current adjustments, and the closed-loop system stabilizes the plasma position. What it cannot demonstrate is the latency and energy advantages that motivate neuromorphic hardware in the first place.
+The software stage has demonstrated that the SNN control architecture works — the neuron populations correctly encode position errors, the rate-coding output drives appropriate coil current adjustments, and the closed-loop system stabilises the plasma position. What it cannot demonstrate is the latency and energy advantages that motivate neuromorphic hardware in the first place.
 
 ##### Stage 2: FPGA Prototype (Next — Planned)
 
-SC-NeuroCore's Verilog HDL generator produces synthesizable designs for the LIF neuron populations used in the fusion controller. The target FPGA platform is the Xilinx/AMD Alveo U250 (or equivalent), connected to the Rust simulation host via PCIe with an AXI-Lite memory-mapped interface:
+SC-NeuroCore's Verilog HDL generator produces synthesisable designs for the LIF neuron populations used in the fusion controller. The target FPGA platform is the Xilinx/AMD Alveo U250 (or equivalent), connected to the Rust simulation host via PCIe with an AXI-Lite memory-mapped interface:
 
 ```text
 Host PC (Rust simulation)
@@ -3116,19 +3116,19 @@ FPGA Card (Alveo U250)
     └── Output Interface: Control commands → host PC
 ```
 
-Estimated FPGA resource utilization (Alveo U250):
+Estimated FPGA resource utilisation (Alveo U250):
 
 - LUT: ~5,000 (of 1,728,000 available — 0.3%)
 - FF: ~3,000 (of 3,456,000 — 0.09%)
 - BRAM: 4 blocks (of 2,160 — 0.2%)
 - DSP: 0 (stochastic arithmetic uses no DSP blocks)
 
-This extreme under-utilization means:
+This extreme under-utilisation means:
 
 1. The entire controller fits in a tiny fraction of a modern FPGA
 2. The remaining resources could implement the stochastic diagnostic processing pipeline
 3. The controller could be replicated 100× for triple-modular-redundancy and multi-axis control
-4. Clock frequency can be maximized (target: 200-400 MHz) since routing is trivial
+4. Clock frequency can be maximised (target: 200-400 MHz) since routing is trivial
 
 Expected performance:
 
@@ -3140,7 +3140,7 @@ Expected performance:
 The FPGA prototype stage requires:
 
 1. Generate Verilog for the 200-neuron SNN using SC-NeuroCore's HDL pipeline
-2. Synthesize and implement on the Alveo U250 using Vivado
+2. Synthesise and implement on the Alveo U250 using Vivado
 3. Write the AXI-Lite driver in Rust (using the `pcie-rs` or `xdma` crates)
 4. Run closed-loop hardware-in-the-loop tests: Rust equilibrium solver ↔ FPGA SNN
 5. Compare FPGA control outputs against software SNN outputs (bit-accurate validation)
@@ -3155,7 +3155,7 @@ For production deployment, the SNN controller would target dedicated neuromorphi
 
 - **BrainScaleS-2**: Analog neuromorphic hardware from Heidelberg University, operating 1000× faster than biological real time. BrainScaleS-2's analog circuits directly implement the LIF differential equation in continuous time, potentially providing picosecond-scale spike processing — far exceeding the requirements for fusion control but demonstrating the ultimate performance ceiling of analog neuromorphic computing.
 
-- **Custom ASIC**: Using SC-NeuroCore's HDL generation with stochastic computing primitives for maximum efficiency. A custom ASIC could integrate the stochastic bitstream encoding, LIF neuron array, and rate decoding in a single chip optimized for the specific requirements of the fusion controller. Estimated die area: <1 mm² in 28nm technology. Estimated power: <50 mW including I/O.
+- **Custom ASIC**: Using SC-NeuroCore's HDL generation with stochastic computing primitives for maximum efficiency. A custom ASIC could integrate the stochastic bitstream encoding, LIF neuron array, and rate decoding in a single chip optimised for the specific requirements of the fusion controller. Estimated die area: <1 mm² in 28nm technology. Estimated power: <50 mW including I/O.
 
 ##### Stage 4: Reactor-Grade Deployment (Long-Term)
 
@@ -3209,9 +3209,9 @@ The Rust integration layer also provides a natural path for deploying the comple
 
 #### 23.3 Stochastic Computing HDL for Fusion Diagnostics
 
-Beyond the SNN controller, SC-NeuroCore's HDL generation pipeline can produce custom FPGA designs for fusion diagnostic signal processing. Each module is generated as synthesizable Verilog with parameterized precision and throughput:
+Beyond the SNN controller, SC-NeuroCore's HDL generation pipeline can produce custom FPGA designs for fusion diagnostic signal processing. Each module is generated as synthesisable Verilog with parameterised precision and throughput:
 
-**1. Stochastic ADC**: Direct conversion from analog sensor voltage to stochastic bitstream, bypassing the conventional ADC → binary number → processing chain. The stochastic ADC uses a comparator to compare the analog input against a pseudo-random reference voltage generated by a DAC driven from an LFSR. The output bitstream directly encodes the signal amplitude as a bit probability. Advantages: no quantization noise (replaced by stochastic noise, which is uniformly distributed and uncorrelated with the signal), inherent anti-aliasing, and compatibility with downstream stochastic processing.
+**1. Stochastic ADC**: Direct conversion from analog sensor voltage to stochastic bitstream, bypassing the conventional ADC → binary number → processing chain. The stochastic ADC uses a comparator to compare the analog input against a pseudo-random reference voltage generated by a DAC driven from an LFSR. The output bitstream directly encodes the signal amplitude as a bit probability. Advantages: no quantisation noise (replaced by stochastic noise, which is uniformly distributed and uncorrelated with the signal), inherent anti-aliasing, and compatibility with downstream stochastic processing.
 
 **2. Stochastic Correlator**: Cross-correlation between sensor channels is the fundamental operation for plasma fluctuation analysis. In stochastic computing, the cross-correlation of two bitstreams is computed by an XNOR gate followed by a counter — a 2-gate correlator that replaces the multiply-accumulate pipeline of a conventional digital correlator. For a 32-channel magnetic probe array, the stochastic correlator computes all 32×32 = 1024 cross-correlations simultaneously using 1024 XNOR gates, consuming approximately 0.1% of a modern FPGA's resources.
 
@@ -3219,7 +3219,7 @@ Beyond the SNN controller, SC-NeuroCore's HDL generation pipeline can produce cu
 
 **4. Stochastic Trigger Logic**: Disruption precursor detection requires evaluating logical conditions on multiple diagnostic channels simultaneously (e.g., "IF island width > threshold AND locked mode amplitude > threshold AND radiation increasing THEN trigger mitigation"). In stochastic logic, these conditions are evaluated by threshold comparators (counters with programmable limits) and combinational logic (AND/OR gates on the stochastic bitstreams), providing sub-microsecond trigger response.
 
-Each of these modules can be generated from a high-level Python specification in SC-NeuroCore, synthesized using Vivado or Quartus, and connected to the physical diagnostic system via standard interfaces (SFP optical links, LVDS differential pairs, or analog front-end boards).
+Each of these modules can be generated from a high-level Python specification in SC-NeuroCore, synthesised using Vivado or Quartus, and connected to the physical diagnostic system via standard interfaces (SFP optical links, LVDS differential pairs, or analog front-end boards).
 
 #### 23.4 Impact Assessment: How SC-NeuroCore Affects SCPN-Fusion-Core
 
@@ -3277,7 +3277,7 @@ The honest assessment is that Stage 1 (software SNN) is complete and validated, 
 
 EFIT (Equilibrium Fitting), developed by L.L. Lao at General Atomics in the mid-1980s, is the most widely used equilibrium reconstruction code in the world. It is installed and routinely used on virtually every tokamak experiment — DIII-D, JET, KSTAR, EAST, ASDEX-U, TCV, C-Mod, MAST-U, and ITER.
 
-**How EFIT Works**: Unlike SCPN-Fusion-Core, which solves a "forward problem" (given coil currents and profile functions, compute the equilibrium), EFIT solves an "inverse problem" (given external magnetic measurements, find the internal equilibrium that is consistent with those measurements). EFIT minimizes a chi-squared functional:
+**How EFIT Works**: Unlike SCPN-Fusion-Core, which solves a "forward problem" (given coil currents and profile functions, compute the equilibrium), EFIT solves an "inverse problem" (given external magnetic measurements, find the internal equilibrium that is consistent with those measurements). EFIT minimises a chi-squared functional:
 
 ```text
 χ² = Σ_i (measurement_i - prediction_i)² / σ_i²
@@ -3285,13 +3285,13 @@ EFIT (Equilibrium Fitting), developed by L.L. Lao at General Atomics in the mid-
 
 where the measurements include magnetic probe signals (B_pol at ~20-40 locations), flux loop signals (Ψ at ~5-10 locations), and Rogowski coil signals (total plasma current). The prediction is computed from a trial equilibrium by solving the Grad-Shafranov equation and computing the synthetic diagnostics. The optimisation adjusts the p'(Ψ) and FF'(Ψ) profile coefficients until the predicted measurements match the actual measurements.
 
-**Why EFIT is Hard to Replace**: EFIT's strength is not its numerical sophistication (it uses a basic finite-difference grid and iterative solver, similar to SCPN-Fusion-Core) but its decades of validation against experimental data. The code has been tuned and tested against millions of plasma shots across dozens of machines. The profile parameterization, convergence criteria, error handling, and diagnostic interfaces have been refined through thousands of person-years of use. Replacing this accumulated expertise is the real barrier, not the algorithmic complexity.
+**Why EFIT is Hard to Replace**: EFIT's strength is not its numerical sophistication (it uses a basic finite-difference grid and iterative solver, similar to SCPN-Fusion-Core) but its decades of validation against experimental data. The code has been tuned and tested against millions of plasma shots across dozens of machines. The profile parameterisation, convergence criteria, error handling, and diagnostic interfaces have been refined through thousands of person-years of use. Replacing this accumulated expertise is the real barrier, not the algorithmic complexity.
 
 **Real-Time EFIT (rt-EFIT)**: The real-time version of EFIT runs between plasma control cycles (1-10 ms) on dedicated hardware. rt-EFIT uses fewer iterations, coarser grids (33×33 or 65×65), and simplified profile models to achieve the required speed. Even so, the real-time constraint limits the physics fidelity compared to the between-shots EFIT analysis. This is where ML surrogates (like SCPN-Fusion-Core's PCA+MLP model) offer genuine value — they can provide equilibrium estimates at sub-millisecond speed, potentially improving real-time control performance.
 
 ##### 24.2.2 JOREK — The MHD Powerhouse
 
-JOREK is the European flagship code for nonlinear MHD simulation, developed primarily at CEA Cadarache with contributions from a consortium of European laboratories. It is the primary tool for simulating disruptions, edge-localized modes (ELMs), and vertical displacement events (VDEs) for ITER safety analysis.
+JOREK is the European flagship code for nonlinear MHD simulation, developed primarily at CEA Cadarache with contributions from a consortium of European laboratories. It is the primary tool for simulating disruptions, edge-localised modes (ELMs), and vertical displacement events (VDEs) for ITER safety analysis.
 
 **How JOREK Works**: JOREK solves the full resistive and two-fluid MHD equations in realistic tokamak geometry using C1 Bezier finite elements. The Bezier elements provide smooth (C1 continuous) representation of the magnetic flux, pressure, and velocity fields, which is essential for accurately resolving the thin current sheets and shear layers that develop during MHD instabilities. The time integration uses an implicit scheme (typically backward Euler or Crank-Nicolson), allowing large time steps that span from microsecond (crash dynamics) to second (equilibrium evolution) timescales.
 
@@ -3306,7 +3306,7 @@ None of these capabilities exist in SCPN-Fusion-Core, which assumes perfect axis
 
 ##### 24.2.3 JINTRAC — The Integrated Modeler
 
-JINTRAC (JET Integrated Transport Code) is the European integrated modelling suite, assembling multiple specialized codes into a self-consistent simulation loop:
+JINTRAC (JET Integrated Transport Code) is the European integrated modelling suite, assembling multiple specialised codes into a self-consistent simulation loop:
 
 ```text
 HELENA (equilibrium) ←→ JETTO (transport) ←→ SANCO (impurities)
@@ -3314,7 +3314,7 @@ HELENA (equilibrium) ←→ JETTO (transport) ←→ SANCO (impurities)
 EUROPED (pedestal)      PENCIL (NBI)           GRAY (ECRH)
 ```
 
-**What JINTRAC Does Well**: JINTRAC simulates the time evolution of a complete tokamak discharge — from plasma breakdown through current ramp-up, flat-top operation, and ramp-down. The transport equations are solved on flux surfaces using experimentally-calibrated transport models (Bohm-gyroBohm, or QLKNN for gyrokinetic fidelity). The equilibrium is updated self-consistently every ~10-50 transport timesteps. NBI and ECRH deposition are computed with dedicated physics codes that model beam ionization, orbit losses, and wave propagation.
+**What JINTRAC Does Well**: JINTRAC simulates the time evolution of a complete tokamak discharge — from plasma breakdown through current ramp-up, flat-top operation, and ramp-down. The transport equations are solved on flux surfaces using experimentally-calibrated transport models (Bohm-gyroBohm, or QLKNN for gyrokinetic fidelity). The equilibrium is updated self-consistently every ~10-50 transport timesteps. NBI and ECRH deposition are computed with dedicated physics codes that model beam ionisation, orbit losses, and wave propagation.
 
 **The Gap Between JINTRAC and SCPN-Fusion-Core**: JINTRAC's physics fidelity far exceeds SCPN-Fusion-Core in every dimension — equilibrium accuracy, transport model sophistication, heating deposition, impurity handling, and pedestal physics. However, JINTRAC's complexity comes with a cost: setting up a JINTRAC simulation requires configuring approximately 15 input files, understanding the conventions of 5-6 different code modules, and typically weeks of effort for a new user. SCPN-Fusion-Core's advantage is immediacy: a new user can run a full equilibrium-to-power-plant simulation in minutes.
 
@@ -3333,7 +3333,7 @@ SCPN-Fusion-Core and WDMApp exist at opposite ends of the fidelity-accessibility
 
 #### 24.3 Where SCPN-Fusion-Core Excels
 
-1. **Vertical Integration**: No other single codebase covers equilibrium through BOP with interactive visualization. JINTRAC comes closest for the physics pipeline but lacks nuclear engineering, disruption AI, and plant engineering.
+1. **Vertical Integration**: No other single codebase covers equilibrium through BOP with interactive visualisation. JINTRAC comes closest for the physics pipeline but lacks nuclear engineering, disruption AI, and plant engineering.
 
 2. **Modern Language**: The Python + Rust combination provides accessibility (Python) and performance (Rust) with modern tooling. Legacy Fortran codebases have limited maintainability and integration options.
 
@@ -3389,7 +3389,7 @@ The application of machine learning to fusion has undergone explosive growth:
 - Self-contained training pipeline (data generation → PCA compression → MLP training)
 - Configurable PCA components (default 15, capturing >99.9% variance)
 - Benchmarking framework comparing physics vs. surrogate inference time
-- Model serialization (pickle) for deployment
+- Model serialisation (pickle) for deployment
 
 This is directly comparable to published work by groups at GA, IPP Garching, and MIT, though at a smaller scale (30-100 training samples vs. 10,000+ in production surrogates).
 
@@ -3399,7 +3399,7 @@ This is directly comparable to published work by groups at GA, IPP Garching, and
 - Transformer encoder architecture (2 layers, 4 heads)
 - Binary classification (disruptive vs. safe)
 
-The key innovation is the complete Rust implementation — a self-contained transformer with multi-head attention, layer normalization, and residual connections implemented entirely in systems-level Rust without ML framework dependencies. This is relevant for deployment on edge computing platforms (FPGAs, embedded systems) where Python/PyTorch is not available.
+The key innovation is the complete Rust implementation — a self-contained transformer with multi-head attention, layer normalisation, and residual connections implemented entirely in systems-level Rust without ML framework dependencies. This is relevant for deployment on edge computing platforms (FPGAs, embedded systems) where Python/PyTorch is not available.
 
 **SNN Controller**: The spiking neural network controller is genuinely novel in the fusion context. While RL-based controllers (DeepMind) and conventional neural network controllers have been demonstrated, LIF-population-based controllers operating in spike-rate coding mode have not been applied to tokamak control in published literature. This represents a contribution to the intersection of neuromorphic computing and fusion plasma control.
 
@@ -3407,7 +3407,7 @@ The key innovation is the complete Rust implementation — a self-contained tran
 
 A rapidly growing research direction is the application of Physics-Informed Neural Networks (PINNs) to fusion plasma modelling. PINNs embed the governing PDEs directly into the neural network's loss function, ensuring that the network output satisfies the physics equations (approximately) even in regions where training data is sparse.
 
-For the Grad-Shafranov equation, a PINN would be trained by minimizing:
+For the Grad-Shafranov equation, a PINN would be trained by minimising:
 
 ```text
 L = L_data + λ_PDE · L_PDE + λ_BC · L_BC
@@ -3468,7 +3468,7 @@ The private fusion industry has attracted over $6 billion in investment and incl
 
 **Tokamak Energy**: UK-based spherical tokamak company using HTS magnets. Their ST-E1 energy prototype targets fusion conditions by 2026.
 
-**General Fusion**: Magnetized target fusion using mechanical compression. Pivoted from their original Lawson machine to a tokamak-like approach.
+**General Fusion**: Magnetised target fusion using mechanical compression. Pivoted from their original Lawson machine to a tokamak-like approach.
 
 #### 26.2 Detailed Analysis of Private Fusion Approaches
 
@@ -3485,7 +3485,7 @@ Understanding how SCPN-Fusion-Core could serve the private fusion industry requi
 - Neutron wall loading (smaller surface area → higher MW/m² for the same fusion power)
 - Magnet protection during quench (HTS quench dynamics differ fundamentally from LTS)
 
-**How SCPN-Fusion-Core Could Help**: The compact reactor optimizer (Section 14.6) can rapidly scan the design space relevant to SPARC and ARC configurations. The neutron wall loading calculation directly addresses the compact-reactor materials challenge. The Rust backend's speed enables parametric studies over the high-field design space.
+**How SCPN-Fusion-Core Could Help**: The compact reactor optimiser (Section 14.6) can rapidly scan the design space relevant to SPARC and ARC configurations. The neutron wall loading calculation directly addresses the compact-reactor materials challenge. The Rust backend's speed enables parametric studies over the high-field design space.
 
 ##### 26.2.2 Helion Energy — Field-Reversed Configuration
 
@@ -3495,7 +3495,7 @@ Understanding how SCPN-Fusion-Core could serve the private fusion industry requi
 
 ##### 26.2.3 TAE Technologies — Beam-Driven FRC
 
-**The Technical Challenge**: TAE uses neutral beam injection to sustain an FRC plasma, with beam energies of ~20-40 keV driving counter-circulating ion orbits that stabilize the configuration. Their Copernicus device targets net energy gain using proton-boron (p-¹¹B) fuel — an aneutronic reaction that avoids the neutron damage problem but requires temperatures 10× higher than D-T (>100 keV).
+**The Technical Challenge**: TAE uses neutral beam injection to sustain an FRC plasma, with beam energies of ~20-40 keV driving counter-circulating ion orbits that stabilise the configuration. Their Copernicus device targets net energy gain using proton-boron (p-¹¹B) fuel — an aneutronic reaction that avoids the neutron damage problem but requires temperatures 10× higher than D-T (>100 keV).
 
 **Relevance to SCPN-Fusion-Core**: The bosch_hale_dt() reaction rate function is specific to D-T. Adding p-¹¹B and D-³He reaction rates would extend SCPN-Fusion-Core's applicability to advanced fuel cycles. The balance-of-plant model would need modification for direct energy conversion rather than thermal conversion.
 
@@ -3509,11 +3509,11 @@ Private fusion companies face the same simulation challenges as the public secto
 
 3. **IP Protection**: Proprietary designs require in-house simulation capability, not reliance on externally-controlled codes with restricted licenses. SCPN-Fusion-Core's open-source license (with permissive terms) allows companies to fork, modify, and deploy without institutional dependencies.
 
-4. **Modern Tooling**: Engineers hired from the tech industry expect modern development tools — version control, continuous integration, package management, interactive debugging. They resist working with 1970s Fortran codebases that require specialized compilation environments. SCPN-Fusion-Core's Python/Rust/JSON/Streamlit stack is immediately familiar to software engineers.
+4. **Modern Tooling**: Engineers hired from the tech industry expect modern development tools — version control, continuous integration, package management, interactive debugging. They resist working with 1970s Fortran codebases that require specialised compilation environments. SCPN-Fusion-Core's Python/Rust/JSON/Streamlit stack is immediately familiar to software engineers.
 
 5. **Recruitment**: The ability to develop simulation tools in Python and Rust, rather than Fortran 77, broadens the potential hiring pool from "plasma physicists who know Fortran" to "any scientific programmer with Python experience."
 
-6. **Investor Communication**: Private companies need to demonstrate their technology to investors who lack plasma physics expertise. SCPN-Fusion-Core's interactive Streamlit dashboard provides an intuitive visualization platform for investor demonstrations — "adjust the magnetic field strength and watch the fusion power change."
+6. **Investor Communication**: Private companies need to demonstrate their technology to investors who lack plasma physics expertise. SCPN-Fusion-Core's interactive Streamlit dashboard provides an intuitive visualisation platform for investor demonstrations — "adjust the magnetic field strength and watch the fusion power change."
 
 A private fusion company could fork the SCPN-Fusion-Core codebase, validate it against their specific geometry (using a few reference equilibria from a high-fidelity code like EFIT), add their proprietary physics models (HTS magnet constraints, advanced divertor design), and have a functional design tool within weeks rather than the months required to build a simulation capability from scratch.
 
@@ -3527,9 +3527,9 @@ A "fusion digital twin" requires:
 - Live transport evolution
 - Disruption risk prediction
 - Control system simulation
-- 3D visualization
+- 3D visualisation
 
-SCPN-Fusion-Core's Rust backend, with its ~5-15 ms equilibrium solve time, is within range of the real-time reconstruction requirement with further optimisation (GPU acceleration, multigrid solver). The integrated pipeline from equilibrium through control provides the multi-physics foundation, and the Streamlit dashboard demonstrates the visualization capability.
+SCPN-Fusion-Core's Rust backend, with its ~5-15 ms equilibrium solve time, is within range of the real-time reconstruction requirement with further optimisation (GPU acceleration, multigrid solver). The integrated pipeline from equilibrium through control provides the multi-physics foundation, and the Streamlit dashboard demonstrates the visualisation capability.
 
 ---
 
@@ -3564,15 +3564,15 @@ SCPN-Fusion-Core is positioned in the **low-to-medium fidelity, high integration
 
 #### 27.2 Use Cases
 
-**1. Education**: A university course on tokamak physics can use SCPN-Fusion-Core to take students from the Grad-Shafranov equation through power plant economics in a single semester, with interactive visualization at every step.
+**1. Education**: A university course on tokamak physics can use SCPN-Fusion-Core to take students from the Grad-Shafranov equation through power plant economics in a single semester, with interactive visualisation at every step.
 
 **2. Algorithm Prototyping**: A researcher developing a new MPC control algorithm can implement and test it against the full physics pipeline — equilibrium response, transport evolution, disruption risk — without the overhead of coupling multiple production codes.
 
 **3. Neuromorphic Control Research**: The SNN controller provides a ready-made testbed for exploring neuromorphic approaches to plasma control, complete with physics simulation for validation and Verilog HDL generation (via SC-NeuroCore) for hardware implementation.
 
-**4. Design Space Exploration**: The compact reactor optimizer and global design scanner can rapidly evaluate thousands of reactor configurations, identifying promising regions of the design space for detailed analysis with higher-fidelity codes.
+**4. Design Space Exploration**: The compact reactor optimiser and global design scanner can rapidly evaluate thousands of reactor configurations, identifying promising regions of the design space for detailed analysis with higher-fidelity codes.
 
-**5. Digital Twin Prototyping**: The Streamlit dashboard and Rust backend provide a starting point for digital twin development, demonstrating the integration of real-time simulation with interactive visualization.
+**5. Digital Twin Prototyping**: The Streamlit dashboard and Rust backend provide a starting point for digital twin development, demonstrating the integration of real-time simulation with interactive visualisation.
 
 #### 27.3 Competitive Advantages
 
@@ -3581,7 +3581,7 @@ SCPN-Fusion-Core is positioned in the **low-to-medium fidelity, high integration
 3. **Neuromorphic Control**: unique in the fusion ecosystem
 4. **Dual Backend**: Python accessibility + Rust performance
 5. **ML-Native**: transformer and surrogate models as first-class citizens
-6. **Interactive Visualization**: Streamlit dashboard vs. command-line interfaces
+6. **Interactive Visualisation**: Streamlit dashboard vs. command-line interfaces
 
 #### 27.4 Competitive Disadvantages
 
@@ -3601,13 +3601,13 @@ To understand SCPN-Fusion-Core's position more precisely, consider the spectrum 
 
 **Level 3 — Integrated Pipeline**: SCPN-Fusion-Core (equilibrium + transport + burn + nuclear + control + diagnostics + ML + plant). These codes cover the full pipeline at reduced fidelity. Their value is in breadth rather than depth — they provide a complete picture of the system, revealing interactions that are invisible when each domain is analysed separately.
 
-**Level 4 — Digital Twin**: CFS SPARC + NVIDIA Omniverse. These platforms combine physics simulation with real-time sensor data, 3D visualization, and predictive analytics. They are the operational tools of future fusion power plants.
+**Level 4 — Digital Twin**: CFS SPARC + NVIDIA Omniverse. These platforms combine physics simulation with real-time sensor data, 3D visualisation, and predictive analytics. They are the operational tools of future fusion power plants.
 
 SCPN-Fusion-Core currently operates at Level 3, with aspirations toward Level 4 (through the Rust real-time backend and Streamlit dashboard). The path from Level 3 to Level 4 requires:
 
 - GPU-accelerated real-time equilibrium (< 1 ms)
 - Live sensor data ingestion (IMAS interface)
-- 3D visualization (Three.js or Omniverse integration)
+- 3D visualisation (Three.js or Omniverse integration)
 - Predictive transport evolution (QLKNN or FNO)
 - Real-time disruption risk assessment
 
@@ -3649,7 +3649,7 @@ The elliptic solve at the core of the Grad-Shafranov solver is a classic stencil
 GPU Thread (i,j): Ψ_new[i,j] = 0.25 × (Ψ[i-1,j] + Ψ[i+1,j] + Ψ[i,j-1] + Ψ[i,j+1] - dR² × Source[i,j])
 ```
 
-On a 1024×1024 grid, this provides over 1 million independent update operations per sweep — ideal for GPU parallelism. The red-black ordering variant of SOR can be parallelized without data hazards.
+On a 1024×1024 grid, this provides over 1 million independent update operations per sweep — ideal for GPU parallelism. The red-black ordering variant of SOR can be parallelised without data hazards.
 
 Implementation options:
 
@@ -3666,7 +3666,7 @@ The expected performance for a 1024×1024 equilibrium solve on a modern GPU (NVI
 
 ##### 2. FFT-Based Spectral Methods (Hall-MHD)
 
-The spectral Hall-MHD solver's dominant cost is the 2D FFT, which is highly optimized for GPUs. cuFFT (NVIDIA) and rocFFT (AMD) provide vendor-optimized FFT implementations that achieve near-peak memory bandwidth.
+The spectral Hall-MHD solver's dominant cost is the 2D FFT, which is highly optimised for GPUs. cuFFT (NVIDIA) and rocFFT (AMD) provide vendor-optimised FFT implementations that achieve near-peak memory bandwidth.
 
 For a 256×256 spectral grid (production resolution for drift-wave turbulence):
 
@@ -3792,7 +3792,7 @@ The most critical limitation of SCPN-Fusion-Core is the absence of experimental 
 
 Several publicly available tokamak databases could be used for validation:
 
-**IMAS (ITER Integrated Modelling & Analysis Suite)**: The standardized data format for ITER and EUROfusion experiments. Public IMAS databases include:
+**IMAS (ITER Integrated Modelling & Analysis Suite)**: The standardised data format for ITER and EUROfusion experiments. Public IMAS databases include:
 
 - JET pulse file archive (selected pulses with magnetic, profile, and engineering data)
 - WEST experiment data (ITER-relevant all-metal wall tokamak)
@@ -3843,9 +3843,9 @@ A realistic validation program would proceed in phases:
 
 #### 29.4 Specific Validation Targets
 
-The most productive validation effort would focus on a small number of well-characterized discharges where the equilibrium, profiles, and global parameters are known with high confidence:
+The most productive validation effort would focus on a small number of well-characterised discharges where the equilibrium, profiles, and global parameters are known with high confidence:
 
-**JET Pulse #92436 (High-Performance H-mode)**: This JET D-T pulse from the 2021 campaign achieved 59 MJ of fusion energy over 5 seconds. The equilibrium reconstruction (from EFIT), temperature/density profiles (from Thomson scattering and ECE), and fusion power (from neutron detectors) are all well-characterized. Comparing SCPN-Fusion-Core's equilibrium against the EFIT reconstruction for this pulse would provide a direct, quantitative measure of the code's accuracy for ITER-relevant conditions.
+**JET Pulse #92436 (High-Performance H-mode)**: This JET D-T pulse from the 2021 campaign achieved 59 MJ of fusion energy over 5 seconds. The equilibrium reconstruction (from EFIT), temperature/density profiles (from Thomson scattering and ECE), and fusion power (from neutron detectors) are all well-characterised. Comparing SCPN-Fusion-Core's equilibrium against the EFIT reconstruction for this pulse would provide a direct, quantitative measure of the code's accuracy for ITER-relevant conditions.
 
 **DIII-D Shot #175970 (Disruption)**: This DIII-D discharge experienced a neoclassical tearing mode that led to a disruption. The Mirnov coil magnetic diagnostics captured the island growth, mode locking, and thermal quench sequence. Training the DisruptionTransformer on real DIII-D Mirnov data from disruptive and non-disruptive shots would validate the architecture against the DisruptionBench benchmark.
 
@@ -3857,7 +3857,7 @@ The most productive validation effort would focus on a small number of well-char
 
 Validation would be greatly accelerated by collaboration with experimental groups:
 
-- **EUROfusion Medium-Size Tokamak Programme**: Access to ASDEX-U, TCV, and MAST-U data through the EUROfusion Integrated Modelling and Analysis Suite (IMAS) database. The IMAS data format is standardized, well-documented, and includes all the magnetic, profile, and engineering data needed for equilibrium validation.
+- **EUROfusion Medium-Size Tokamak Programme**: Access to ASDEX-U, TCV, and MAST-U data through the EUROfusion Integrated Modelling and Analysis Suite (IMAS) database. The IMAS data format is standardised, well-documented, and includes all the magnetic, profile, and engineering data needed for equilibrium validation.
 
 - **General Atomics DIII-D**: GA has released selected DIII-D shot data specifically for ML research through their collaboration with the DOE FES Machine Learning initiative. The DIII-D data includes diagnostic-quality Thomson scattering, charge exchange recombination spectroscopy (CHERS), motional Stark effect (MSE), and magnetic reconstruction data — the gold standard for equilibrium and profile validation.
 
@@ -3865,7 +3865,7 @@ Validation would be greatly accelerated by collaboration with experimental group
 
 - **EPFL SPC**: TCV data with the RL control baseline provides the unique opportunity to validate both the equilibrium solver and the control system against the same experimental dataset. The SPC group has been actively open about their data and methodology, making collaboration straightforward.
 
-- **FusionNet**: The International Atomic Energy Agency (IAEA) FusionNet initiative is developing standardized, openly accessible datasets for ML research in fusion. Participation in FusionNet would provide immediate access to multi-machine validation data.
+- **FusionNet**: The International Atomic Energy Agency (IAEA) FusionNet initiative is developing standardised, openly accessible datasets for ML research in fusion. Participation in FusionNet would provide immediate access to multi-machine validation data.
 
 The open-source nature of SCPN-Fusion-Core lowers the barrier to collaboration — any group can download, run, and modify the code without licensing restrictions. The validation results could be published in peer-reviewed journals (e.g., Nuclear Fusion, Computer Physics Communications), establishing the code's credibility in the fusion community.
 
@@ -3883,13 +3883,13 @@ A realistic timeline for the validation program:
 
 Total estimated timeline: 18-24 months from data access to publication. This is aggressive but achievable for a focused effort.
 
-#### 29.7 Data Standardization and IMAS Interoperability
+#### 29.7 Data Standardisation and IMAS Interoperability
 
-The fusion community's ability to share data and validate simulation codes depends critically on data standardization. The Integrated Modelling and Analysis Suite (IMAS), developed under EUROfusion coordination, has become the de facto standard for structured fusion data exchange. Understanding IMAS and planning for interoperability is essential for SCPN-Fusion-Core's path from isolated prototype to community-connected tool.
+The fusion community's ability to share data and validate simulation codes depends critically on data standardisation. The Integrated Modelling and Analysis Suite (IMAS), developed under EUROfusion coordination, has become the de facto standard for structured fusion data exchange. Understanding IMAS and planning for interoperability is essential for SCPN-Fusion-Core's path from isolated prototype to community-connected tool.
 
 ##### 29.7.1 The IMAS Data Model
 
-IMAS defines a hierarchical data model called the Interface Data Structures (IDS), with approximately 50 standardized data containers covering all aspects of tokamak operation:
+IMAS defines a hierarchical data model called the Interface Data Structures (IDS), with approximately 50 standardised data containers covering all aspects of tokamak operation:
 
 **Core IDSs for SCPN-Fusion-Core Integration**:
 
@@ -3937,11 +3937,11 @@ The combination of IMAS and MDSplus interfaces would give SCPN-Fusion-Core acces
 
 ##### 29.7.4 Benchmark Protocols
 
-Standardized benchmarking requires not just data access but agreed-upon comparison metrics. The fusion community has developed several benchmark protocols that SCPN-Fusion-Core should target:
+Standardised benchmarking requires not just data access but agreed-upon comparison metrics. The fusion community has developed several benchmark protocols that SCPN-Fusion-Core should target:
 
 **ITPA Confinement Database**: The International Tokamak Physics Activity (ITPA) maintains a multi-machine database of confinement data (τ_E, H-factor, Greenwald fraction, β_N) from JET, DIII-D, ASDEX-U, JT-60U, C-Mod, and KSTAR. Comparing SCPN-Fusion-Core's predicted τ_E against the ITPA database for a range of machine sizes and operating points would establish the transport model's accuracy (or lack thereof) across the global tokamak fleet.
 
-**EUROfusion Integrated Modelling Benchmarks**: EUROfusion publishes standardized benchmark cases for integrated modelling codes, specifying exact input profiles, heating scenarios, and expected output metrics. These benchmarks (designated IMB-1 through IMB-5) progress from simple (fixed-boundary equilibrium) to complex (self-consistent time-dependent scenario with H-mode transition). Running SCPN-Fusion-Core against IMB-1 (fixed-boundary equilibrium benchmark) would provide a rigorous, reproducible test of the equilibrium solver against 5+ other codes.
+**EUROfusion Integrated Modelling Benchmarks**: EUROfusion publishes standardised benchmark cases for integrated modelling codes, specifying exact input profiles, heating scenarios, and expected output metrics. These benchmarks (designated IMB-1 through IMB-5) progress from simple (fixed-boundary equilibrium) to complex (self-consistent time-dependent scenario with H-mode transition). Running SCPN-Fusion-Core against IMB-1 (fixed-boundary equilibrium benchmark) would provide a rigorous, reproducible test of the equilibrium solver against 5+ other codes.
 
 ---
 
@@ -3966,7 +3966,7 @@ The codebase provides a realistic physics environment for developing and testing
 - Transfer learning between simulated and real tokamak data
 
 **3. Compact Reactor Design**
-The parametric optimizer and design scanner can explore compact reactor concepts:
+The parametric optimiser and design scanner can explore compact reactor concepts:
 
 - High-field HTS tokamaks (CFS SPARC-like)
 - Spherical tokamaks (aspect ratio 1.4-1.8)
@@ -4012,7 +4012,7 @@ SCPN-Fusion-Core could form the computational backbone of a one-semester graduat
 
 **Week 3-4: Equilibrium** — Study the Grad-Shafranov equation. Modify the source term profiles and observe the effect on flux surface shape. Assignment: implement a different profile function (e.g., polynomial instead of linear) and compare the resulting equilibrium.
 
-**Week 5-6: Burn Physics** — Study the Bosch-Hale reaction rate and power balance. Vary temperature and density to map the Q-factor landscape. Assignment: add D-³He and p-¹¹B reaction rate parametrizations.
+**Week 5-6: Burn Physics** — Study the Bosch-Hale reaction rate and power balance. Vary temperature and density to map the Q-factor landscape. Assignment: add D-³He and p-¹¹B reaction rate parametrisations.
 
 **Week 7-8: Transport** — Study the 1.5D transport equations and critical gradient model. Compare with the IPB98(y,2) scaling. Assignment: implement a simple QLKNN-style transport model (lookup table from published GENE data).
 
@@ -4020,7 +4020,7 @@ SCPN-Fusion-Core could form the computational backbone of a one-semester graduat
 
 **Week 11-12: ML and Diagnostics** — Study the neural equilibrium surrogate and disruption transformer. Train the surrogate on a custom dataset. Assignment: train the disruption predictor on modified synthetic data (e.g., different instability model).
 
-**Week 13-14: Integration** — Run the complete pipeline from equilibrium to power plant. Write a technical report analyzing a proposed compact reactor design. Final project: propose and implement an extension to the codebase.
+**Week 13-14: Integration** — Run the complete pipeline from equilibrium to power plant. Write a technical report analysing a proposed compact reactor design. Final project: propose and implement an extension to the codebase.
 
 This curriculum provides a complete education in computational fusion physics, with hands-on coding at every step. No other existing tool provides this breadth in a single, accessible package.
 
@@ -4073,7 +4073,7 @@ SCPN-Fusion-Core makes the following concrete contributions to the fusion simula
 
 8. **Spiking Neural Network Controller**: LIF-population-based control with rate coding, implemented in both Python and Rust with full unit test coverage. Novel in the fusion context.
 
-9. **Model Predictive Control with Neural Surrogate**: Linearized system identification + gradient-descent trajectory optimisation, demonstrating the digital-twin-based control paradigm.
+9. **Model Predictive Control with Neural Surrogate**: Linearised system identification + gradient-descent trajectory optimisation, demonstrating the digital-twin-based control paradigm.
 
 #### 31.4 Machine Learning
 
@@ -4097,7 +4097,7 @@ SCPN-Fusion-Core makes the following concrete contributions to the fusion simula
 
 #### 32.1 What SCPN-Fusion-Core Is
 
-SCPN-Fusion-Core is a competently engineered, well-structured simulation framework that demonstrates how modern software engineering practices — Rust for performance and safety, Python for accessibility, JSON for configuration, Streamlit for visualization — can be applied to fusion energy simulation. It covers an unusually broad range of physics and engineering domains within a single codebase, and it introduces genuinely novel concepts (SNN control, pure-Rust transformer, stochastic computing integration) to the fusion simulation ecosystem.
+SCPN-Fusion-Core is a competently engineered, well-structured simulation framework that demonstrates how modern software engineering practices — Rust for performance and safety, Python for accessibility, JSON for configuration, Streamlit for visualisation — can be applied to fusion energy simulation. It covers an unusually broad range of physics and engineering domains within a single codebase, and it introduces genuinely novel concepts (SNN control, pure-Rust transformer, stochastic computing integration) to the fusion simulation ecosystem.
 
 The Rust migration is solid engineering: 10 crates, 172 tests, clean dependency graph, proper error handling, and zero-copy Python interop. This is significantly above the quality bar of many academic research codes.
 
@@ -4107,7 +4107,7 @@ SCPN-Fusion-Core is not a validated physics tool. Its predictions have not been 
 
 1. **The Jacobi solver is inefficient**: SOR or multigrid would provide 5-50× speedup for the same accuracy. The current implementation is a textbook Jacobi iteration, which has the worst convergence rate among classical iterative methods.
 
-2. **The profile parameterization is simplistic**: Real tokamak plasmas have complex, non-monotonic profiles shaped by sawteeth, NBI deposition, ECRH heating, and edge transport barriers. The linear p'(Ψ) and FF'(Ψ) profiles do not capture this complexity.
+2. **The profile parameterisation is simplistic**: Real tokamak plasmas have complex, non-monotonic profiles shaped by sawteeth, NBI deposition, ECRH heating, and edge transport barriers. The linear p'(Ψ) and FF'(Ψ) profiles do not capture this complexity.
 
 3. **The transport model lacks first-principles basis**: The critical-gradient model is a phenomenological approximation. Gyrokinetic surrogates (QLKNN) or even simpler empirical scalings (IPB98(y,2)) would provide more realistic transport.
 
@@ -4190,7 +4190,7 @@ Every ambitious software project faces risks that could prevent it from reaching
 
 The single highest-impact risk is the validation gap. Without experimental validation, the code's predictions remain unverifiable, and no serious fusion researcher will cite or use it. Closing this gap through collaboration with an experimental group (ideally one with publicly available data, such as DIII-D or TCV) is the strategic priority.
 
-#### 32.6 Improvement Prioritization
+#### 32.6 Improvement Prioritisation
 
 Based on the impact-effort analysis, the improvements are ranked in priority order:
 
@@ -4215,7 +4215,7 @@ Based on the impact-effort analysis, the improvements are ranked in priority ord
 11. Documentation and tutorials — lowers the barrier for new users and contributors
 12. Deployment as a PyPI package — enables one-line installation (`pip install scpn-fusion`)
 
-This prioritization reflects the fundamental principle that credibility comes before capability: even the most capable simulation tool is useless if no one trusts its results. The validation effort (Priority 1) unlocks all subsequent value.
+This prioritisation reflects the fundamental principle that credibility comes before capability: even the most capable simulation tool is useless if no one trusts its results. The validation effort (Priority 1) unlocks all subsequent value.
 
 ---
 
@@ -4233,19 +4233,19 @@ This prioritization reflects the fundamental principle that credibility comes be
 
 #### 33.2 Medium-Term (1-2 years)
 
-5. **FPGA SNN Controller**: Use SC-NeuroCore's HDL generation to synthesize the LIF controller on an FPGA. Demonstrate hardware-in-the-loop control of the simulated plasma.
+5. **FPGA SNN Controller**: Use SC-NeuroCore's HDL generation to synthesise the LIF controller on an FPGA. Demonstrate hardware-in-the-loop control of the simulated plasma.
 
 6. **Real Disruption Training**: Train the DisruptionTransformer on real tokamak data from DIII-D or JET. Evaluate against DisruptionBench benchmarks.
 
-7. **H-mode Pedestal Model**: Add a parameterized pedestal model (EPED or neural surrogate) to capture the edge transport barrier that defines H-mode operation.
+7. **H-mode Pedestal Model**: Add a parameterised pedestal model (EPED or neural surrogate) to capture the edge transport barrier that defines H-mode operation.
 
 8. **3D Extension**: Add perturbative 3D effects (TF ripple, external coil RMPs) as corrections to the 2D equilibrium.
 
 #### 33.3 Long-Term (2-5 years)
 
-9. **Compact Reactor Design Tool**: Develop the parametric optimizer into a full design tool for compact HTS tokamaks, validated against CFS SPARC data when available.
+9. **Compact Reactor Design Tool**: Develop the parametric optimiser into a full design tool for compact HTS tokamaks, validated against CFS SPARC data when available.
 
-10. **Digital Twin Platform**: Combine the Rust real-time solver, GPU acceleration, neuromorphic control, and 3D visualization into a complete digital twin platform for fusion reactors.
+10. **Digital Twin Platform**: Combine the Rust real-time solver, GPU acceleration, neuromorphic control, and 3D visualisation into a complete digital twin platform for fusion reactors.
 
 11. **Neuromorphic Deployment**: Deploy SNN controllers on neuromorphic hardware (Loihi, SpiNNaker, or custom ASIC) for microsecond-latency plasma control in a real experimental environment.
 
@@ -4253,7 +4253,7 @@ This prioritization reflects the fundamental principle that credibility comes be
 
 #### 33.4 The Broader Vision
 
-SCPN-Fusion-Core is not trying to replace EFIT or JOREK. It is trying to demonstrate a different approach to fusion simulation — one that prioritizes integration, accessibility, and modern engineering over maximum physics fidelity. As private fusion companies race toward commercial power plants, the demand for fast, integrated, maintainable simulation tools will grow. SCPN-Fusion-Core positions itself to serve this demand.
+SCPN-Fusion-Core is not trying to replace EFIT or JOREK. It is trying to demonstrate a different approach to fusion simulation — one that prioritises integration, accessibility, and modern engineering over maximum physics fidelity. As private fusion companies race toward commercial power plants, the demand for fast, integrated, maintainable simulation tools will grow. SCPN-Fusion-Core positions itself to serve this demand.
 
 The integration with SC-NeuroCore opens a path toward neuromorphic plasma control that no other fusion simulation framework provides. If neuromorphic computing fulfills its promise of ultra-low-latency, ultra-low-power neural processing, the combination of SCPN-Fusion-Core's physics simulation with SC-NeuroCore's hardware-accelerated SNN controllers could provide a genuinely new capability for fusion reactor operation.
 
@@ -4269,7 +4269,7 @@ The development of SCPN-Fusion-Core embodies a broader argument about the role o
 
 **Talent barriers**: Restricting fusion simulation to Fortran experts at national labs excludes the vast majority of the world's software engineering talent. The Python/Rust/ML ecosystem encompasses millions of skilled developers who could contribute to fusion simulation if the tools were accessible.
 
-The open-source fusion simulation movement — including SCPN-Fusion-Core, Proxima Fusion's open-sourcing of VMEC++, and the IMAS data standardization effort — represents a recognition that the fusion energy challenge is too important and too urgent to be solved by a small number of institutional codes. The more people who can simulate, analyse, and understand fusion plasmas, the faster the field will progress toward commercial energy.
+The open-source fusion simulation movement — including SCPN-Fusion-Core, Proxima Fusion's open-sourcing of VMEC++, and the IMAS data standardisation effort — represents a recognition that the fusion energy challenge is too important and too urgent to be solved by a small number of institutional codes. The more people who can simulate, analyse, and understand fusion plasmas, the faster the field will progress toward commercial energy.
 
 #### 33.7 Quantum Computing Prospects for Fusion
 
@@ -4279,13 +4279,13 @@ The intersection of quantum computing and fusion energy simulation represents a 
 
 However, the practical challenges are formidable. Current NISQ (Noisy Intermediate-Scale Quantum) processors have ~100-1000 qubits with error rates of 10^-3 per gate — far from the millions of logical qubits and error rates below 10^-10 needed for quantum advantage in plasma simulation. The most optimistic projections place useful quantum plasma simulation in the 2035-2040 timeframe, well beyond the planning horizon of current fusion projects.
 
-**Quantum Machine Learning for Disruption Prediction**: A more near-term application is the use of quantum-enhanced machine learning for classification tasks. Quantum kernels and variational quantum circuits have shown promise for binary classification problems structurally similar to disruption prediction (stable vs. disruptive plasma state). The SCPN-Fusion-Core disruption transformer processes time-series diagnostic data through attention layers and a sigmoid classifier — a workflow that maps naturally to quantum circuit learning (QCL) architectures where the attention mechanism is replaced by parameterized quantum gates trained through classical optimisation.
+**Quantum Machine Learning for Disruption Prediction**: A more near-term application is the use of quantum-enhanced machine learning for classification tasks. Quantum kernels and variational quantum circuits have shown promise for binary classification problems structurally similar to disruption prediction (stable vs. disruptive plasma state). The SCPN-Fusion-Core disruption transformer processes time-series diagnostic data through attention layers and a sigmoid classifier — a workflow that maps naturally to quantum circuit learning (QCL) architectures where the attention mechanism is replaced by parameterised quantum gates trained through classical optimisation.
 
 Recent work by IBM Quantum and collaborators has demonstrated quantum kernel methods for time-series classification on 27-qubit processors, achieving comparable accuracy to classical SVMs on small datasets. For disruption prediction specifically, the quantum advantage — if it exists — would manifest in the ability to capture complex temporal correlations in the diagnostic time series that classical models miss. This remains speculative but is an active research direction that SCPN-Fusion-Core's modular ML architecture could accommodate: the `DisruptionTransformer` could be extended with a quantum circuit layer for the attention mechanism, with the rest of the pipeline (data generation, training loop, evaluation metrics) unchanged.
 
-**Quantum Optimisation for Reactor Design**: The compact reactor optimizer in SCPN-Fusion-Core searches a multi-dimensional design space (major radius, aspect ratio, field strength, plasma current, elongation) for configurations that maximize fusion performance subject to engineering constraints. This is a constrained optimisation problem that becomes combinatorially complex when discrete design choices (blanket material, magnet technology, divertor geometry) are included.
+**Quantum Optimisation for Reactor Design**: The compact reactor optimiser in SCPN-Fusion-Core searches a multi-dimensional design space (major radius, aspect ratio, field strength, plasma current, elongation) for configurations that maximise fusion performance subject to engineering constraints. This is a constrained optimisation problem that becomes combinatorially complex when discrete design choices (blanket material, magnet technology, divertor geometry) are included.
 
-Quantum approximate optimisation algorithms (QAOA) and quantum annealing have demonstrated advantages for certain combinatorial optimisation problems. D-Wave's quantum annealer has been applied to industrial design optimisation problems with thousands of binary variables. A fusion reactor design problem — encoded as a quadratic unconstrained binary optimisation (QUBO) with ~100-500 binary variables representing discretized design choices — is within the range of current quantum annealing hardware. The objective function (net electrical output) would be evaluated classically using the SCPN-Fusion-Core BOP model, while the quantum optimizer explores the combinatorial space of design configurations.
+Quantum approximate optimisation algorithms (QAOA) and quantum annealing have demonstrated advantages for certain combinatorial optimisation problems. D-Wave's quantum annealer has been applied to industrial design optimisation problems with thousands of binary variables. A fusion reactor design problem — encoded as a quadratic unconstrained binary optimisation (QUBO) with ~100-500 binary variables representing discretised design choices — is within the range of current quantum annealing hardware. The objective function (net electrical output) would be evaluated classically using the SCPN-Fusion-Core BOP model, while the quantum optimiser explores the combinatorial space of design configurations.
 
 **SCPN-Fusion-Core's Quantum Readiness**: The existing codebase does not implement quantum algorithms, but the broader SCPN ecosystem includes `scpn-quantum` — a dedicated quantum computing module with circuit simulation, variational quantum eigensolver (VQE) implementations, and Qiskit integration. The modular architecture of SCPN-Fusion-Core (JSON configuration, Python/Rust dual backend, plugin-style module integration) facilitates the addition of quantum-classical hybrid workflows where classical physics simulation provides the training data and evaluation metric, while quantum circuits provide the optimisation or inference engine.
 
@@ -4300,7 +4300,7 @@ The honest assessment is that quantum computing will not impact fusion simulatio
 
 #### 33.8 Closing Remarks
 
-Fusion energy remains one of humanity's greatest technical challenges. The Grad-Shafranov equation, written down in 1958, is still the foundational equation of tokamak physics. The IPB98(y,2) confinement scaling law, empirically derived from decades of experimental data, is still the basis for ITER's performance prediction. The Bosch-Hale reaction rate, fitted to nuclear cross-section data, is still the standard parametrization for D-T fusion power calculations.
+Fusion energy remains one of humanity's greatest technical challenges. The Grad-Shafranov equation, written down in 1958, is still the foundational equation of tokamak physics. The IPB98(y,2) confinement scaling law, empirically derived from decades of experimental data, is still the basis for ITER's performance prediction. The Bosch-Hale reaction rate, fitted to nuclear cross-section data, is still the standard parametrisation for D-T fusion power calculations.
 
 These equations and models are not complicated — the core physics of a tokamak can be described on a single page. What makes fusion energy difficult is the interaction of many competing physics processes across a vast range of scales, from nanometer-scale neutron damage to meter-scale MHD instabilities to plant-scale power conversion. Capturing these interactions in a computationally tractable, physically self-consistent, and operationally useful simulation framework is the ongoing challenge.
 
@@ -4453,7 +4453,7 @@ External dependencies, in the versions that `scpn-fusion-rs/Cargo.toml` names:
 | Z_max | 5.0 m | Upper grid boundary |
 | NR × NZ | 128 × 128 | Grid resolution |
 | I_p target | 15.0 MA | Plasma current |
-| μ₀ | 1.0 | Normalized units |
+| μ₀ | 1.0 | Normalised units |
 | Coils | 7 (PF1-PF5, CS1-CS2) | PF coil set |
 | Max iterations | 1000 | Picard limit |
 | Tolerance | 10⁻⁴ | Convergence threshold |
@@ -4574,7 +4574,7 @@ test result: ok. 172 passed; 0 failed; 0 ignored
 | fusion-control | 28 | 2.4 s | MPC optimisation and SNN dynamics |
 | fusion-diagnostics | 12 | 1.8 s | Tomographic reconstruction |
 | fusion-ml | 24 | 4.3 s | Transformer forward pass |
-| fusion-python | 18 | 5.1 s | PyO3 initialization overhead |
+| fusion-python | 18 | 5.1 s | PyO3 initialisation overhead |
 | **Total** | **172** | **~27 s** | On M1 MacBook Pro (release mode) |
 
 The complete test suite runs in under 30 seconds in release mode, enabling rapid iteration during development. In debug mode (with bounds checking enabled), the total time increases to approximately 2 minutes, still fast enough for a test-driven development workflow.
@@ -4615,7 +4615,7 @@ Any pull request that introduces test failures, compiler warnings, or formatting
 | **Divertor** | Component where exhaust heat and particles are removed from the plasma |
 | **DPA** | Displacements Per Atom — measure of radiation damage to materials |
 | **ECRH** | Electron Cyclotron Resonance Heating — microwave heating of plasma electrons |
-| **ELM** | Edge Localized Mode — periodic instability at the plasma edge in H-mode |
+| **ELM** | Edge Localised Mode — periodic instability at the plasma edge in H-mode |
 | **FPGA** | Field-Programmable Gate Array — reconfigurable digital hardware |
 | **Grad-Shafranov** | The nonlinear elliptic PDE governing tokamak MHD equilibrium |
 | **H-mode** | High confinement mode — regime with improved energy confinement due to edge transport barrier |
@@ -4633,7 +4633,7 @@ Any pull request that introduces test failures, compiler warnings, or formatting
 | **Safety Factor (q)** | Ratio of toroidal to poloidal magnetic field-line windings |
 | **Separatrix** | Last closed flux surface — boundary between confined and open field lines |
 | **SNN** | Spiking Neural Network — biologically-inspired neural network using discrete spikes |
-| **SOC** | Self-Organized Criticality — statistical mechanics framework for bursty transport |
+| **SOC** | Self-Organised Criticality — statistical mechanics framework for bursty transport |
 | **SOL** | Scrape-Off Layer — plasma region outside the separatrix |
 | **SOR** | Successive Over-Relaxation — iterative method for solving linear systems |
 | **STDP** | Spike-Timing-Dependent Plasticity — biologically-plausible learning rule |

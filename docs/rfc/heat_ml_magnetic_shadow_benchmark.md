@@ -23,7 +23,7 @@ This RFC is a planning contract for an explicit implementation lane in SCPN-FUSI
 
 ## 2. Problem Statement
 
-Current divertor load estimation in the global design scanner uses a static scaling path and does not model magnetic-shadow attenuation from advanced divertor geometry. This RFC introduces a deterministic HEAT-ML surrogate lane to reduce heat-flux estimation bias and expose optimisation leverage in compact-reactor scans.
+Current divertor load estimation in the global design scanner uses a static scaling path and does not model magnetic-shadow attenuation from advanced divertor geometry. This RFC introduces a deterministic HEAT-ML surrogate lane to reduce heat-flux estimation bias and to show how much optimisation can gain in compact-reactor scans.
 
 ## 3. Target Paths
 
