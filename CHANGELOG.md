@@ -15,6 +15,9 @@
   payload that is no UTF-8, nested too deep or carries an invalid seed no longer
   ends the connection of its sender. The tests now talk to the running server
   with real clients; the replacements they used before had hidden these faults.
+- A client that does not read no longer stops the phase stream for all others. It
+  misses frames and is disconnected after `slow_client_timeout_s`, by default ten
+  seconds.
 - The dependency audits accept GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) in Pillow until
   2027-01-05. An ImageMath division of the smallest 32-bit integer by -1 stops the
   process; no release holds the fix and 13.1.0 is planned for 2027-01-02. No code

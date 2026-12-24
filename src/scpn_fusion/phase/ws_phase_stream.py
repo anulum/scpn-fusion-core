@@ -22,6 +22,9 @@ Or embed in an existing asyncio loop.  Non-loopback bindings require a
 Clients receive JSON frames every tick::
 
     {"tick": 1, "R_global": 0.42, "V_global": 0.83, "lambda_exp": -0.12, ...}
+
+A client that reads more slowly than the ticks come misses frames; it never holds up
+the others. One that takes nothing for ``slow_client_timeout_s`` is disconnected.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ import math
 import os
 import ssl
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -82,15 +85,32 @@ def _bearer_token_from_headers(websocket: Any) -> str | None:
 
 @dataclass
 class PhaseStreamServer:
-    """Async WebSocket server wrapping a RealtimeMonitor."""
+    """Async WebSocket server wrapping a RealtimeMonitor.
+
+    Parameters
+    ----------
+    monitor
+        Monitor whose snapshots are sent.
+    tick_interval_s
+        Pause after each tick, in seconds.
+    auth_token
+        Token that a client has to give; by default ``SCPN_PHASE_STREAM_TOKEN``.
+    max_command_messages_per_second
+        Messages a client may send within a second before it is disconnected.
+    command_value_bound
+        Largest magnitude of a value that a command may set.
+    slow_client_timeout_s
+        Seconds after which a client that has not taken its last frame is disconnected.
+    """
 
     monitor: RealtimeMonitor
     tick_interval_s: float = 0.001
     auth_token: str | None = None
     max_command_messages_per_second: int = 20
     command_value_bound: float = 1.0e3
-    _clients: set[Any] = field(default_factory=set, init=False, repr=False)
-    _closed_errors: tuple[type[Exception], ...] = field(default=(OSError,), init=False, repr=False)
+    slow_client_timeout_s: float = 10.0
+    #: Clients that are sent frames, each with the time since which it is behind.
+    _clients: dict[Any, float | None] = field(default_factory=dict, init=False, repr=False)
     _running: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -106,6 +126,8 @@ class PhaseStreamServer:
             raise ValueError("max_command_messages_per_second must be >= 1.")
         if self.command_value_bound <= 0.0 or not math.isfinite(self.command_value_bound):
             raise ValueError("command_value_bound must be a positive, finite magnitude.")
+        if self.slow_client_timeout_s <= 0.0 or not math.isfinite(self.slow_client_timeout_s):
+            raise ValueError("slow_client_timeout_s must be a positive, finite time.")
 
     def _header_authorized(self, websocket: Any) -> bool:
         if self.auth_token is None:
@@ -167,7 +189,7 @@ class PhaseStreamServer:
         authorized = self._header_authorized(websocket)
         command_times: list[float] = []
         if authorized:  # only an authorised client is sent frames
-            self._clients.add(websocket)
+            self._clients[websocket] = None
         logger.info("Client connected (%d receive frames)", len(self._clients))
         try:
             async for msg in websocket:
@@ -190,7 +212,7 @@ class PhaseStreamServer:
                         logger.warning("Closing unauthorized phase-stream client")
                         await self._close_unauthorized(websocket)
                         break
-                    self._clients.add(websocket)
+                    self._clients[websocket] = None
                     continue
                 if cmd.get("action") == "set_psi":
                     value = self._coerce_command_value(cmd)
@@ -205,23 +227,36 @@ class PhaseStreamServer:
                 elif cmd.get("action") == "stop":
                     self._running = False
         finally:
-            self._clients.discard(websocket)
+            self._clients.pop(websocket, None)
             logger.info("Client disconnected (%d remain)", len(self._clients))
 
-    async def _tick_loop(self) -> None:
+    def _up_to_date(self) -> list[Any]:
+        """Return the clients that have taken their last frame; end those that stopped.
+
+        Waiting for a client would hold up all others, and the keepalive of the library
+        waits for the same buffer, so it does not notice such a client.
+        """
+        now = time.monotonic()
+        ready = []
+        for websocket, since in tuple(self._clients.items()):
+            if websocket.transport.get_write_buffer_size() == 0:
+                self._clients[websocket] = None
+                ready.append(websocket)
+            elif since is None:
+                self._clients[websocket] = now
+            elif now - since > self.slow_client_timeout_s:
+                logger.warning("Disconnecting a phase-stream client that does not read")
+                del self._clients[websocket]
+                websocket.transport.abort()
+        return ready
+
+    async def _tick_loop(self, broadcast: Callable[[Iterable[Any], str], None]) -> None:
         self._running = True
         while self._running:
             if not self._clients:
                 await asyncio.sleep(0.05)
                 continue
-            snap = self.monitor.tick()
-            frame = json.dumps(snap)
-            # Clients come and go while a frame is on its way, so the loop walks a copy.
-            for ws in tuple(self._clients):
-                try:
-                    await ws.send(frame)
-                except self._closed_errors:
-                    self._clients.discard(ws)
+            broadcast(self._up_to_date(), json.dumps(self.monitor.tick()))
             await asyncio.sleep(self.tick_interval_s)
 
     async def serve(
@@ -238,12 +273,10 @@ class PhaseStreamServer:
             )
         try:
             websockets: Any = importlib.import_module("websockets.asyncio.server")
-            exceptions: Any = importlib.import_module("websockets.exceptions")
         except ImportError as exc:
             raise ImportError("pip install 'websockets>=13'") from exc
-        self._closed_errors = (OSError, exceptions.ConnectionClosed)
 
-        tick_task = asyncio.create_task(self._tick_loop())
+        tick_task = asyncio.create_task(self._tick_loop(websockets.broadcast))
         async with websockets.serve(self._handler, host, port, ssl=ssl_context):
             scheme = "wss" if ssl_context is not None else "ws"
             logger.info("Phase stream listening on %s://%s:%d", scheme, host, port)

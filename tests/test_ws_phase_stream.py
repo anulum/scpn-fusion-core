@@ -177,6 +177,34 @@ def test_stream_outlives_clients_that_leave() -> None:
     run(steps)
 
 
+async def silent_client(port: int) -> ClientConnection:
+    """Connect a client that takes one frame from its socket and then no more."""
+    line = socket.socket()
+    line.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    line.setblocking(False)
+    await asyncio.get_running_loop().sock_connect(line, ("127.0.0.1", port))
+    return await connect(f"ws://127.0.0.1:{port}", sock=line, max_queue=1, ping_interval=None)
+
+
+def test_a_client_that_does_not_read_holds_up_nobody(caplog: pytest.LogCaptureFixture) -> None:
+    """The others keep their frames, and the silent one is disconnected in the end."""
+
+    async def steps() -> None:
+        monitor = RealtimeMonitor.from_paper27(L=128, N_per=1, zeta_uniform=0.5)
+        server = PhaseStreamServer(monitor=monitor, tick_interval_s=0.0, slow_client_timeout_s=0.5)
+        async with serving(server) as served, served.client() as reading:
+            silent = await silent_client(served.port)
+            deadline = time.monotonic() + PATIENCE
+            while "does not read" not in caplog.text:
+                assert time.monotonic() < deadline, "the silent client was never disconnected"
+                await frame(reading)
+            before = (await frame(reading))["tick"]
+            assert (await frame(reading))["tick"] == before + 1
+            silent.transport.abort()
+
+    run(steps)
+
+
 def test_commands_change_the_monitor_and_stop_the_stream() -> None:
     """The commands set the driver and the gain, and ``stop`` ends the server."""
 
@@ -361,6 +389,8 @@ def test_a_client_above_the_command_rate_is_closed() -> None:
         ({"max_command_messages_per_second": 0}, "max_command_messages_per_second"),
         ({"command_value_bound": 0.0}, "command_value_bound"),
         ({"command_value_bound": float("inf")}, "command_value_bound"),
+        ({"slow_client_timeout_s": 0.0}, "slow_client_timeout_s"),
+        ({"slow_client_timeout_s": float("nan")}, "slow_client_timeout_s"),
     ],
 )
 def test_limits_that_limit_nothing_are_refused(limits: dict[str, Any], named: str) -> None:
