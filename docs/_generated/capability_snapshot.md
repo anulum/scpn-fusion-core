@@ -9,11 +9,11 @@
 | Public API exports | 2 |
 | Python capability source modules | 376 |
 | Python capability classes | 651 |
-| Capability documentation pages | 71 |
+| Capability documentation pages | 72 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
 | Python test files | 718 |
-| Public documentation pages | 71 |
+| Public documentation pages | 72 |
 | GitHub Actions workflows | 40 |
 
 Evidence boundary: this snapshot is a static inventory. Performance, coverage, hardware, and scientific-fidelity claims require their own committed evidence artifacts.

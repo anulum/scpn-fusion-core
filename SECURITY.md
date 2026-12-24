@@ -41,6 +41,9 @@ We will acknowledge receipt within 48 hours and aim to provide a fix within
 
 ## Scope
 
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) lists the assets, the ways in and
+what remains.
+
 SCPN Fusion Core is a simulation library. It does not handle user
 authentication, financial data, or network services in its default
 configuration. Security concerns are primarily:
@@ -83,9 +86,8 @@ with `Harden`.
   configured. An accepted advisory has a reason and a review date in
   `osv-scanner.toml`; from that date on the scan fails.
 - **Checkpoint hygiene:** disruption-model checkpoint loading requires
-  `torch.load(..., weights_only=True)` by default; legacy torch fallback
-  deserialization is disabled unless
-  `SCPN_ALLOW_INSECURE_TORCH_LOAD=1` is set for trusted checkpoints.
+  `torch.load(..., weights_only=True)`; there is no fallback to a loader that
+  could run code.
 - **Secure NumPy loading:** runtime, validation, and QLKNN training tooling
   paths use `np.load(..., allow_pickle=False)` with required-key checks.
 - **Parser input hardening:** GEQDSK parsing enforces byte, token, grid,
