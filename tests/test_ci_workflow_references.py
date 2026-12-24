@@ -238,6 +238,8 @@ def test_required_dependency_policy_covers_every_committed_lock() -> None:
         "cycle",
         "wrong-pin",
         "unknown-source",
+        "missing-source",
+        "source-in-lock",
     ],
 )
 def test_source_pinned_closure_queries_and_refusals(
@@ -251,20 +253,26 @@ def test_source_pinned_closure_queries_and_refusals(
     script = command.split("python - <<'PYTHON'\n", 1)[1].split("\nPYTHON\n", 1)[0]
     source = next(
         line
-        for line in (ROOT / f"requirements/{name}.txt").read_text().splitlines()
+        for line in (ROOT / f"requirements/{name}.in").read_text().splitlines()
         if " @ " in line
     )
-    if outcome == "wrong-pin":
-        source = source[:-1] + ("0" if source[-1] != "0" else "1")
-    elif outcome == "unknown-source":
-        source = "unknown" + source[source.index(" @ ") :]
     manifest_path = tmp_path / "validation/reference_data" / f"{name}_source.json"
     manifest_path.parent.mkdir(parents=True)
     manifest_path.write_bytes((ROOT / f"validation/reference_data/{name}_source.json").read_bytes())
     commit = json.loads(manifest_path.read_text())["commit"]
-    lock = tmp_path / "closure.txt"
+    if outcome == "wrong-pin":
+        other = commit[:-1] + ("0" if commit[-1] != "0" else "1")
+        assert commit in source
+        source = source.replace(commit, other)
+    elif outcome == "unknown-source":
+        source = "unknown" + source[source.index(" @ ") :]
+    lock = tmp_path / f"{name}.txt"
     registry = "# complete registry closure\ncertifi==2026.7.22\npackaging==26.3\n"
-    lock.write_text(source + "\n" + registry)
+    inputs = "# the list\npytest==9.2.0\n"
+    lock.with_suffix(".in").write_text(
+        inputs if outcome == "missing-source" else f"{inputs}{source}\n"
+    )
+    lock.write_text(f"{registry}{source}\n" if outcome == "source-in-lock" else registry)
     queries: list[object] = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -316,7 +324,7 @@ def test_source_pinned_closure_queries_and_refusals(
         server.server_close()
         thread.join(timeout=3)
     assert not thread.is_alive()
-    if outcome in {"wrong-pin", "unknown-source"}:
+    if outcome in {"wrong-pin", "unknown-source", "missing-source", "source-in-lock"}:
         assert queries == []
     else:
         assert queries[0] == {"commit": commit}
