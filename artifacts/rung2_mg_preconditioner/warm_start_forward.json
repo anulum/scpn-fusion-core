@@ -88,16 +88,16 @@
     },
     "policy": "an equivalence value is claimable only when the base, cold-perturbed, and candidate solves all terminate before n_iter; otherwise it is null",
     "warm_vs_cold_fixed_point_span_rel": {
-      "129x129": 2.2259797905758595e-09,
-      "129x129_warm_mg_richardson2": 3.95164328840962e-09,
-      "33x33": 1.8012580494947387e-09,
-      "33x33_warm_mg_richardson2": 2.3949870388757634e-09,
-      "65x65": 4.672434386064663e-09,
+      "129x129": 2.2260212698645626e-09,
+      "129x129_warm_mg_richardson2": 3.9515834877359464e-09,
+      "33x33": 1.8012569770255899e-09,
+      "33x33_warm_mg_richardson2": 2.3949846556109896e-09,
+      "65x65": 4.672436256682341e-09,
       "65x65_warm_mg_richardson2": null
     }
   },
-  "generated_utc": "2026-12-07T04:43:51+00:00",
-  "jax_version": "0.7.1",
+  "generated_utc": "2026-12-25T05:48:17+00:00",
+  "jax_version": "0.7.2",
   "method": "base solve at nominal coil currents; perturb all coil currents by +0.5% (the documented in-basin FD-validation scale); warm solve = psi_init=base with the standard current ramp retained for cross-grid nonlinear stability; correctness = warm solve agrees with the COLD solve of the perturbed problem at span-relative tolerance",
   "provenance": {
     "generator": "validation/measure_warm_start_forward.py",
@@ -116,7 +116,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
+    "pinned_requirements_sha256": "3fdbd4dce93c5a01b80b589359fd93c9874304d8eba28802b75bee2feeec6c5d"
   },
   "settings": {
     "n_iter": 180,
@@ -126,69 +126,69 @@
   "task": "warm-start behaviour of the compiled predictive forward (IDA pattern)",
   "timings_indicative": {
     "device": "cpu (cpu)",
-    "host": "runnervm5g69j (x86_64) - host-load caveat applies; the claimable number is this generator on a dedicated host",
+    "host": "god-of-the-math (x86_64) - host-load caveat applies; the claimable number is this generator on a dedicated host",
     "rows": [
       {
-        "cold_median_ms": 186.62331200000892,
+        "cold_median_ms": 3415.699691977352,
         "cold_ms": [
-          191.87826900000005,
-          185.73686599999917,
-          186.62331200000892
+          3415.699691977352,
+          3531.3508100807667,
+          1909.0774832293391
         ],
         "grid": "33x33",
-        "warm_median_ms": 69.36007000000188,
-        "warm_mg_richardson2_median_ms": 49.9889139999965,
+        "warm_median_ms": 450.8349997922778,
+        "warm_mg_richardson2_median_ms": 419.2098509520292,
         "warm_mg_richardson2_ms": [
-          50.22626199999536,
-          49.903024999991885,
-          49.9889139999965
+          318.1855008006096,
+          577.9627501033247,
+          419.2098509520292
         ],
         "warm_ms": [
-          69.68820400000197,
-          69.36007000000188,
-          69.11612199999695
+          683.5474129766226,
+          412.197507917881,
+          450.8349997922778
         ]
       },
       {
-        "cold_median_ms": 711.0826209999885,
+        "cold_median_ms": 6339.260269887745,
         "cold_ms": [
-          711.0826209999885,
-          717.1284799999995,
-          710.8063399999907
+          4683.426132891327,
+          78990.43008405715,
+          6339.260269887745
         ],
         "grid": "65x65",
-        "warm_median_ms": 328.670616999986,
-        "warm_mg_richardson2_median_ms": 748.7793239999974,
+        "warm_median_ms": 3077.8208980336785,
+        "warm_mg_richardson2_median_ms": 5458.199555054307,
         "warm_mg_richardson2_ms": [
-          747.5884680000036,
-          748.7793239999974,
-          749.2266769999958
+          4970.4996310174465,
+          6899.244312662631,
+          5458.199555054307
         ],
         "warm_ms": [
-          328.670616999986,
-          326.63545699999474,
-          332.5994420000029
+          3077.8208980336785,
+          3006.328003015369,
+          3977.4083960801363
         ]
       },
       {
-        "cold_median_ms": 1823.632114999981,
+        "cold_median_ms": 31512.12562294677,
         "cold_ms": [
-          1823.2326929999942,
-          1823.632114999981,
-          1827.6490949999982
+          34936.80324498564,
+          29253.731491044164,
+          31512.12562294677
         ],
         "grid": "129x129",
-        "warm_median_ms": 948.7653399999942,
-        "warm_mg_richardson2_median_ms": 786.8375920000119,
+        "warm_median_ms": 16932.32905305922,
+        "warm_mg_richardson2_median_ms": 13127.101793885231,
         "warm_mg_richardson2_ms": [
-          794.1316710000024,
-          786.8375920000119,
-          779.3076349999808
+          14809.970246162266,
+          13127.101793885231,
+          11866.57944880426
         ],
         "warm_ms": [
-          946.6533179999885,
-          948.7653399999942,
-          958.4345789999986
+          17259.577001910657,
+          15926.922395825386,
+          16932.32905305922
         ]
       }
     ]

@@ -7,7 +7,7 @@
     "target_recall_ok": true,
     "transfer_efficiency_ok": true
   },
-  "generated_at_utc": "2026-12-07T04:42:22.953055+00:00",
+  "generated_at_utc": "2026-12-25T03:28:37.728816+00:00",
   "passes": true,
   "provenance": {
     "disruption_data_directory": "validation/reference_data/diiid/disruption_shots",
@@ -22,12 +22,12 @@
     "logic_sources_sha256": "95161b1c9a3f8d043d79efb494ab890051994abfcb03543b59fe1a17c4be89ca",
     "packages": {
       "matplotlib": "3.11.2",
-      "numpy": "2.5.4",
+      "numpy": "2.5.5",
       "python": "3.12.16",
       "torch": null
     },
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
+    "pinned_requirements_sha256": "3fdbd4dce93c5a01b80b589359fd93c9874304d8eba28802b75bee2feeec6c5d"
   },
   "scenario_counts": {
     "beta_limit": 2,

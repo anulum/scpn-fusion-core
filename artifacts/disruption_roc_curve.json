@@ -13,12 +13,12 @@
     "logic_sources_sha256": "264d3fcad24ffac4c04d13ff959145bd976710d25e4d2c697af17cfb576f9038",
     "packages": {
       "matplotlib": "3.11.2",
-      "numpy": "2.5.4",
+      "numpy": "2.5.5",
       "python": "3.12.16",
       "torch": null
     },
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
+    "pinned_requirements_sha256": "3fdbd4dce93c5a01b80b589359fd93c9874304d8eba28802b75bee2feeec6c5d"
   },
   "roc": [
     {

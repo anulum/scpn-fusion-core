@@ -7,76 +7,76 @@
     "fd": "central FD, WARM-STARTED from the base solution (psi_init=psi_base) to stay in-basin; sweep the step and require convergence toward the adjoint (truncation error grows with the step; a real missing term does not)"
   },
   "adjoint_g_ci": [
-    2.0167424781917002e-07,
-    2.9588669778116483e-07,
-    8.185576578644441e-08,
-    2.629135869923307e-07,
-    2.0135640621865662e-07,
-    1.032846162754801e-07
+    2.0167424781919919e-07,
+    2.958866977812648e-07,
+    8.185576578641216e-08,
+    2.62913586992284e-07,
+    2.0135640621872073e-07,
+    1.0328461627542573e-07
   ],
   "measurements": [
     {
       "coil": 5,
       "eps_A": 100.0,
-      "warm_fd": 1.032846546893118e-07,
-      "adjoint": 1.032846162754801e-07,
-      "rel_diff": 3.719219647727847e-07
+      "warm_fd": 1.0328465961401828e-07,
+      "adjoint": 1.0328461627542573e-07,
+      "rel_diff": 4.1960338265538683e-07
     },
     {
       "coil": 5,
       "eps_A": 300.0,
-      "warm_fd": 1.0328460903871623e-07,
-      "adjoint": 1.032846162754801e-07,
-      "rel_diff": 7.006623671525309e-08
+      "warm_fd": 1.0328469414599626e-07,
+      "adjoint": 1.0328461627542573e-07,
+      "rel_diff": 7.539410477906581e-07
     },
     {
       "coil": 5,
       "eps_A": 1000.0,
-      "warm_fd": 1.032847083858781e-07,
-      "adjoint": 1.032846162754801e-07,
-      "rel_diff": 8.918106023807775e-07
+      "warm_fd": 1.0328470827826626e-07,
+      "adjoint": 1.0328461627542573e-07,
+      "rel_diff": 8.907692344928233e-07
     },
     {
       "coil": 5,
       "eps_A": 3000.0,
-      "warm_fd": 1.0329556016849701e-07,
-      "adjoint": 1.032846162754801e-07,
-      "rel_diff": 0.00010594737081693092
+      "warm_fd": 1.0329556016209935e-07,
+      "adjoint": 1.0328461627542573e-07,
+      "rel_diff": 0.00010594730941429592
     },
     {
       "coil": 4,
       "eps_A": 100.0,
-      "warm_fd": 2.0135665504142363e-07,
-      "adjoint": 2.0135640621865662e-07,
-      "rel_diff": 1.235731528036607e-06
+      "warm_fd": 2.0135665941375948e-07,
+      "adjoint": 2.0135640621872073e-07,
+      "rel_diff": 1.2574455669250078e-06
     },
     {
       "coil": 4,
       "eps_A": 300.0,
-      "warm_fd": 2.013559507511806e-07,
-      "adjoint": 2.0135640621865662e-07,
-      "rel_diff": 2.262001566437414e-06
+      "warm_fd": 2.0135595402589908e-07,
+      "adjoint": 2.0135640621872073e-07,
+      "rel_diff": 2.2457385173271095e-06
     },
     {
       "coil": 4,
       "eps_A": 1000.0,
-      "warm_fd": 2.0135661606638343e-07,
-      "adjoint": 2.0135640621865662e-07,
-      "rel_diff": 1.0421695145462544e-06
+      "warm_fd": 2.0135661632015786e-07,
+      "adjoint": 2.0135640621872073e-07,
+      "rel_diff": 1.0434295181310078e-06
     },
     {
       "coil": 4,
       "eps_A": 3000.0,
-      "warm_fd": 2.0132232432500293e-07,
-      "adjoint": 2.0135640621865662e-07,
-      "rel_diff": 0.00016929018561628604
+      "warm_fd": 2.0132232450523897e-07,
+      "adjoint": 2.0135640621872073e-07,
+      "rel_diff": 0.00016928929052210877
     }
   ],
-  "guarded_claim": "agreement within 2.262e-06 relative at 100-300 A steps on the tested strong and weak coils (this run, full precision); larger steps show the GROWING-with-eps truncation signature \u2014 the origin of the historical '~3 %' artefact figure",
+  "guarded_claim": "agreement within 2.246e-06 relative at 100-300 A steps on the tested strong and weak coils (this run, full precision); larger steps show the GROWING-with-eps truncation signature \u2014 the origin of the historical '~3 %' artefact figure",
   "regression_guard": "tests/test_jax_free_boundary_predictive.py::test_coil_gradient_matches_finite_difference (eps=300 A, rel<1e-3)",
-  "generated_utc": "2026-12-07T04:48:21+00:00",
-  "host_note": "runnervm5g69j \u2014 gradients/counts are load-independent; no timings recorded",
-  "jax_version": "0.7.1",
+  "generated_utc": "2026-12-25T04:43:31+00:00",
+  "host_note": "god-of-the-math \u2014 gradients/counts are load-independent; no timings recorded",
+  "jax_version": "0.7.2",
   "provenance": {
     "generator": "validation/measure_coilgrad_adjoint_fd.py",
     "generator_sha256": "1b2bfaddaa3bb4ee93a9f3a95053749f562110b0b545833df11e0d57a3cbc51a",
@@ -92,6 +92,6 @@
     ],
     "logic_sources_sha256": "73d91c8c48b81ed589f1a71bfc793ab1cc3b918ac436d669183a7db5e23b5117",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "3c39e3770da16bc33c9c10a19ac7d50d81b6211b06d43abbbe38ec2beaae270a"
+    "pinned_requirements_sha256": "3fdbd4dce93c5a01b80b589359fd93c9874304d8eba28802b75bee2feeec6c5d"
   }
 }
