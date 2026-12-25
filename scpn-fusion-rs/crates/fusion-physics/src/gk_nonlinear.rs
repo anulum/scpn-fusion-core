@@ -144,114 +144,6 @@ impl Default for NonlinearGKConfig {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn solver_rejects_empty_poloidal_geometry() {
-        let cfg = NonlinearGKConfig {
-            n_theta: 0,
-            ..NonlinearGKConfig::default()
-        };
-
-        assert!(matches!(
-            NonlinearGKSolver::new(cfg),
-            Err(FusionError::ConfigError(message))
-                if message == "gyrokinetic geometry requires at least one poloidal sample"
-        ));
-    }
-
-    #[test]
-    fn sugama_collision_conserves_discrete_density_momentum_energy() {
-        let cfg = NonlinearGKConfig {
-            n_kx: 4,
-            n_ky: 4,
-            n_theta: 8,
-            n_vpar: 8,
-            n_mu: 6,
-            n_species: 2,
-            collision_model: "sugama".to_string(),
-            ..NonlinearGKConfig::default()
-        };
-        let solver = NonlinearGKSolver::new(cfg.clone())
-            .expect("valid gyrokinetic test configuration should construct");
-        let f = Array5::from_shape_fn(
-            (cfg.n_kx, cfg.n_ky, cfg.n_theta, cfg.n_vpar, cfg.n_mu),
-            |(i, j, t, v, m)| {
-                let re = ((i + 2 * j + 3 * t + 5 * v + 7 * m) as f64).sin() * 1e-4;
-                let im = ((2 * i + 3 * j + 5 * t + 7 * v + 11 * m) as f64).cos() * 1e-4;
-                Complex64::new(re, im)
-            },
-        );
-
-        let collision = solver
-            .collide(&f)
-            .expect("finite Sugama moment matrix should invert");
-        let dv = solver.dvpar * solver.dmu;
-
-        for i in 0..cfg.n_kx {
-            for j in 0..cfg.n_ky {
-                for t in 0..cfg.n_theta {
-                    let mut density = Complex64::new(0.0, 0.0);
-                    let mut momentum = Complex64::new(0.0, 0.0);
-                    let mut energy_moment = Complex64::new(0.0, 0.0);
-                    for v in 0..cfg.n_vpar {
-                        let vpar = solver.vpar[v];
-                        for m in 0..cfg.n_mu {
-                            let energy = 0.5 * vpar.powi(2) + solver.mu[m];
-                            let value = collision[[i, j, t, v, m]] * dv;
-                            density += value;
-                            momentum += value * vpar;
-                            energy_moment += value * energy;
-                        }
-                    }
-                    assert!(density.norm() < 1e-11);
-                    assert!(momentum.norm() < 1e-11);
-                    assert!(energy_moment.norm() < 1e-11);
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn kinetic_electron_drive_uses_effective_potential() {
-        let cfg = NonlinearGKConfig {
-            n_kx: 4,
-            n_ky: 4,
-            n_theta: 8,
-            n_vpar: 8,
-            n_mu: 4,
-            n_species: 2,
-            kinetic_electrons: true,
-            electromagnetic: true,
-            collisions: false,
-            hyper_coeff: 0.0,
-            cfl_adapt: false,
-            ..NonlinearGKConfig::default()
-        };
-        let solver = NonlinearGKSolver::new(cfg.clone())
-            .expect("valid gyrokinetic test configuration should construct");
-        let phi = Array3::from_elem((cfg.n_kx, cfg.n_ky, cfg.n_theta), Complex64::new(1.0, 0.25));
-        let a_par = Array3::from_elem((cfg.n_kx, cfg.n_ky, cfg.n_theta), Complex64::new(0.2, -0.1));
-
-        let electrostatic = solver.gradient_drive(&phi, None);
-        let electromagnetic = solver.gradient_drive(&phi, Some(&a_par));
-
-        let ion_delta = (&electromagnetic.slice(s![0, .., .., .., .., ..])
-            - &electrostatic.slice(s![0, .., .., .., .., ..]))
-            .mapv(|v| v.norm())
-            .sum();
-        let electron_delta = (&electromagnetic.slice(s![1, .., .., .., .., ..])
-            - &electrostatic.slice(s![1, .., .., .., .., ..]))
-            .mapv(|v| v.norm())
-            .sum();
-
-        assert!(ion_delta > 0.0);
-        assert!(electron_delta > 0.0);
-    }
-}
-
 #[derive(Clone)]
 /// State of nonlinear gyrokinetic.
 pub struct NonlinearGKState {
@@ -1486,5 +1378,113 @@ impl NonlinearGKSolver {
 
         let dt_cfl = c.cfl_factor / (v_exb + v_par_eff + v_hyper).max(1e-30);
         dt_cfl.min(c.dt)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn solver_rejects_empty_poloidal_geometry() {
+        let cfg = NonlinearGKConfig {
+            n_theta: 0,
+            ..NonlinearGKConfig::default()
+        };
+
+        assert!(matches!(
+            NonlinearGKSolver::new(cfg),
+            Err(FusionError::ConfigError(message))
+                if message == "gyrokinetic geometry requires at least one poloidal sample"
+        ));
+    }
+
+    #[test]
+    fn sugama_collision_conserves_discrete_density_momentum_energy() {
+        let cfg = NonlinearGKConfig {
+            n_kx: 4,
+            n_ky: 4,
+            n_theta: 8,
+            n_vpar: 8,
+            n_mu: 6,
+            n_species: 2,
+            collision_model: "sugama".to_string(),
+            ..NonlinearGKConfig::default()
+        };
+        let solver = NonlinearGKSolver::new(cfg.clone())
+            .expect("valid gyrokinetic test configuration should construct");
+        let f = Array5::from_shape_fn(
+            (cfg.n_kx, cfg.n_ky, cfg.n_theta, cfg.n_vpar, cfg.n_mu),
+            |(i, j, t, v, m)| {
+                let re = ((i + 2 * j + 3 * t + 5 * v + 7 * m) as f64).sin() * 1e-4;
+                let im = ((2 * i + 3 * j + 5 * t + 7 * v + 11 * m) as f64).cos() * 1e-4;
+                Complex64::new(re, im)
+            },
+        );
+
+        let collision = solver
+            .collide(&f)
+            .expect("finite Sugama moment matrix should invert");
+        let dv = solver.dvpar * solver.dmu;
+
+        for i in 0..cfg.n_kx {
+            for j in 0..cfg.n_ky {
+                for t in 0..cfg.n_theta {
+                    let mut density = Complex64::new(0.0, 0.0);
+                    let mut momentum = Complex64::new(0.0, 0.0);
+                    let mut energy_moment = Complex64::new(0.0, 0.0);
+                    for v in 0..cfg.n_vpar {
+                        let vpar = solver.vpar[v];
+                        for m in 0..cfg.n_mu {
+                            let energy = 0.5 * vpar.powi(2) + solver.mu[m];
+                            let value = collision[[i, j, t, v, m]] * dv;
+                            density += value;
+                            momentum += value * vpar;
+                            energy_moment += value * energy;
+                        }
+                    }
+                    assert!(density.norm() < 1e-11);
+                    assert!(momentum.norm() < 1e-11);
+                    assert!(energy_moment.norm() < 1e-11);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn kinetic_electron_drive_uses_effective_potential() {
+        let cfg = NonlinearGKConfig {
+            n_kx: 4,
+            n_ky: 4,
+            n_theta: 8,
+            n_vpar: 8,
+            n_mu: 4,
+            n_species: 2,
+            kinetic_electrons: true,
+            electromagnetic: true,
+            collisions: false,
+            hyper_coeff: 0.0,
+            cfl_adapt: false,
+            ..NonlinearGKConfig::default()
+        };
+        let solver = NonlinearGKSolver::new(cfg.clone())
+            .expect("valid gyrokinetic test configuration should construct");
+        let phi = Array3::from_elem((cfg.n_kx, cfg.n_ky, cfg.n_theta), Complex64::new(1.0, 0.25));
+        let a_par = Array3::from_elem((cfg.n_kx, cfg.n_ky, cfg.n_theta), Complex64::new(0.2, -0.1));
+
+        let electrostatic = solver.gradient_drive(&phi, None);
+        let electromagnetic = solver.gradient_drive(&phi, Some(&a_par));
+
+        let ion_delta = (&electromagnetic.slice(s![0, .., .., .., .., ..])
+            - &electrostatic.slice(s![0, .., .., .., .., ..]))
+            .mapv(|v| v.norm())
+            .sum();
+        let electron_delta = (&electromagnetic.slice(s![1, .., .., .., .., ..])
+            - &electrostatic.slice(s![1, .., .., .., .., ..]))
+            .mapv(|v| v.norm())
+            .sum();
+
+        assert!(ion_delta > 0.0);
+        assert!(electron_delta > 0.0);
     }
 }
