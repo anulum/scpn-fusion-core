@@ -474,6 +474,8 @@ files = [
     "tools/download_mast_labelled_shots.py",
     "tests/test_download_mast_labelled_shots.py",
     "tools/check_lfs_hygiene.py",
+    "tools/check_site_links.py",
+    "tests/test_check_site_links.py",
     "tests/test_check_lfs_hygiene.py",
     "tools/github_token_format_guard.py",
     "tests/test_github_token_format_guard.py",
@@ -1117,11 +1119,6 @@ files = [
     "src/scpn_fusion/studio/manifest.py",
     "src/scpn_fusion/studio/verbs.py",
 ]
-
-[[tool.mypy.overrides]]
-# cupy is an optional GPU backend, absent from the CI type-check environment.
-module = ["cupy", "cupy.*"]
-ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["sc_neurocore", "sc_neurocore.*"]

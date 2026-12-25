@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
 from pathlib import Path
@@ -29,6 +30,7 @@ from scpn_fusion.core.gk_domain_decomposition import (
 )
 from validation.benchmark_production_decomposition_contract import (
     DISTRIBUTED_RUNS_ENV,
+    load_wheel_library,
     run_benchmark,
     write_reports,
 )
@@ -495,3 +497,32 @@ def test_a_failed_mpi_run_shows_its_error_without_directories(
     assert "PYTHONHOME = 'absent'" in mpi_runtime["blocking_reason"]
     for directory in (tmp_path, ROOT):
         assert str(directory) not in json.dumps(mpi_runtime)
+
+
+@pytest.mark.skipif(
+    shutil.which("mpiexec") is None and shutil.which("mpirun") is None,
+    reason="no MPI launcher is installed",
+)
+def test_an_mpi_run_over_its_time_limit_is_reported_as_one() -> None:
+    """The real ranks need longer than this limit and are ended."""
+    mpi_runtime = run_benchmark(mpi_limit_s=0.01)["mpi_runtime_evidence"]
+
+    assert mpi_runtime["status"] == "blocked_mpi_runtime_execution_timeout"
+    assert mpi_runtime["blocking_reason"] == "mpi_runtime_timeout_after_0.01_s"
+    assert mpi_runtime["mpi_runtime_execution_ready"] is False
+    assert mpi_runtime["returncode"] is None
+    assert mpi_runtime["elapsed_s"] >= 0.01
+
+
+def test_a_library_is_loaded_from_an_installed_wheel() -> None:
+    """The compiled core of the installed NumPy stands in a wheel like the CUDA compiler."""
+    spec = importlib.util.find_spec("numpy._core._multiarray_umath")
+    assert spec is not None and spec.origin is not None
+    library = Path(spec.origin)
+
+    loaded = load_wheel_library("numpy", library.name)
+
+    assert loaded is not None
+    assert Path(loaded).samefile(library)
+    assert load_wheel_library("numpy", "no-such-library.so") is None
+    assert load_wheel_library("scpn-no-such-distribution", library.name) is None

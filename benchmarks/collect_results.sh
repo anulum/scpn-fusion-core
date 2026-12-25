@@ -48,7 +48,7 @@ cargo bench --message-format=json 2>/dev/null | tee "$OUTDIR/cargo_bench_raw.jso
 
 # Copy Criterion JSON results
 if [ -d "target/criterion" ]; then
-    cp -r target/criterion "$OUTDIR/criterion_data"
+    cp -R target/criterion "$OUTDIR/criterion_data"
     echo "Criterion data copied to $OUTDIR/criterion_data/"
 fi
 

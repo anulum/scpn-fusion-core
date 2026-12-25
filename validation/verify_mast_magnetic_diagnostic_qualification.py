@@ -14,6 +14,7 @@ import hashlib
 import json
 import tempfile
 import time
+from collections.abc import Sequence
 from contextlib import ExitStack
 from pathlib import Path
 from typing import cast
@@ -156,7 +157,7 @@ def _verification_report(
     }
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Parse arguments and run or regenerate the qualification proof."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--provenance", type=Path, default=_DEFAULT_PROVENANCE)
@@ -174,7 +175,7 @@ def main() -> int:
     )
     parser.add_argument("--report", type=Path)
     parser.add_argument("--regenerate-expected", action="store_true")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     if arguments.regenerate_expected:
         if arguments.archive_root is None or arguments.mapping_path is None:
             parser.error("--regenerate-expected requires --archive-root and --mapping-path")

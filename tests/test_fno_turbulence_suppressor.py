@@ -7,10 +7,15 @@
 # SCPN Fusion Core — source/config header compliance
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from scpn_fusion.core.fno_turbulence_suppressor import SpectralTurbulenceGenerator
+from scpn_fusion.core.fno_turbulence_suppressor import (
+    SpectralTurbulenceGenerator,
+    run_fno_simulation,
+)
 
 
 class TestSpectralTurbulenceGeneratorInit:
@@ -61,3 +66,34 @@ class TestStep:
         for _ in range(100):
             field = gen.step(dt=0.01)
         assert np.all(np.isfinite(field))
+
+
+def test_the_run_tells_its_course_and_saves_its_picture(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Print every twentieth step and write the picture to the named file."""
+    picture = tmp_path / "run.png"
+    summary = run_fno_simulation(21, seed=3, output_path=str(picture))
+    lines = capsys.readouterr().out.splitlines()
+    assert summary["plot_saved"] is True
+    assert summary["plot_error"] is None
+    assert picture.read_bytes().startswith(b"\x89PNG")
+    assert "Using backend=compat_reduced_order (legacy_enabled=False)." in lines
+    assert "Running 21 steps of Gyro-Fluid dynamics..." in lines
+    assert [line.split(":")[0] for line in lines if line.startswith("Step")] == [
+        "Step 0",
+        "Step 20",
+    ]
+    assert lines[-1] == f"Analysis saved: {picture}"
+
+
+def test_a_picture_that_cannot_be_written_leaves_the_numbers(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Report the reason and return the same energies as a run without a picture."""
+    summary = run_fno_simulation(21, seed=3, output_path=str(tmp_path / "absent" / "run.png"))
+    assert summary["plot_saved"] is False
+    assert "absent" in summary["plot_error"]
+    assert "Simulation completed without plot artifact: " in capsys.readouterr().out
+    plain = run_fno_simulation(21, seed=3, save_plot=False, verbose=False)
+    assert summary["final_energy"] == plain["final_energy"]

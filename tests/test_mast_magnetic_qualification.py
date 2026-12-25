@@ -12,8 +12,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from scpn_fusion.io import decode_mast_magnetic_diagnostic_qualification
 from scpn_fusion.io.mast_magnetic_archive_codec import JsonObject
+from validation.verify_mast_magnetic_diagnostic_qualification import main
 
 _REFERENCE = Path(
     "validation/reference_data/mast/disruption_shots/MAGNETIC_DIAGNOSTIC_QUALIFICATION.json"
@@ -76,3 +79,18 @@ def test_public_qualification_remains_review_only_and_fail_closed() -> None:
         "uncertainty_state": "not_supplied",
         "validity_state": "source_shot_ranges_only",
     }
+
+
+def test_a_new_record_is_not_built_without_its_source(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command stops before it writes when the local source is not named."""
+    target = tmp_path / "record.json"
+    with pytest.raises(SystemExit) as stopped:
+        main(["--regenerate-expected", "--expected-envelope", str(target)])
+    assert stopped.value.code == 2
+    assert (
+        "--regenerate-expected requires --archive-root and --mapping-path\n"
+        in capsys.readouterr().err
+    )
+    assert not target.exists()

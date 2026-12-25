@@ -14,6 +14,7 @@
 use fusion_types::error::{FusionError, FusionResult};
 use fusion_types::state::Grid2D;
 use ndarray::Array2;
+use std::str::FromStr;
 
 /// Default pressure/current mixing ratio (0=pure poloidal, 1=pure pressure).
 /// Python line 158: `beta_mix = 0.5`
@@ -73,10 +74,10 @@ impl GeqdskSourceConvention {
     }
 }
 
-impl TryFrom<&str> for GeqdskSourceConvention {
-    type Error = FusionError;
+impl FromStr for GeqdskSourceConvention {
+    type Err = FusionError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "canonical" => Ok(Self::Canonical),
             "negated" => Ok(Self::Negated),
@@ -93,6 +94,14 @@ impl TryFrom<&str> for GeqdskSourceConvention {
                 "unknown GEQDSK source convention '{other}'"
             ))),
         }
+    }
+}
+
+impl TryFrom<&str> for GeqdskSourceConvention {
+    type Error = FusionError;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        value.parse()
     }
 }
 
@@ -1370,6 +1379,7 @@ mod tests {
             let parsed = GeqdskSourceConvention::try_from(convention.as_str())
                 .expect("documented convention labels should parse");
             assert_eq!(parsed, convention);
+            assert_eq!(convention.as_str().parse().ok(), Some(convention));
         }
 
         let err = GeqdskSourceConvention::try_from("least_squares_fit")

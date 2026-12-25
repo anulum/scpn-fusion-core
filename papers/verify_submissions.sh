@@ -122,8 +122,8 @@ verify_public_headers() {
                 fi
                 ;;
             *)
-                if ! head -n 9 -- "${file_path}" | grep -Fq \
-                    'SPDX-License-Identifier: AGPL-3.0-or-later'; then
+                if ! grep -Fq 'SPDX-License-Identifier: AGPL-3.0-or-later' \
+                    < <(head -n 9 -- "${file_path}"); then
                     echo "Error: text file lacks the Tier-0 header: ${file_path}" >&2
                     return 1
                 fi

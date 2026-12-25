@@ -84,7 +84,12 @@ def test_pages_of_other_tools_are_targets_but_not_read(
     )
 
 
-def test_a_site_without_pages_is_not_a_pass(tmp_path: Path) -> None:
+def test_a_site_without_pages_is_not_a_pass(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    message = f"site links: no page to check in {tmp_path}\n"
+    assert main([str(tmp_path)]) == 2
+    assert capsys.readouterr().out == message
     result = subprocess.run(
         [sys.executable, str(ROOT / "tools/check_site_links.py"), str(tmp_path)],
         capture_output=True,
@@ -92,7 +97,7 @@ def test_a_site_without_pages_is_not_a_pass(tmp_path: Path) -> None:
         text=True,
     )
     assert result.returncode == 2
-    assert result.stdout == f"site links: no page to check in {tmp_path}\n"
+    assert result.stdout == message
 
 
 def test_the_landing_page_names_folders_that_the_workflow_fills() -> None:

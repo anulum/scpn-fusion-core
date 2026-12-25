@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib
 import json
 import os
 import platform
@@ -395,7 +396,7 @@ def _runtime_dependency_evidence() -> dict[str, Any]:
     }
 
 
-def _mpi_runtime_evidence() -> dict[str, Any]:
+def _mpi_runtime_evidence(limit_s: float) -> dict[str, Any]:
     """Run a real MPI rank-tile execution probe when MPI is installed."""
     mpiexec = shutil.which("mpiexec") or shutil.which("mpirun")
     if mpiexec is None:
@@ -423,7 +424,7 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
         try:
             completed = run_bounded(
                 command,
-                timeout=MPI_RUNTIME_LIMIT_S,
+                timeout=limit_s,
                 env={**os.environ, "OMPI_MCA_rmaps_base_oversubscribe": "1"},
             )
         except TimeLimitReached as exc:
@@ -482,14 +483,27 @@ def _mpi_runtime_evidence() -> dict[str, Any]:
     }
 
 
-def _preload_cuda_nvrtc() -> str | None:
-    """Load the CUDA compiler library of the installed wheel, which CuPy does not find by itself."""
+def load_wheel_library(distribution: str, name: str) -> str | None:
+    """Load a shared library of an installed wheel for every later user of its symbols.
+
+    Parameters
+    ----------
+    distribution : str
+        Name of the installed distribution.
+    name : str
+        File name of the library.
+
+    Returns
+    -------
+    str or None
+        Path of the loaded library, or None when the distribution or the file is absent.
+    """
     try:
-        files = metadata.files("nvidia-cuda-nvrtc-cu12")
+        files = metadata.files(distribution)
     except metadata.PackageNotFoundError:
         return None
     for file in files or ():
-        if file.name == "libnvrtc.so.12":
+        if file.name == name:
             library = str(file.locate())
             ctypes.CDLL(library, mode=ctypes.RTLD_GLOBAL)
             return library
@@ -499,8 +513,9 @@ def _preload_cuda_nvrtc() -> str | None:
 def _gpu_rank_tile_evidence() -> dict[str, Any]:
     """Return CUDA rank-tile reduction evidence when CuPy and a GPU are available."""
     try:
-        preloaded_nvrtc = _preload_cuda_nvrtc()
-        import cupy as cp
+        # CuPy does not find the CUDA compiler library of the installed wheel by itself.
+        preloaded_nvrtc = load_wheel_library("nvidia-cuda-nvrtc-cu12", "libnvrtc.so.12")
+        cp: Any = importlib.import_module("cupy")
     except Exception as exc:
         return {
             "blocking_reason": f"cupy_import_failed: {exc}",
@@ -971,8 +986,14 @@ def _hardware_metadata() -> dict[str, Any]:
     }
 
 
-def run_benchmark() -> dict[str, Any]:
-    """Return decomposition-contract evidence while keeping scaling fail-closed."""
+def run_benchmark(*, mpi_limit_s: float = MPI_RUNTIME_LIMIT_S) -> dict[str, Any]:
+    """Return decomposition-contract evidence while keeping scaling fail-closed.
+
+    Parameters
+    ----------
+    mpi_limit_s : float
+        Time in seconds after which the MPI probe is ended and reported as a timeout.
+    """
     medium_plan = build_radial_toroidal_decomposition(
         n_radial=64,
         n_toroidal=32,
@@ -1054,7 +1075,7 @@ def run_benchmark() -> dict[str, Any]:
     large_grid_cpu_evidence = _large_grid_cpu_evidence()
     local_multiprocess_cpu_evidence = _local_multiprocess_cpu_evidence()
     runtime_dependency_evidence = _runtime_dependency_evidence()
-    mpi_runtime_evidence = public_row(_mpi_runtime_evidence(), root=ROOT)
+    mpi_runtime_evidence = public_row(_mpi_runtime_evidence(mpi_limit_s), root=ROOT)
     gpu_rank_tile_evidence = public_row(
         _gpu_rank_tile_evidence(), root=ROOT, files=("preloaded_nvrtc",)
     )

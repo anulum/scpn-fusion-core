@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
@@ -85,7 +86,7 @@ def _verification_report(
     }
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Parse CLI arguments and run the complete-group verifier."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--provenance", type=Path, default=_DEFAULT_PROVENANCE)
@@ -105,7 +106,7 @@ def main() -> int:
         action="store_true",
         help="Regenerate the canonical expected envelope from --archive-root.",
     )
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     if arguments.regenerate_expected:
         if arguments.archive_root is None:
             parser.error("--regenerate-expected requires --archive-root")
