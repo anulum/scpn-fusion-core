@@ -149,8 +149,8 @@ def read_latencies(report: Path) -> dict[str, tuple[int, list[float]]]:
     measured: dict[str, tuple[int, list[float]]] = {}
     for name, metrics in controllers.items():
         values = [metrics.get(f"{p}_control_policy_latency_us") for p in PERCENTILES]
-        if all(isinstance(value, float) and value > 0.0 for value in values):
-            measured[name] = (int(metrics["n_episodes"]), values)
+        if all(type(value) in (int, float) and value > 0 for value in values):
+            measured[name] = (int(metrics["n_episodes"]), [float(value) for value in values])
     if not measured:
         raise MissingData(f"{report.name} has no measured latency")
     return measured

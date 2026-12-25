@@ -72,7 +72,7 @@ def test_a_figure_keeps_its_year_until_its_drawing_changes(
     ]
     assert metadata(figures / f"{LATENCY}.png") == first
 
-    controllers["measured"]["p99_control_policy_latency_us"] = 40.5
+    controllers["measured"]["p99_control_policy_latency_us"] = 40
     write_report(report, controllers)
     assert draw(figures, report, 2027) == 0
     assert capsys.readouterr().out.splitlines() == [
