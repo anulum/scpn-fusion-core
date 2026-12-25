@@ -7,5 +7,7 @@
 # SCPN Fusion Core — runtime of the isolated cfspopcon validation; the source is fixed by its commit.
 
 cfspopcon @ git+https://github.com/cfs-energy/cfspopcon.git@b9ed8c3fd973bd2ad3d8226acbf77aa0e4caf7d1
+# The pinned source calls apply_ufunc with output_sizes, which xarray 2026.12.0 no longer takes.
+xarray<2026.12
 pytest==9.2.0
 pytest-cov==7.1.0
