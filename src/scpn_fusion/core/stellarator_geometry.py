@@ -138,7 +138,8 @@ def iota_profile(
     s_arr = np.asarray(s, dtype=float)
     if not np.all(np.isfinite(s_arr)) or np.any(s_arr < 0.0) or np.any(s_arr > 1.0):
         raise ValueError("s must be finite and in [0, 1].")
-    return config.iota_0 + (config.iota_a - config.iota_0) * s_arr
+    iota: NDArray[np.float64] = config.iota_0 + (config.iota_a - config.iota_0) * s_arr
+    return iota
 
 
 def stellarator_flux_surface(

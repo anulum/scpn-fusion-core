@@ -7,7 +7,7 @@
 # SCPN Fusion Core — optional RustBCA build and integration tooling
 # Regenerate: uv pip compile --generate-hashes --python-version 3.12 --python-platform linux requirements/rustbca.in -o requirements/rustbca.txt
 coverage==7.18.0
-mypy==1.20.2
+mypy==2.5.0
 pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.8

@@ -55,7 +55,7 @@ class ExtendedKalmanFilter:
         Q: FloatArray,
         R_cov: FloatArray,
     ) -> None:
-        self.x = x0.astype(float)
+        self.x: FloatArray = x0.astype(float)
         self.P = symmetrize(P0, name="P0")
         self.Q = Q.astype(float)
         self.R = require_psd(R_cov, name="R_cov")

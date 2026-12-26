@@ -50,7 +50,7 @@ class TokamakTopoloy:
     def __init__(self, size: int = GRID_SIZE) -> None:
         """Build the normalised radius map, mask, and seed the q-profile."""
         self.size = size
-        y, x = np.ogrid[-size / 2 : size / 2, -size / 2 : size / 2]  # type: ignore[misc]
+        y, x = np.ogrid[-size / 2 : size / 2, -size / 2 : size / 2]
         self.r_map = np.sqrt(x**2 + y**2) / (size / 2)
         self.mask = self.r_map <= 1.0
 

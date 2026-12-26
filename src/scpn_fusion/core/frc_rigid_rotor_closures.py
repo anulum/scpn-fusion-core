@@ -72,7 +72,8 @@ def _toroidal_current_density_from_steinhauer(
     """Return analytical ``J_theta = -mu_0^-1 dB_z/dr`` for Eq. 7."""
     tanh_argument = np.tanh(argument)
     sech_squared = 1.0 - tanh_argument**2
-    return B_ext * sech_squared * rho / (MU_0 * R_s * delta)
+    current_density: FloatArray = B_ext * sech_squared * rho / (MU_0 * R_s * delta)
+    return current_density
 
 
 def _axial_field_derivative_from_steinhauer(
@@ -85,7 +86,8 @@ def _axial_field_derivative_from_steinhauer(
     """Return analytical ``dB_z/dr`` for the accepted Steinhauer field."""
     tanh_argument = np.tanh(argument)
     sech_squared = 1.0 - tanh_argument**2
-    return -B_ext * sech_squared * rho / (R_s * delta)
+    derivative: FloatArray = -B_ext * sech_squared * rho / (R_s * delta)
+    return derivative
 
 
 def _pressure_gradient_from_steinhauer(B_z: FloatArray, dBz_dr: FloatArray) -> FloatArray:

@@ -110,6 +110,7 @@ class _FreeBoundaryTrackingControlMixin(_FreeBoundaryTrackingState):
         """Disable objective rows whose configured tolerance checks already pass."""
         objective_checks = cast(dict[str, bool], metrics.get("objective_checks", {}))
         mask = np.ones(self.target_vector.shape, dtype=np.float64)
+        relevant: list[str]
         for block in self.objective_blocks:
             if block.name == "shape_flux":
                 relevant = [

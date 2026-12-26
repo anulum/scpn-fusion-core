@@ -267,7 +267,8 @@ class RealtimeEFIT:
         points = np.column_stack((self.R[indices[:, 0]], self.Z[indices[:, 1]]))
         centre = np.mean(points, axis=0)
         angles = np.arctan2(points[:, 1] - centre[1], points[:, 0] - centre[0])
-        return points[np.argsort(angles)]
+        ordered: FloatArray = points[np.argsort(angles)]
+        return ordered
 
     def find_xpoint(self, psi: FloatArray) -> tuple[float, float] | None:
         """Locate magnetic nulls (dpsi/dR=0, dpsi/dZ=0)."""

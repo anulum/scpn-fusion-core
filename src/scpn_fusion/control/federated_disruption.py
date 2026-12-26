@@ -368,7 +368,10 @@ class FederatedServer:
         total = sum(u["n_samples"] for u in client_updates)
         avg: dict[str, FloatArray] = {}
         for key in client_updates[0]["weights"]:
-            avg[key] = sum(u["weights"][key] * (u["n_samples"] / total) for u in client_updates)
+            avg[key] = sum(
+                (u["weights"][key] * (u["n_samples"] / total) for u in client_updates),
+                start=np.zeros_like(client_updates[0]["weights"][key]),
+            )
         return avg
 
     def fedprox_aggregate(
