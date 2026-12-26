@@ -383,6 +383,8 @@ def test_gpu_deploy_bootstrap_is_hash_locked() -> None:
     assert (
         "python -m pip install --upgrade --require-hashes -r requirements/gpu-bootstrap.txt -q"
     ) in script
+    # Joined with `&&`, a failed installation of the project would not end the script.
+    assert "\npython -m pip install --no-deps -e . -q\n" in script
     assert 'pip install --upgrade "' not in script
     assert lock.count("--hash=sha256:") == 8
     assert "packaging==26.4" in lock
