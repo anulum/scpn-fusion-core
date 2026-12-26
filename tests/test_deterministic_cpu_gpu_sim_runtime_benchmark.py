@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 import runpy
 import sys
@@ -126,21 +127,28 @@ def test_equilibrium_latency_public_surface_rejects_invalid_inputs(
 
 
 def test_available_equilibrium_backends_are_executable() -> None:
+    """Every reported backend runs once the application enables 64-bit JAX numbers."""
     bridge = GPURuntimeBridge(seed=42)
     available = bridge.available_equilibrium_backends()
 
     assert available[:2] == ("cpu", "gpu_sim")
-    for backend in available:
-        result = bridge.benchmark_equilibrium_latency(
-            backend=backend,
-            trials=8,
-            grid_size=16,
-            iterations=1,
-            fault_runs=1,
-            bit_flips_per_run=0,
-        )
-        assert result.backend == backend
-        assert np.isfinite(result.mean_ms_wall)
+    precision: AbstractContextManager[object] = nullcontext()
+    if "jax" in available:
+        from jax.experimental import enable_x64
+
+        precision = enable_x64()
+    with precision:
+        for backend in available:
+            result = bridge.benchmark_equilibrium_latency(
+                backend=backend,
+                trials=8,
+                grid_size=16,
+                iterations=1,
+                fault_runs=1,
+                bit_flips_per_run=0,
+            )
+            assert result.backend == backend
+            assert np.isfinite(result.mean_ms_wall)
 
 
 def test_campaign_passes_default_thresholds() -> None:

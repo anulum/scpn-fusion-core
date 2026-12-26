@@ -8,12 +8,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import numpy as np
+import pytest
 
 from scpn_fusion.core.gk_nonlinear import (
     NonlinearGKConfig,
     NonlinearGKSolver,
 )
+from scpn_fusion.core.jax_gk_nonlinear import jax_available
 
 # Small grid for fast tests
 _FAST_CFG = NonlinearGKConfig(
@@ -1127,6 +1131,17 @@ class TestNonlinearInvariantDiagnostics:
 
 
 class TestJaxFallback:
+    @pytest.fixture(autouse=True)
+    def double_precision(self) -> Iterator[None]:
+        """Enable the 64-bit numbers that the JAX solver requires, where JAX is installed."""
+        if not jax_available():
+            yield
+            return
+        from jax.experimental import enable_x64
+
+        with enable_x64():
+            yield
+
     def test_jax_solver_import(self):
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver
 

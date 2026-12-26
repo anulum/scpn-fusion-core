@@ -159,7 +159,8 @@ def _closed_physics_study_data() -> TGLFModelStudyData:
 def _authentic_record(index: int = 0) -> dict[str, Any]:
     """Return an independent authentic fixture record for row-contract tests."""
     records = json.loads((FIXTURE / "dataset.json").read_text(encoding="utf-8"))
-    return deepcopy(records[index])
+    record: dict[str, Any] = deepcopy(records[index])
+    return record
 
 
 def _fast_candidate_result(

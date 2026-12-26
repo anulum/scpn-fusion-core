@@ -148,7 +148,10 @@ def _build(tmp_path: Path, source_root: Path, *, write: bool = True) -> dict[str
 
 
 def _row(report: dict[str, Any], family: str = "GENE") -> dict[str, Any]:
-    return next(row for row in report["external_output_rows"] if row["solver_family"] == family)
+    found: dict[str, Any] = next(
+        row for row in report["external_output_rows"] if row["solver_family"] == family
+    )
+    return found
 
 
 def test_gk_external_output_parity_blocks_without_manifest(tmp_path: Path) -> None:

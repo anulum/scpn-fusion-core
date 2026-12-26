@@ -16,7 +16,7 @@ from typing import Any
 import jsonschema
 import pytest
 import jax.numpy as jnp
-from jax.experimental import disable_x64
+from jax.experimental import disable_x64, enable_x64
 
 from benchmarks import bench_transport_jax as benchmark
 from benchmarks import bench_transport_polyglot as common
@@ -29,15 +29,16 @@ REPORT_PATH = ROOT / "validation" / "reports" / "transport_jax_comparison.json"
 @pytest.fixture(scope="module")
 def measured_report() -> dict[str, Any]:
     """Run a short-sample real JAX/NumPy cohort on the frozen science case."""
-    return benchmark.build_report(
-        common.BenchmarkConfig(
-            nodes=129,
-            steps=10,
-            dt_s=1.0e-3,
-            discarded_warmups=0,
-            warm_samples=3,
+    with enable_x64():
+        return benchmark.build_report(
+            common.BenchmarkConfig(
+                nodes=129,
+                steps=10,
+                dt_s=1.0e-3,
+                discarded_warmups=0,
+                warm_samples=3,
+            )
         )
-    )
 
 
 def test_real_report_passes_schema_accuracy_and_gradient_gates(

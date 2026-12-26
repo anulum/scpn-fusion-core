@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pytest
 
 from scpn_fusion.engineering.balance_of_plant import PowerPlantModel
@@ -74,7 +76,8 @@ def test_plant_cooling_configuration_reaches_real_hydraulics() -> None:
     assert result["hydraulics"]["parallel_channels"] == 100
     assert result["breakdown"]["Pumps"] == pytest.approx(100 * channel["P_pump_MW"])
     assert result["P_net"] == pytest.approx(result["P_gross"] - result["P_recirc"])
-    assert result["P_recirc"] == pytest.approx(sum(result["breakdown"].values()))
+    loads = cast(dict[str, float], result["breakdown"])
+    assert result["P_recirc"] == pytest.approx(sum(loads.values()))
 
 
 def test_zero_power_plant_preserves_standby_loads() -> None:

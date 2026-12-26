@@ -13,6 +13,8 @@ batched transport via vmap.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import numpy as np
 import pytest
 from scipy.special import j0
@@ -182,6 +184,14 @@ class TestCrankNicolsonStep:
 @pytest.mark.skipif(not jax_available, reason="JAX not installed")
 class TestJaxParity:
     """Verify JAX implementations match NumPy within tolerance."""
+
+    @pytest.fixture(autouse=True)
+    def double_precision(self) -> Iterator[None]:
+        """Enable the 64-bit numbers that the JAX solvers require."""
+        from jax.experimental import enable_x64
+
+        with enable_x64():
+            yield
 
     def test_thomas_parity(self):
         n = 32

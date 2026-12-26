@@ -62,7 +62,7 @@ def _exact_solve(a: NDArray[np.float64], b: NDArray[np.float64]) -> NDArray[np.f
 def test_backward_and_forward_error_over_condition_sweep(n: int, cond: float) -> None:
     new_errors: list[float] = []
     old_errors: list[float] = []
-    for seed in range(40):
+    for seed in range(400):
         a = _spd_with_condition(n, cond, seed=seed)
         b = np.random.default_rng(seed + 1000).standard_normal(n)
         x = spd_solve(a, b, name="A")
@@ -77,8 +77,9 @@ def test_backward_and_forward_error_over_condition_sweep(n: int, cond: float) ->
         old_errors.append(
             float(np.linalg.norm(np.linalg.inv(a) @ b - exact) / np.linalg.norm(exact))
         )
-    # Not worse than the explicit-inverse path it replaces, judged over the
-    # whole sample (single instances scatter both ways).
+    # Within a factor of two of the explicit-inverse path it replaces, judged
+    # over the whole sample: single instances scatter both ways, and so does
+    # the ratio of the medians of small samples.
     assert float(np.median(new_errors)) <= 2.0 * max(float(np.median(old_errors)), n * EPS)
 
 
@@ -253,6 +254,7 @@ def test_sugama_projection_numpy_and_jax_agree_to_1e12() -> None:
     if not jax_available():
         pytest.skip("JAX runtime not installed; NumPy path covered by conservation tests")
     import jax.numpy as jnp
+    from jax.experimental import enable_x64
 
     cfg = NonlinearGKConfig(
         n_kx=4,
@@ -266,10 +268,11 @@ def test_sugama_projection_numpy_and_jax_agree_to_1e12() -> None:
         cfl_adapt=False,
     )
     numpy_solver = NonlinearGKSolver(cfg)
-    jax_solver = JaxNonlinearGKSolver(cfg)
     f = numpy_solver.init_state(amplitude=1e-4, seed=13).f[0]
     reference = numpy_solver.collide(f)
-    jax_result = np.asarray(jax_solver._jax_collide_sugama(jnp.asarray(f)))
+    with enable_x64():
+        jax_solver = JaxNonlinearGKSolver(cfg)
+        jax_result = np.asarray(jax_solver._jax_collide_sugama(jnp.asarray(f)))
     scale = float(np.max(np.abs(reference)))
     assert float(np.max(np.abs(jax_result - reference))) <= 1.0e-12 * scale
 
@@ -304,6 +307,8 @@ def test_jax_solver_refuses_degenerate_sugama_grid_outside_jit() -> None:
 
     if not jax_available():
         pytest.skip("JAX runtime not installed; the check lives in the JAX kernel setup")
+    from jax.experimental import enable_x64
+
     cfg = NonlinearGKConfig(
         n_kx=4,
         n_ky=4,
@@ -315,5 +320,5 @@ def test_jax_solver_refuses_degenerate_sugama_grid_outside_jit() -> None:
         collision_model="sugama",
         cfl_adapt=False,
     )
-    with pytest.raises(NonSPDMatrixError, match="Gram"):
+    with enable_x64(), pytest.raises(NonSPDMatrixError, match="Gram"):
         JaxNonlinearGKSolver(cfg)
