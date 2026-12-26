@@ -610,9 +610,9 @@ idna==3.22 \
     #   httpx2
     #   jsonschema
     #   requests
-imagesize==2.0.1 \
-    --hash=sha256:b2ba6a4dea487a7ebcd53248d3476aca449d30db12a2dde5e0c5ca9624fd77e5 \
-    --hash=sha256:ea0c9a0384df69ed86a943a15cde37d0360b82491b3910dc2215e202e62b5b02
+imagesize==2.0.2 \
+    --hash=sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196 \
+    --hash=sha256:773fe3b5e22e47d08165711c7ac7e5d76bb1093d906bfe2e6e4492915085b180
     # via sphinx
 ipykernel==7.4.0 \
     --hash=sha256:4330114d22b9b33575b2c7c68753fc8faabbbcfbc60b0cdff9f14dd4ce63742f \
