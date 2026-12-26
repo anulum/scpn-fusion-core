@@ -81,7 +81,10 @@ class NeuroSymbolicControllerBackendMixin:
         if self._runtime_backend == "rust" and controller_mod._HAS_RUST_SCPN_RUNTIME:
             try:
                 rust_dense_activations = controller_mod._rust_dense_activations
-                if rust_dense_activations is None:
+                # RE-DEADGUARD: the probe reports the runtime only together with every
+                # kernel, so this check never fires; it narrows the type and stays for
+                # a probe that would report a runtime without one.
+                if rust_dense_activations is None:  # pragma: no cover
                     raise RuntimeError("Rust runtime reports availability without dense kernel.")
                 out = rust_dense_activations(self._W_in, marking)
                 return cast(FloatArray, np.asarray(out, dtype=np.float64))
@@ -105,7 +108,9 @@ class NeuroSymbolicControllerBackendMixin:
         if self._runtime_backend == "rust" and controller_mod._HAS_RUST_SCPN_RUNTIME:
             try:
                 rust_marking_update = controller_mod._rust_marking_update
-                if rust_marking_update is None:
+                # RE-DEADGUARD: as for the dense kernel above; the probe reports the
+                # runtime only together with every kernel.
+                if rust_marking_update is None:  # pragma: no cover
                     raise RuntimeError("Rust runtime reports availability without marking kernel.")
                 rust_out = rust_marking_update(marking, self._W_in, self._W_out, firing)
                 np.copyto(out, np.asarray(rust_out, dtype=np.float64))

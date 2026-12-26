@@ -20,11 +20,11 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-import scpn_fusion.scpn.controller as controller_mod
 from scpn_fusion.scpn.artifact import Artifact
 from scpn_fusion.scpn.compiler import FusionCompiler
 from scpn_fusion.scpn.contracts import ControlScales, ControlTargets
 from scpn_fusion.scpn.controller import NeuroSymbolicController
+from scpn_fusion.scpn.controller_runtime_backend import probe_rust_runtime_bindings
 from scpn_fusion.scpn.structure import StochasticPetriNet
 
 _CHANNELS = ("R_pos", "R_neg", "Z_pos", "Z_neg")
@@ -195,16 +195,10 @@ def test_delayed_transitions_fire_after_their_ticks(delays: tuple[int, int, int,
     np.testing.assert_allclose(fired, np.where(released, _PROBABILITY, 0.0), atol=1e-12)
 
 
-@pytest.mark.parametrize("kernel", ["_rust_dense_activations", "_rust_marking_update"])
-def test_missing_compiled_kernel_moves_the_controller_to_numpy(
-    kernel: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A runtime reported without one of its kernels gives the same step on NumPy."""
-    monkeypatch.setattr(controller_mod, "_HAS_RUST_SCPN_RUNTIME", True)
-    monkeypatch.setattr(controller_mod, kernel, None)
+def test_compiled_runtime_is_reported_only_with_all_of_its_kernels() -> None:
+    """The controller's checks for a missing kernel rest on this property of the probe."""
+    available, *kernels = probe_rust_runtime_bindings()
+    assert [callable(kernel) for kernel in kernels] == [available] * 3
     controller = _controller(backend="rust")
-    assert controller.runtime_backend_name == "rust"
     controller.step(_OBSERVATION, 0)
-    assert controller.runtime_backend_name == "numpy"
-    np.testing.assert_allclose(controller.last_sc_firing, _PROBABILITY, atol=1e-12)
-    np.testing.assert_allclose(controller.marking, _next_marking(_PROBABILITY), atol=1e-12)
+    assert controller.runtime_backend_name == ("rust" if available else "numpy")
