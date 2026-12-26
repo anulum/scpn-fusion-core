@@ -323,7 +323,7 @@ and weak-scaling efficiencies, owned phase cells per rank, halo bytes per step,
 decomposition-invariant pass status, hardware metadata, command, and artifact
 checksum. Missing or incomplete rows remain blocked.
 
-The optional runtime dependency contract pins base NumPy below 2 and gates MPI/GPU lanes through `mpi4py>=4.1`, `cupy-cuda12x>=13.6,<14.0`, and `nvidia-cuda-nvrtc-cu12>=12.0,<13.0` so accelerator setup does not destabilise the base test environment.
+The optional runtime dependency contract keeps NumPy at `>=2.4,<3`, as the package does, and gates MPI/GPU lanes through `mpi4py>=4.1`, `cupy-cuda12x>=13.6,<14.0`, and `nvidia-cuda-nvrtc-cu12>=12.0,<13.0` so accelerator setup does not destabilise the base test environment.
 
 Latest local large-grid CPU decomposition evidence is tracked in [`validation/reports/production_decomposition_contract.md`](../validation/reports/production_decomposition_contract.md): `large_cpu_96x48_6x4` executed `9,437,184` 5D phase cells over `24` local rank tiles in `0.406532 s` (`2.321389e7` cells/s) with zero reconstruction error and invariant relative errors below `1e-12`. This is single-process CPU evidence only; it does not satisfy the distributed MPI or multi-GPU scaling requirement.
 
@@ -1049,7 +1049,7 @@ remain blocked.
 | Digital twin | Real-time | No | No | No |
 | Compact reactor optimizer | MVR-0.96 | No | Yes (DEMO) | No |
 | GEQDSK I/O | Read + validate | No | No | Read + write |
-| Rust acceleration | Native (10 crates) | No | JAX/XLA | No |
+| Rust acceleration | Native | No | JAX/XLA | No |
 | GPU support | Yes (JAX XLA + wgpu) | Yes (JAX) | No | No |
 | Autodifferentiation | Yes (JAX GS solver) | Yes (JAX) | No | No |
 | RL environment | Yes (Gymnasium) | Gym-TORAX | No | No |
@@ -1195,10 +1195,7 @@ The aggregate EFIT/GEQDSK point-wise RMSE report
 (`validation/psi_pointwise_rmse.py`) records the same convention classifier in
 each row as `source_best_fit_convention`, keeping the strict aggregate and
 SPARC benchmark reports aligned. Latest local aggregate run:
-`PYTHONPATH=src python validation/psi_pointwise_rmse.py --mode benchmark
---reference-root validation/reference_data --output-json
-artifacts/efit_nrmse_benchmark.json --output-md
-artifacts/efit_nrmse_benchmark.md`. Result: strict EFIT/GEQDSK gate remains
+`PYTHONPATH=src python validation/psi_pointwise_rmse.py`. Result: strict EFIT/GEQDSK gate remains
 `FAIL`, with `0/18` rows below `psi_N RMSE <= 0.05`, worst row
 `jet/jet_lmode_2MA.geqdsk` at `10.626997`, and `18/18` rows classified as
 `profile_source_mismatch`. The new convention classifier is report evidence
@@ -2482,8 +2479,8 @@ python profiling/profile_geometry_3d.py --toroidal 48 --poloidal 48 --top 50
 python validation/validate_against_sparc.py
 python validation/benchmark_transport_power_balance.py
 
-# Full 26-mode regression
-scpn-fusion all --surrogate --experimental
+# Every registered mode
+scpn-fusion all --surrogate --experimental --experimental-ack I_UNDERSTAND_EXPERIMENTAL
 ```
 
 After running `cargo bench`, raw Criterion data is stored in

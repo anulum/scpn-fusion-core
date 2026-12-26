@@ -32,7 +32,7 @@ if [ "${uv_have}" != "${UV_PINNED}" ] && [ "${UV_VERSION_OVERRIDE:-0}" != "1" ];
     exit 1
 fi
 
-# ci.in is special: it produces three per-Python-version Linux lock files
+# ci.in is special: it produces one Linux lock file for each Python version
 # (ci-py311/py312.txt), driven here rather than by a single header line.
 upgrade_flags=()
 if [ "${REGEN_UPGRADE:-0}" = "1" ]; then
@@ -45,10 +45,11 @@ for pkg in ${REGEN_UPGRADE_PACKAGES:-}; do
     upgrade_flags+=(--upgrade-package "${pkg}")
 done
 
-# Closures that are not produced by uv from their .in file. Each is refreshed by
-# hand from its upstream source and is audited by the dependency-policy workflow:
-#   cfspopcon / process — observed runtime closures of pinned upstream sources;
-#   gpu-bootstrap       — hash-locked installer bootstrap (pip, setuptools, wheel).
+# Closures this script leaves alone; the dependency-policy workflow audits them:
+#   cfspopcon / process — compiled by uv with the command their lock names, which
+#                         fetches the pinned upstream source and leaves it out;
+#   gpu-bootstrap       — the installers (pip, packaging, setuptools, wheel) with
+#                         their hashes, refreshed by hand.
 manual_closures=("cfspopcon" "process" "gpu-bootstrap")
 
 compiled=0
@@ -68,10 +69,7 @@ done
 
 # Every other *.in carries its EXACT canonical command in a "# Regenerate: uv pip
 # compile ..." header line — the single source of truth for its per-file Python
-# version / platform / universal flags (these genuinely differ: build is
-# 3.11.5-linux, ci-interop/ci-stress are 3.11-linux, ci-benchmark/studio are
-# 3.12-linux, docs is 3.13-linux, full/minimal are --universal with no pinned
-# version). Execute that header command verbatim so the script can never drift
+# version / platform / universal flags, which differ from file to file. Execute that header command verbatim so the script can never drift
 # from it — the drift that previously mis-locked ci-interop / ci-stress / build against 3.12 when
 # their headers required 3.11.
 # The dashboard lock takes its versions from the complete one, which comes first.

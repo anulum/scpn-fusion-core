@@ -19,7 +19,7 @@ software and hardware teams must align before any synthesis or deployment step.
 
 The HIL lane is the hardware execution check for the control stack described in
 `docs/formal_verification.md`, `docs/API_OVERVIEW.md`, and
-`docs/SECURITY_FUZZING.md`.
+`docs/security/FUZZING.md`.
 It is separate from the full-fidelity equilibrium and transport acceptance paths
 and is only intended as an execution-profile evidence bundle for control timing
 and fault-tolerant behaviour.

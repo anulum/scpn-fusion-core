@@ -527,16 +527,17 @@ toroidal halo faces against the serial reference payload, local process-isolated
 CPU rank execution, real local 2D radial/toroidal MPI face-and-corner halo exchange when mpi4py/mpiexec are
 available, and CUDA rank-tile reductions when CuPy can access a GPU. Cluster MPI
 scaling and multi-GPU scaling remain blocked until measured artefacts exist. The
-optional runtime dependency contract pins base NumPy below 2 and gates MPI/GPU
-lanes through `mpi4py>=4.1` and `cupy-cuda12x>=13.6,<14.0` so accelerator
-setup does not destabilise the base test environment.
+optional runtime dependency contract keeps NumPy at `>=2.4,<3`, as the package
+does, and gates MPI/GPU lanes through `mpi4py>=4.1` and
+`cupy-cuda12x>=13.6,<14.0` so accelerator setup does not destabilise the base
+test environment.
 The latest local run records same-physics shape convergence across `4x2`,
 `8x1`, and `2x4` radial/toroidal rank shapes with maximum inventory relative
 deviation `0.0`, maximum free-energy relative deviation
 `3.3306658974988877e-16`, and maximum owned-state reconstruction error `0.0`.
 It also records local large-grid CPU decomposition evidence for
-`9,437,184` 5D phase cells over `24` local rank tiles in `1.557183 s`
-(`6.060419e6` cells/s), with zero reconstruction error and invariant relative
+`9,437,184` 5D phase cells over `24` local rank tiles in `0.406532 s`
+(`2.321389e7` cells/s), with zero reconstruction error and invariant relative
 errors below `1e-12`. Production scaling remains blocked until cluster MPI scaling, multi-GPU execution,
 and hardware-specific timing evidence exist.
 

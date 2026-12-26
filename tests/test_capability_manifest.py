@@ -272,6 +272,45 @@ def test_public_docs_do_not_carry_known_stale_inventory_counts() -> None:
             assert token not in text, f"{token!r} remains in {doc_name}"
 
 
+@pytest.mark.parametrize(
+    "page",
+    [
+        "ARCHITECTURE.md",
+        "docs/ARCHITECTURE.md",
+        "docs/BENCHMARKS.md",
+        "docs/DOE_ARPA_E_CONVERGENCE_PITCH.md",
+        "docs/competitive_analysis.md",
+    ],
+)
+def test_pages_leave_code_counts_to_the_generated_inventory(page: str) -> None:
+    """A page does not count crates, modules or source files by hand."""
+    text = (_repo_root() / page).read_text(encoding="utf-8")
+    counted = re.findall(
+        r"\b\d[\d,]*\s+(?:Rust\s+)?(?:crates|Python source files|source files)\b"
+        r"|^#+ .*\b\d+ (?:files|crates)\b"
+        r"|^\| (?:Rust crates|Python modules|Test files|CI workflows)[^|]*\| *\d[\d,]* *\|",
+        text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    assert counted == []
+
+
+def test_architecture_page_names_modules_that_exist() -> None:
+    """Every module in the subsystem tables of the architecture page is in its subpackage."""
+    page = (_repo_root() / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    sections = re.findall(r"^### `(\w+)/`\n(.*?)(?=^##)", page, flags=re.MULTILINE | re.DOTALL)
+    assert [name for name, _ in sections] == ["core", "control", "phase", "scpn", "io"]
+    absent = [
+        f"{name}/{module}"
+        for name, body in sections
+        for row in re.findall(r"^\|.*$", body, flags=re.MULTILINE)
+        for module in re.findall(r"`(\w+)`", row)
+        if not (_repo_root() / "src" / "scpn_fusion" / name / f"{module}.py").is_file()
+        and not (_repo_root() / "src" / "scpn_fusion" / name / module).is_dir()
+    ]
+    assert absent == []
+
+
 def test_public_docs_do_not_carry_unbacked_performance_claims() -> None:
     """Verify public benchmark prose does not assert unbacked performance claims."""
     checked_docs = {

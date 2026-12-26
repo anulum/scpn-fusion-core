@@ -63,8 +63,8 @@ constraint conflicts, incomplete runtimes, execution timeout and changes to
 input/artifact custody. Coverage measures exercised code paths; it does not
 establish physical model accuracy.
 
-To repeat the workflow in the isolated runtime with `pytest==9.1.1` and
-`coverage==7.15.2` installed:
+To repeat the workflow in the isolated runtime, whose lock
+`requirements/process.txt` also installs pytest and coverage:
 
 ```bash
 export PYTHONPATH=.

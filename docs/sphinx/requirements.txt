@@ -1,9 +1,0 @@
-# Sphinx documentation build dependencies
-# Install with: pip install -r docs/sphinx/requirements.txt
-sphinx==9.2.0
-furo==2025.12.19
-sphinx-copybutton==0.5.2
-sphinx-autodoc-typehints==3.17.11
-docutils>=0.23.1
-jax>=0.7.1,<0.8.0
-jaxlib>=0.7.1,<0.8.0

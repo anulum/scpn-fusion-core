@@ -68,8 +68,8 @@ Dashboard URL:
 
 1. Export MP4 (1080p).
 2. Upload to YouTube (public or unlisted).
-3. Update `README.md` Public Demo section with the video URL.
-4. Mirror link in release notes (`CHANGELOG.md`) for v3.5.0.
+3. Add the video URL to `README.md`.
+4. Repeat the link in the release notes (`CHANGELOG.md`).
 
 ## Review criteria
 

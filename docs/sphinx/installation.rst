@@ -12,8 +12,8 @@ Requirements
 ------------
 
 - Python 3.11 or later
-- NumPy >= 1.24
-- SciPy >= 1.8
+- NumPy >= 2.4, < 3
+- SciPy >= 1.10, < 2
 
 Optional runtime stacks are exposed via extras:
 
@@ -60,12 +60,13 @@ available.  You will see a one-time info message at import::
 Development Install
 -------------------
 
-For running the test suite, linters, and building documentation::
+For running the test suite and the linters::
 
     pip install -e ".[dev]"
     pytest tests/ -v
 
-The ``[dev]`` extra installs test/type-check tooling only.
+The ``[dev]`` extra installs test/type-check tooling only.  The documentation
+tools are in ``requirements/docs.txt``, a lock for Python 3.13.
 
 Pinned Review Install
 ---------------------

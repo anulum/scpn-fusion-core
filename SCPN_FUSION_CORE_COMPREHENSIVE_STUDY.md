@@ -10,6 +10,9 @@
 
 **Classification:** Technical Study — Research & Development
 
+The study describes the project as it was in February 2026; counts, versions and interfaces
+have changed since. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the present state.
+
 ---
 
 ## Table of Contents

@@ -21,7 +21,7 @@
 | 1.0.2 | :x: | Superseded (initial public release) |
 | < 1.0 | :x: | Pre-release / unreleased |
 
-Only the latest `3.x` release receives security fixes. Upgrade with:
+Only the latest release receives security fixes. Upgrade with:
 
 ```bash
 pip install --upgrade scpn-fusion
@@ -77,13 +77,15 @@ with `Harden`.
 - **Rust:** `cargo audit` runs in CI on every push (added in commit `a582ef13`).
   Known advisory RUSTSEC-2025-0020 (pyo3 <0.24) was patched by upgrading to
   pyo3 0.24.
-- **Python:** Dependencies are minimal (`numpy`, `scipy`, `matplotlib`,
-  `streamlit`). No `pickle.load` of untrusted data in any module.
+- **Python:** The package needs `click`, `matplotlib`, `numpy`, `pandas`,
+  `pydantic`, `requests` and `scipy`; the dashboard, JAX and every other stack are
+  optional extras. No `pickle.load` of untrusted data in any module.
 - **Supply-chain automation:** hash-pinned requirement locks are used in CI and
-  Docker installs. Dependabot covers GitHub Actions, Python requirements, and
-  Rust Cargo manifests. The security-audit workflow runs pip-audit and
-  cargo-audit, with an optional pinned Snyk audit when `SNYK_TOKEN` is
-  configured. An accepted advisory has a reason and a review date in
+  Docker installs. Dependabot covers GitHub Actions, Python requirements, the
+  Rust, Go and Node packages and the container images. The security-audit
+  workflow runs OSV-Scanner over every lock, pip-audit over the build environment,
+  cargo-audit over the native workspace and the repository's Semgrep rules, with
+  an optional pinned Snyk audit when `SNYK_TOKEN` is configured. An accepted advisory has a reason and a review date in
   `osv-scanner.toml`; from that date on the scan fails.
 - **Checkpoint hygiene:** disruption-model checkpoint loading requires
   `torch.load(..., weights_only=True)`; there is no fallback to a loader that
@@ -167,8 +169,7 @@ and `Stop global RNG mutation`.
 ## Known Limitations
 
 - **No completed third-party security audit.** The codebase has not yet been
-  reviewed by an external security firm. The audit scope and required
-  deliverables are tracked in `docs/internal/THIRD_PARTY_AUDIT_SCOPE.md`.
+  reviewed by an external security firm.
 - **No CVE history.** No vulnerabilities have been reported to date.
 
 Contributions to improve security coverage (fuzzing harnesses, static

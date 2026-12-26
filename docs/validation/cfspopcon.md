@@ -75,8 +75,9 @@ references are available at <https://github.com/cfs-energy/cfspopcon>.
 
 ## Focused verification
 
-Install pytest and pytest-cov into the optional environment, then run this
-integration's dedicated test module with the existing SCPN interpreter selected:
+The lock `requirements/cfspopcon.txt` also installs pytest and pytest-cov into the
+optional environment. Run this integration's dedicated test module there, with the
+existing SCPN interpreter selected:
 
 ```bash
 SCPN_REFERENCE_PYTHON=/path/to/scpn-env/bin/python PYTHONPATH=src:. \

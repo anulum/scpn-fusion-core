@@ -86,8 +86,9 @@ public report rows.
 
 ## Table 3: Neural Transport Surrogate Latency (Synthetic Weights)
 
-> MLP weights are not shipped in this repository. Timings below measure
-> inference latency only, not physics accuracy.
+> The timings below were taken with synthetic weights, not with the trained
+> `weights/neural_transport_qlknn.npz`. They measure inference latency only, not
+> physics accuracy.
 
 | Method | Single-point | 100-pt profile | 1000-pt profile |
 | -------- | ------------- | ---------------- | ----------------- |

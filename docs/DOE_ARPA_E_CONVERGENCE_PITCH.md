@@ -165,7 +165,7 @@ for scenario scanning; it is not a qualified plant-control timing claim.
 - `SPARC_REGIMES` parameter dictionary: adiabaticity alpha, gradient drive kappa, viscosity nu, nonlinear damping, spectral cutoff k_c for each regime
 - Modified Hasegawa-Wakatani dispersion with regime-dependent growth: gamma = kappa \* k_y \* k^2 / (alpha + k^2)^2 - nu \* k^4
 - Per-regime validation breakdown and spectral character verification
-- Weights stored at `weights/fno_turbulence_sparc.npz` (multi-regime)
+- The training writes `weights/fno_turbulence_sparc.npz` (multi-regime); the repository does not carry that file
 
 **Validation:** 18 tests covering regime sampling, spectral character verification, training convergence, and weights round-trip.
 
@@ -578,7 +578,7 @@ This preserves the computational efficiency of SCPN-FC for real-time control whi
 | Digital twin | Real-time | No | No | No | No | No | No |
 | GPU acceleration | wgpu (portable) | OpenACC (NVIDIA) | No | No | No | JAX/XLA | No |
 | MPI parallelism | 2D domain decomp | No | Yes | Yes | No | No | No |
-| Rust backend | 12 crates | No | No | No | No | No | No |
+| Rust backend | Yes | No | No | No | No | No | No |
 | Compact reactor optimizer | MVR-0.96 | No | Limited | No | No | No | No |
 | GEQDSK validation | 8 SPARC files | Standard | Yes | Yes | Yes | No | Yes |
 | Open-source | Yes | No | No | No | Yes | Yes | Yes |

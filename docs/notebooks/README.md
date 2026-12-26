@@ -4,11 +4,10 @@
 
 This notebook index is a practical starting point for reproducing documented workflows. It points to the material that maps code-level implementation to benchmark and validation evidence.
 
-This directory contains six pre-built HTML exports from the numbered Jupyter
-notebooks in `examples/`. CI regenerates that published subset on every push to
-`main` (see `.github/workflows/docs.yml`, job `build-notebook-html`). The source
-directory also contains advanced and hero notebooks that are intentionally not
-all duplicated as tracked HTML.
+This directory contains HTML exports of the first six numbered Jupyter notebooks in
+`examples/`. The published site does not use these files: the job
+`build-notebook-html` of `.github/workflows/docs.yml` converts every notebook of
+`examples/` anew whenever the documentation is built.
 
 ## Evidence boundary
 

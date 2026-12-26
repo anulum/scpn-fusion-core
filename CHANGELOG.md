@@ -26,8 +26,8 @@
   here calls ImageMath. `osv-scanner.toml` holds the reason and the date, on which
   the scan fails again, and a test requires each `pip-audit` command to accept
   exactly the same advisories.
-- docutils is 0.23.1 in the build and the documentation locks. Older releases let an
-  image address inject TeX (GHSA-c3cf-rq9c-2hg9) and an image description inject HTML
+- docutils is 0.23.2 in the build and the documentation locks. Releases before 0.23.1
+  let an image address inject TeX (GHSA-c3cf-rq9c-2hg9) and an image description inject HTML
   (GHSA-v94f-35v7-v735). Sphinx 9.2.0 is the first release that allows it and needs
   Python 3.13, so both documentation jobs and Read the Docs run on 3.13; a test holds
   the jobs to the interpreter of the lock.
@@ -72,12 +72,10 @@
 - serde_json moves from 1.0.154 to 1.0.157 in `scpn-fusion-rs/Cargo.lock` and
   `scpn-fusion-rs/fuzz/Cargo.lock`, past RUSTSEC-2026-0649, which the cargo
   audit and the OSV scan report against 1.0.154; no other crate changes.
-- Tier 0 v2 supply-chain hardening (kit A, part 1). Every one of the 61 runner
-  jobs starts with the SHA-pinned harden-runner in audit mode; the required-gate
+- Every runner job starts with the SHA-pinned harden-runner in audit mode; the required-gate
   body pinned in `tools/ci_workflow_ownership.json` follows. A new
-  `supply-chain-scan` job in the security audit checks all 18 requirements locks
-  and the three Cargo locks against the OSV database (osv-scanner v2.7.1 on Go
-  1.27.3) and runs the repository's Semgrep rules (`.semgrep.yml`) in a
+  `supply-chain-scan` job in the security audit checks every dependency lock
+  against the OSV database and runs the repository's Semgrep rules (`.semgrep.yml`) in a
   digest-pinned container without network. Pull requests get a dependency review
   (`.github/workflows/dependency-review.yml`). `osv-scanner.toml` drops two
   filelock ignores that no lock needs any more and carries the ten RustBCA
@@ -133,16 +131,16 @@
   factor (one). `tests/test_security_insights.py` binds every fact the
   document states to the repository; the generated capability records count
   the new test.
-- A reproducible development container (`.devcontainer/devcontainer.json`,
-  Tier 0 v2): the Python 3.12 base image and the Rust feature are pinned by
+- A reproducible development container (`.devcontainer/devcontainer.json`):
+  the Python 3.12 base image and the Rust feature are pinned by
   digest, Rust is the workspace minimum (1.94), and the container installs the
   hash-locked Python 3.12 CI lock before the package, so it matches that CI
   lane. `tests/test_devcontainer.py` holds the contract.
 - The README cites the Software Heritage archive of this repository: a badge
-  for the archived snapshot `swh:1:snp:047db06662cf9362d84ec79d31642ce07e0a54ed`
-  (Tier 0 v2), linked in its origin context.
+  for the archived snapshot `swh:1:snp:047db06662cf9362d84ec79d31642ce07e0a54ed`,
+  linked in its origin context.
 - `codemeta.json`, a CodeMeta 2.0 record of the citation metadata for software
-  harvesters (Tier 0 v2). Its fields come from `CITATION.cff`,
+  harvesters. Its fields come from `CITATION.cff`,
   `.zenodo.json`, `pyproject.toml` and the DOI the README cites;
   `tools/sync_metadata.py` keeps its version in step, and
   `tests/test_codemeta.py` checks that every shared field agrees.
@@ -732,15 +730,13 @@
 
 ### Changed
 
-- zip moves from 9.8.2 to 9.9.0 in `scpn-fusion-rs/Cargo.lock` and
-  `scpn-fusion-rs/fuzz/Cargo.lock`; no other crate changes.
 - The XMP sidecar of the README artwork (`docs/assets/repo_header.xmp`)
   drops one subject entry and the source digests of the private master
   illustration and emblem; it keeps the title, the description, the
   remaining subjects, the image digest, the type and the format.
-- The twelve tracked figures generated with the plotting library
-  (`docs/assets` benchmark figures, `docs/figures/tuned_vs_defaults.png` and
-  the figures of preprints 001 and 002) carry the house metadata set (title,
+- The nine tracked figures generated with the plotting library
+  (`docs/figures/tuned_vs_defaults.png` and the figures of preprints 001 and 002)
+  carry the house metadata set (title,
   author, description, copyright and licence, and a comment naming the
   collection and the repository) instead of the plotting library's name; the
   pixel data and every other chunk are unchanged.
@@ -751,7 +747,7 @@
   author, description, copyright and licence, and a comment naming the
   collection and the repository) instead of the tool and provenance text it
   carried; the pixel data and every other chunk are unchanged.
-- Tier 0 v2 lint hooks (kit A, part 2). Pre-commit now runs yamllint
+- Pre-commit now runs yamllint
   (strict), markdownlint-cli2 and taplo, and checks the commit message's
   conventional form next to the trailer guard. The Markdown, YAML and TOML
   files follow: about 3,780 Markdown findings are fixed. Code fences get a
@@ -773,7 +769,7 @@
   batched-element equivalence at most 8.010e-15 (was 9.205e-15), and the
   compiled versus eager equivalence stays 1.988e-9. README, RESULTS and the claims
   manifest follow; accuracy gates are unchanged.
-- The CodeQL actions (`init`, `analyze`, `upload-sarif`) move from v4.39.4 to v4.39.5.
+- The CodeQL actions (`init`, `analyze`, `upload-sarif`) move from v4.39.4 to v4.39.7.
 
 - The README header illustration is the owner's new artwork
   (`docs/assets/repo_header.png`). Its alt text now describes what the

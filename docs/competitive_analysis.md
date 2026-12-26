@@ -178,7 +178,7 @@ Y = implemented and tested. N = not present. P = partial.
 | RWM (resistive wall mode) | Y | N | N | N | N | N |
 | Peeling-ballooning (ELM boundary) | Y | N | Y | N | N | N |
 | **Infrastructure** | | | | | | |
-| Rust native backend | Y (12 crates) | N | N | N | N | N |
+| Rust native backend | Y | N | N | N | N | N |
 | GPU acceleration (JAX XLA) | Y | Y | Y (Julia) | N | N | N |
 | GPU compute shader (wgpu) | Y | N | N | N | N | N |
 | JAX autodifferentiation | Y | Y | Y (Julia AD) | N | N | N |
@@ -212,24 +212,15 @@ Y = implemented and tested. N = not present. P = partial.
 | No GPU equilibrium | JAX solver targets GPU via XLA; wgpu compute shader for Rust path | `core/jax_equilibrium_solver.py`, `fusion-gpu/gs_solver.wgsl` |
 | No RL integration | Gymnasium v0.29+ compliant `TokamakEnv` with SB3/RLlib support | `control/gym_tokamak_env.py` |
 | Single controller | PID, H-inf, LQR, NMPC, SNN all verified non-disrupting | `control/` suite |
-| No gyrokinetics | Native linear GK eigenvalue + 5 external GK interfaces + hybrid scheduler | `core/gk_*.py` (23 modules) |
+| No gyrokinetics | Native linear GK eigenvalue + 5 external GK interfaces + hybrid scheduler | `core/gk_*.py` |
 | No free-boundary tracking | Direct kernel + supervisor + EKF + bounded recovery mode | `control/free_boundary_tracking.py` + supervisory |
 
 ---
 
 ## 6. Codebase Metrics
 
-| Metric | Value |
-| -------- | ------- |
-| Python modules (src/) | 277 |
-| Lines of Python (src/) | 73,552 |
-| Rust crates | 12 |
-| Test files | 382 |
-| Individual test functions | 3,817 |
-| Validation scripts | 74 |
-| CI jobs (ci.yml) | 16 + 11 auxiliary workflows |
-| CI workflows total | 12 |
-| Supported Python versions | 3.11, 3.12 |
+The [generated inventory](_generated/capability_snapshot.md) counts the modules, crates,
+tests and workflows of the present version. The hosted tests run on Python 3.11 and 3.12.
 
 ---
 

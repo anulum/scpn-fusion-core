@@ -1113,7 +1113,7 @@ Aurora/STRAHL/JINTRAC collisional-operator parity.
 
 **Key files:** `core/impurity_transport.py`, `core/integrated_transport_solver.py` (multi-ion mode), `control/spi_mitigation.py`.
 
-**Validation:** `tests/test_impurity_transport.py`, `tests/test_multi_ion_transport.py`, `validation/benchmark_impurity_transport_contract.py`, `validation/benchmark_multi_ion_transport_conservation.py`.
+**Validation:** `tests/test_impurity_transport_*.py`, `tests/test_multi_ion_transport.py`, `validation/benchmark_impurity_transport_contract.py`, `validation/benchmark_multi_ion_transport_conservation.py`.
 
 ---
 
@@ -1235,9 +1235,9 @@ parity is not a claim of DREAM kinetic-distribution parity: that independent
 claim remains false until every frozen DREAM grid, diagnostic, provenance, and
 multi-observable convergence gate passes.
 
-**Key files:** `core/runaway_electrons.py` (fluid source terms and density balance), `core/runaway_kinetic_grid.py`, `core/runaway_kinetic_operator.py`, `core/runaway_kinetic_solver.py`, `control/fokker_planck_re.py` (`FokkerPlanckSolver`), `control/halo_re_physics.py` (`RunawayElectronModel`), `control/runaway_electron_model.py`, and `scpn-fusion-rs/crates/fusion-physics/src/runaway_kinetic.rs`.
+**Key files:** `core/runaway_electrons.py` (fluid source terms and density balance), `core/runaway_kinetic_grid.py`, `core/runaway_kinetic_operator.py`, `core/runaway_kinetic_solver.py`, `control/fokker_planck_re.py` (`FokkerPlanckSolver`), `control/halo_re_physics.py` (`RunawayElectronModel`), `control/runaway_electron_model.py`, and `scpn-fusion-rs/crates/fusion-physics/src/runaway_kinetic/`.
 
-**Validation:** `tests/test_runaway_electrons.py`, `tests/test_fokker_planck.py`, `tests/test_halo_re_physics.py`, `tests/test_runaway_kinetic.py`, `tests/test_runaway_kinetic_rust.py`, `tests/test_dream_full_kinetic_parity.py`, `validation/benchmark_runaway_dream_contract.py`, and `validation/benchmark_dream_full_kinetic_parity.py`.
+**Validation:** `tests/test_runaway_electrons.py`, `tests/test_fokker_planck.py`, `tests/test_halo_re_physics.py`, `tests/test_runaway_kinetic_*.py`, `tests/test_dream_full_kinetic_parity.py`, `validation/benchmark_runaway_dream_contract.py`, and `validation/benchmark_dream_full_kinetic_parity.py`.
 
 ---
 

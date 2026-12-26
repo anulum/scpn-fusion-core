@@ -72,7 +72,7 @@ python -m pip install --upgrade --require-hashes -r requirements/gpu-bootstrap.t
 # Install the project with the hash-locked Python 3.12 dependency set.
 python -m pip install --no-deps -e . -q
 python -m pip install --require-hashes -r requirements/ci-py312.txt -q 2>&1 | tail -3
-ok "Installed scpn-fusion[gpu,ml,dev]"
+ok "Installed scpn-fusion with requirements/ci-py312.txt; CuPy and CUDA packages are not part of it"
 
 # ── Step 2: Verify GPU ──────────────────────────────────────────
 step "Step 2: GPU Verification"

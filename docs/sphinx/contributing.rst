@@ -52,8 +52,9 @@ Development Workflow
 
 - Update docstrings when modifying public APIs
 - Add user guide sections for new subsystems
-- Build and review documentation locally::
+- Build and review documentation locally, with Python 3.13::
 
+      pip install --require-hashes -r requirements/docs.txt
       cd docs/sphinx
       make html
       # Open _build/html/index.html

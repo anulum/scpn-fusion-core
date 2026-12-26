@@ -21,7 +21,7 @@
 
 ## Code Quality
 
-- [ ] Python formatted with `black` and linted with `ruff`
+- [ ] Python formatted with `ruff format` and linted with `ruff check`
 - [ ] Rust formatted with `cargo fmt` and linted with `cargo clippy -- -D warnings`
 - [ ] No new `unwrap()`/`expect()` in Rust library code
 - [ ] Public API has docstrings (Python) or `///` doc comments (Rust)

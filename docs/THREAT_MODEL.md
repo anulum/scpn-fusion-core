@@ -51,7 +51,7 @@ how to report a vulnerability. A change that adds a way in revises this page.
 | Phase stream | reading frames, changing the monitor, stopping it | loopback unless a token is set; frames and commands only after the token; an empty token is none; limits on rate, value and seed; a client that does not read misses frames and is disconnected; TLS 1.2 or newer with forward secrecy on request |
 | Dashboard | scripts in the page, requests from other sites | Content-Security-Policy and three more headers on every answer; CORS and XSRF protection set where no configuration file can switch them off |
 | Container | escape, changes to the host | an unprivileged user, a read-only file system, no capabilities, a system-call filter |
-| Dependencies | a known fault, an exchanged file | locks with digests; pip-audit, cargo-audit and OSV on every lock; an accepted advisory has a reason and an end date, after which the scan fails |
+| Dependencies | a known fault, an exchanged file | locks with digests; OSV on every lock, pip-audit on the build environment, cargo-audit on the native workspace; an accepted advisory has a reason and an end date, after which the scan fails |
 | Workflows | a stolen token, a changed action | actions pinned to commits; read rights by default; publication through OpenID Connect from a protected environment, without a stored password |
 
 ## What remains

@@ -149,7 +149,7 @@ kernel while selecting the NumPy floor. The GPU smoother tier is benchmarked by
 on a discrete adapter the wgpu tier runs the identical 200-sweep workload 11.8x
 (129x129), 38.8x (257x257) and 28.4x (513x513) faster than the NumPy floor.
 
-### 3.2 Rust acceleration layer (`scpn-fusion-rs/`, 13 crates)
+### 3.2 Rust acceleration layer (`scpn-fusion-rs/`)
 
 | Crate | Responsibility | Backs (Python) |
 | --- | --- | --- |
@@ -476,8 +476,9 @@ certifies its compilation. The fields are optional and backwards compatible.
 - **Public Python API** — `scpn_fusion.__all__ = ["setup_fusion_logging", "__version__"]`. The
   surface is deliberately thin; consumers import domain classes from subpackages directly
   (e.g. `from scpn_fusion.core.fusion_kernel import FusionKernel`).
-- **Optional extras** (12): `ui`, `ml` (jax), `rl` (gymnasium), `dev`, `fuzz` (atheris),
-  `rust` (maturin), `snn`, `benchmark` (freegs), `full-physics` (freegs+omas), `gpu`, `mpi`, `full`.
+- **Optional extras**: `ui`, `ml` (jax), `rl` (gymnasium), `dev`, `fuzz` (atheris),
+  `rust` (maturin), `snn`, `studio`, `benchmark` (freegs), `mast`, `full-physics` (freegs+omas),
+  `gpu`, `mpi`, `full`.
 
 Cross-cutting infrastructure: `_data_paths.data_root()` (install-layout-independent data
 resolution), `_data_paths.default_iter_config_path()` (bundled `validation/iter_config.json`
@@ -491,8 +492,8 @@ neuromorphic dependency).
 
 Self-auditing is a first-class architectural layer, not an afterthought:
 
-- `validation/` holds ~30 `benchmark_*.py` scripts and **152 generated reports** (`validation/reports/`,
-  JSON + Markdown pairs) covering equilibrium parity (FreeGS), transport conservation, disruption
+- `validation/` holds the `benchmark_*.py` scripts and their generated reports (`validation/reports/`,
+  JSON and Markdown) covering equilibrium parity (FreeGS), transport conservation, disruption
   replay/transfer, EPED domain contracts, FRC acceptance gates, end-to-end latency, and more.
 - The **release preflight gate** (`tools/preflight.py --gate release`, delegating to
   `tools/run_python_preflight.py` in the CI Python-3.12 lane) runs

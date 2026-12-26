@@ -12,8 +12,10 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +125,33 @@ def test_docs_jobs_run_on_the_python_their_lock_was_computed_for() -> None:
         if step.get("uses", "").startswith("actions/setup-python@")
     ]
     assert versions == [computed.group(1)] * 2
+
+
+def test_read_the_docs_builds_from_the_same_lock_and_interpreter() -> None:
+    """Read the Docs installs the documentation lock on the interpreter it was computed for."""
+    lock = (ROOT / "requirements" / "docs.txt").read_text(encoding="utf-8")
+    computed = re.search(r"uv pip compile .* --python-version (\S+) ", lock)
+    assert computed is not None
+    settings = yaml.safe_load((ROOT / ".readthedocs.yaml").read_text(encoding="utf-8"))
+    assert settings["build"]["tools"]["python"] == computed.group(1)
+    assert [
+        entry["requirements"] for entry in settings["python"]["install"] if "requirements" in entry
+    ] == ["requirements/docs.txt"]
+
+
+@pytest.mark.parametrize(("name", "label"), [("numpy", "NumPy"), ("scipy", "SciPy")])
+def test_installation_page_states_the_declared_range(name: str, label: str) -> None:
+    """The installation page names the range that the package metadata declares."""
+    project = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]
+    declared = next(
+        requirement
+        for requirement in map(Requirement, project["dependencies"])
+        if requirement.name == name
+    )
+    page = (ROOT / "docs" / "sphinx" / "installation.rst").read_text(encoding="utf-8")
+    stated = re.search(rf"^- {label} (.+)$", page, flags=re.MULTILINE)
+    assert stated is not None
+    assert SpecifierSet(stated.group(1)) == declared.specifier
 
 
 def test_root_docs_targets_match_native_docs_ci_contract() -> None:

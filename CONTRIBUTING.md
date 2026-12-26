@@ -11,7 +11,8 @@ public issue. For questions use
 
 ## Set up
 
-The package supports Python 3.11 and later; the hosted checks run on 3.11 and 3.12.
+The package supports Python 3.11 and later; the hosted tests run on 3.11 and 3.12,
+the documentation is built on 3.13.
 
 ```bash
 git clone https://github.com/<your-username>/scpn-fusion-core.git
@@ -38,9 +39,9 @@ builds and starts it as the hosted check does.
 
 ### Rust
 
-Every function works without Rust through NumPy and SciPy. For work on the native
-kernels install Rust with [rustup](https://rustup.rs/). The hosted checks use the
-version named in `.github/workflows/`.
+The package works without Rust: the dispatched kernels then use NumPy and SciPy. For
+work on the native kernels install Rust with [rustup](https://rustup.rs/). The crates
+need Rust 1.94 or newer; the hosted checks use the stable release of the day.
 
 ```bash
 cd scpn-fusion-rs
