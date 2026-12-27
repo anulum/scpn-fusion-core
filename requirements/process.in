@@ -7,7 +7,7 @@
 # SCPN Fusion Core — runtime of the isolated PROCESS validation; the source is fixed by its commit.
 
 process @ https://github.com/ukaea/PROCESS/archive/620d1e9a38f1b3c6d2597956c8556e9ab6c17037.tar.gz
-coverage==7.18.0
+coverage==7.18.1
 mypy==2.5.0
 pytest==9.2.0
 ruff==0.17.8
