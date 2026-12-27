@@ -14,10 +14,27 @@ This page defines the analytical benchmark contract for the FRC rigid-rotor lane
 # Field-Reversed Configuration Rigid-Rotor Analytical Contract
 
 This page documents the accepted FRC equilibrium surface currently implemented
-in SCPN Fusion Core. The implemented contract is the Steinhauer no-rotation
+in SCPN Fusion Core. The reference contract is the Steinhauer no-rotation
 analytical axial-field profile. It is a full numerical implementation of that
-contract, not a reduced-order surrogate for it. It is not a claim that the full
-rotating rigid-rotor boundary-value problem is complete.
+contract, not a reduced-order surrogate for it. For `theta_dot != 0` the solver
+keeps this axial field and gives the pressure the centrifugal density factor of
+Rostoker and Qerushi (2002). It is not a claim that the full rotating
+rigid-rotor boundary-value problem is solved.
+
+Both cases are closed forms. `solver="numpy"` evaluates them in Python,
+`solver="rust"` in the compiled `scpn_fusion_rs` extension; a missing or older
+extension is an error and never a silent change of the solver. There are no
+iterations: `max_iter` has no effect and passing it is deprecated.
+
+`solution_kind` of the returned state is `closed_form` for both backends.
+`converged` and `residual` are deprecated and keep their old values: the first is
+always true, and the second compares the axial field with its own formula and is
+zero by construction. Neither says that a state is accurate. Read the named
+diagnostics (force balance, flux derivative, Ampere closure, separatrix) and the
+report of `validate_equilibrium`, which states its tolerances. The benchmark
+report carries the field from schema version 3, the acceptance report from
+`frc-rotating-bvp-acceptance.v3`. In an older one it is missing, and `converged`
+has the same meaning.
 
 ## Implemented equation
 
@@ -169,12 +186,13 @@ Accepted:
 - Machine-readable rotating-BVP acceptance status through
   `scpn_fusion.core.rotating_frc_bvp_acceptance_status()` and
   `fusion_physics::frc::rotating_frc_bvp_acceptance_status()`. The status
-  reports the accepted no-rotation contract, the fail-closed solver action for
-  nonzero `theta_dot`, and the exact external Steinhauer Section II.B/Figure 3
-  reference gate that must be satisfied before rotating-BVP certification.
+  reports the accepted no-rotation contract, the rotating closure that the
+  solver uses for nonzero `theta_dot`, and the exact external Steinhauer
+  Section II.B/Figure 3 reference gate that must be satisfied before
+  rotating-BVP certification.
 - Executable rotating-BVP acceptance evidence in
   `validation/reports/frc_rotating_bvp_acceptance.md`, generated from the
-  Python and Rust fail-closed surfaces plus the Steinhauer reference-manifest
+  Python and Rust surfaces plus the Steinhauer reference-manifest
   gate.
 - Cross-surface parity tests for the exposed Python and Rust/PyO3 paths,
   including a deterministic 16-case MIF/FRC no-rotation parameter cohort that
@@ -224,7 +242,7 @@ Accepted:
 
 Fail-closed:
 
-- Nonzero `theta_dot` rotating rigid-rotor cases.
+- Rotation beyond the validity cap of the centrifugal factor.
 - Full FRC rotating BVP.
 - Any claim that Romero 2018 topology evidence, the Baltz 2017 C-2U
   performance table, or Slough 2011 Fig. 5 closes the Steinhauer rotating-BVP

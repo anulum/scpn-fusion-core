@@ -52,7 +52,7 @@ def compute_local_jacobian(
         delta=delta,
     )
 
-    nom_state = solve_frc_equilibrium(nom_inputs, rho_grid, solver="rust", tolerance=1e-10)
+    nom_state = solve_frc_equilibrium(nom_inputs, rho_grid, tolerance=1e-10)
     Y_nom = nom_state.B_z
 
     num_features = len(nominal_features)
@@ -85,7 +85,7 @@ def compute_local_jacobian(
             delta=X_perturbed[6],
         )
 
-        pert_state = solve_frc_equilibrium(pert_inputs, rho_grid, solver="rust", tolerance=1e-10)
+        pert_state = solve_frc_equilibrium(pert_inputs, rho_grid, tolerance=1e-10)
         Y_pert = pert_state.B_z
 
         # Central difference would be better, but forward difference is enough for the local surrogate matrix

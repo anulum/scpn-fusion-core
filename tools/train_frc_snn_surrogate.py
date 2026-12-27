@@ -128,7 +128,7 @@ def generate_frc_data(
             delta=delta,
         )
         try:
-            state = solve_frc_equilibrium(inputs, rho_grid, solver="rust")
+            state = solve_frc_equilibrium(inputs, rho_grid)
             if not state.converged:
                 continue
             X.append(

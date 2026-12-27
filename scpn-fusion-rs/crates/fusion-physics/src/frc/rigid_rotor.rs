@@ -511,6 +511,7 @@ fn build_equilibrium_state(
         field_reversal_passed,
         s_parameter,
         energy_j,
+        solution_kind: "closed_form",
         converged: true,
         residual,
         delta,
@@ -996,6 +997,7 @@ mod tests {
                     * ((r * r - inputs.r_s * inputs.r_s) / (2.0 * inputs.r_s * 0.018)).tanh();
                 assert!((b_z - expected).abs() <= 1.0e-14);
             }
+            assert_eq!(state.solution_kind, "closed_form");
             assert!(state.converged);
             assert!(state.residual <= 1.0e-14);
         }

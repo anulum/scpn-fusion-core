@@ -42,7 +42,7 @@ def test_remote_mast_digestor_blocks_partial_shot_results() -> None:
         results=[
             {
                 "shot_id": 30419,
-                "mean_residual": 1.0e-6,
+                "mean_force_balance_residual_linf": 1.0e-6,
                 "samples": 10,
                 "max_ip_ma": 0.8,
             },

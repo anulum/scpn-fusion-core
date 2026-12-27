@@ -121,6 +121,7 @@ def _state_metric_row(
         "field_reversal_passed": bool(state.field_reversal_passed),
         "s_parameter": float(state.s_parameter),
         "energy_j_per_m": float(state.energy_J),
+        "solution_kind": state.solution_kind,
         "converged": bool(state.converged),
         "residual": float(state.residual),
         "psi_axis_wb": float(state.psi_axis_Wb),
@@ -207,6 +208,7 @@ def _pyo3_metric_row(
         "field_reversal_passed": bool(state["field_reversal_passed"]),
         "s_parameter": float(state["s_parameter"]),
         "energy_j_per_m": float(state["energy_J"]),
+        "solution_kind": state["solution_kind"],
         "converged": bool(state["converged"]),
         "residual": float(state["residual"]),
         "psi_axis_wb": float(state["psi_axis_Wb"]),
@@ -569,7 +571,7 @@ def main() -> None:
         pyo3_status = "partial"
 
     report: MetricRow = {
-        "schema_version": 2,
+        "schema_version": 3,
         "benchmark_id": "frc_rigid_rotor_no_rotation_analytical",
         "benchmark": "frc_rigid_rotor",
         "contract": "Steinhauer no-rotation FRC analytical equilibrium",

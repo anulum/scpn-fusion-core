@@ -39,7 +39,8 @@ def test_frc_rotating_bvp_acceptance_report_is_implemented_and_cross_surface() -
 
     report = cast(dict[str, Any], module.build_report(run_rust=False))
 
-    assert report["schema"] == "frc-rotating-bvp-acceptance.v2"
+    assert report["schema"] == "frc-rotating-bvp-acceptance.v3"
+    assert report["python_no_rotation_contract"]["solution_kind"] == "closed_form"
     assert report["accepted_rotating_closure"] is True
     assert report["status"] == "implemented_rostoker_qerushi_rotating_closure_accepted"
     assert report["python_status"]["status"] == "implemented_rostoker_qerushi_1d_rotating_closure"

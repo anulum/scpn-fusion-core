@@ -65,7 +65,10 @@ pub struct FrcEquilibriumState {
     pub s_parameter: f64,
     /// Energy in joules.
     pub energy_j: f64,
-    /// Whether the numerical solve converged.
+    /// How the state was found; always `closed_form`.
+    pub solution_kind: &'static str,
+    /// Deprecated: always true, because a closed form has no iteration. Read
+    /// `solution_kind` and the named closure diagnostics.
     pub converged: bool,
     /// Final numerical residual.
     pub residual: f64,

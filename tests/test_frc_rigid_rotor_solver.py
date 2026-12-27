@@ -20,6 +20,11 @@ by direct calls so that only the JAX-import-dependent body remains coverage-bloc
 
 from __future__ import annotations
 
+from pathlib import Path
+import subprocess
+import sys
+from typing import Any, cast
+
 import numpy as np
 import pytest
 from numpy.typing import NDArray
@@ -37,6 +42,7 @@ from scpn_fusion.core.frc_rigid_rotor_solver import (
     ion_gyroradius_m,
     solve_frc_equilibrium,
 )
+from scpn_fusion.core.frc_rigid_rotor_validation import validate_equilibrium
 
 
 def _inputs(*, theta_dot: float = 0.0) -> RigidRotorFRCInputs:
@@ -87,6 +93,51 @@ class TestSolveNoRotation:
         )
         state = solve_frc_equilibrium(inputs, _grid())
         assert state.delta == 0.02
+
+
+class TestChoiceOfTheSolver:
+    def test_the_state_says_that_it_is_a_closed_form(self) -> None:
+        """The old flag stays true whatever the validation says; the new field explains it."""
+        coarse = solve_frc_equilibrium(_inputs(), _grid())
+        assert coarse.solution_kind == "closed_form"
+        assert not validate_equilibrium(coarse).passed
+        assert (coarse.converged, coarse.residual) == (True, 0.0)
+
+    def test_an_unknown_solver_is_refused(self) -> None:
+        with pytest.raises(ValueError, match="exactly 'numpy' or 'rust'"):
+            solve_frc_equilibrium(_inputs(), _grid(), solver=cast(Any, "fortran"))
+
+    def test_a_count_of_iterations_is_deprecated_and_changes_nothing(self) -> None:
+        with pytest.warns(DeprecationWarning, match="max_iter has no effect") as caught:
+            state = solve_frc_equilibrium(_inputs(), _grid(), max_iter=1)
+        assert [Path(one.filename).name for one in caught] == [Path(__file__).name]
+        np.testing.assert_array_equal(state.B_z, solve_frc_equilibrium(_inputs(), _grid()).B_z)
+
+    @pytest.mark.parametrize(
+        ("installed", "message"),
+        [
+            (False, "RuntimeError: solver='rust' requires the compiled scpn_fusion_rs extension"),
+            (True, "RuntimeError: the installed scpn_fusion_rs extension lacks"),
+        ],
+    )
+    def test_the_native_solver_is_never_replaced_silently(
+        self, tmp_path: Path, installed: bool, message: str
+    ) -> None:
+        """An interpreter without the extension, or with an empty one, gives an error."""
+        block = "" if installed else "sys.modules['scpn_fusion_rs'] = None\n"
+        (tmp_path / "scpn_fusion_rs.py").write_text("", encoding="utf-8")
+        program = (
+            f"import sys\nsys.path.insert(0, {str(tmp_path)!r})\n{block}"
+            "import numpy as np\n"
+            "from scpn_fusion.core.frc_rigid_rotor import RigidRotorFRCInputs, solve_frc_equilibrium\n"
+            "inputs = RigidRotorFRCInputs(1.0e19, 200.0, 180.0, 0.0, 0.3, 0.5)\n"
+            "solve_frc_equilibrium(inputs, np.linspace(0.0, 0.45, 64), solver='rust')\n"
+        )
+        done = subprocess.run(
+            [sys.executable, "-c", program], capture_output=True, text=True, timeout=600
+        )
+        assert done.returncode == 1
+        assert message in done.stderr
 
 
 class TestSolveRotating:

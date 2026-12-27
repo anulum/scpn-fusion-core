@@ -19,7 +19,9 @@ of an import cycle. Re-exported by the ``frc_rigid_rotor`` facade.
 
 from __future__ import annotations
 
+import importlib
 from typing import Any, Literal, cast
+import warnings
 
 import numpy as np
 from scipy.integrate import trapezoid
@@ -342,9 +344,9 @@ def solve_frc_equilibrium(
     *,
     solver: Literal["numpy", "rust"] = "numpy",
     tolerance: float = 1e-10,
-    max_iter: int = 200,
+    max_iter: int | None = None,
 ) -> FRCEquilibriumState:
-    """Solve the fail-closed Steinhauer no-rotation rigid-rotor FRC equilibrium.
+    """Evaluate the closed-form rigid-rotor FRC equilibrium on a radial grid.
 
     Two verified closures are covered on a finite, strictly increasing radial
     grid that starts at the magnetic axis and extends beyond the requested
@@ -361,9 +363,47 @@ def solve_frc_equilibrium(
       factor tends to unity and the solution reduces analytically to the
       no-rotation contract, with the centrifugal force-balance residual reported
       as the fixed-field consistency diagnostic.
+
+    Parameters
+    ----------
+    inputs
+        Plasma, field and geometry of the equilibrium.
+    rho_grid
+        Radii in metres.
+    solver
+        ``"numpy"`` evaluates the closed form here, ``"rust"`` in the compiled
+        ``scpn_fusion_rs`` extension. The extension is never replaced silently.
+    tolerance
+        Smallest denominator of the normalised diagnostics.
+    max_iter
+        Without effect, because a closed form has no iterations. Passing it is
+        deprecated.
+
+    Returns
+    -------
+    FRCEquilibriumState
+        Profiles and diagnostics on the given grid.
+
+    Raises
+    ------
+    ValueError
+        If an input, the grid or the name of the solver is not valid.
+    RuntimeError
+        If ``solver="rust"`` is asked for and the extension is missing or older
+        than this package.
     """
+    if max_iter is not None:
+        warnings.warn(
+            "max_iter has no effect on the closed-form FRC equilibrium; leave it out",
+            DeprecationWarning,
+            stacklevel=2,
+        )
     _validate_inputs(inputs, tolerance)
     rho = _validate_grid(rho_grid, inputs.R_s)
+    if solver == "rust":
+        return _solve_rust(inputs, rho, tolerance)
+    if solver != "numpy":
+        raise ValueError("solver must be exactly 'numpy' or 'rust'")
     delta = (
         inputs.delta if inputs.delta is not None else ion_gyroradius_m(inputs.T_i_eV, inputs.B_ext)
     )
@@ -410,6 +450,37 @@ def solve_frc_equilibrium(
         dBz_dr_analytic,
         pressure_clipped_fraction=pressure_clipped_fraction,
     )
+
+
+def _solve_rust(
+    inputs: RigidRotorFRCInputs, rho: FloatArray, tolerance: float
+) -> FRCEquilibriumState:
+    """Evaluate the same closed form in the compiled extension, without a fallback."""
+    try:
+        extension = importlib.import_module("scpn_fusion_rs")
+    except ImportError as exc:
+        raise RuntimeError("solver='rust' requires the compiled scpn_fusion_rs extension") from exc
+    solve = cast(Any, getattr(extension, "py_solve_frc_equilibrium", None))
+    if solve is None:
+        raise RuntimeError(
+            "the installed scpn_fusion_rs extension lacks py_solve_frc_equilibrium; "
+            "rebuild the workspace extension"
+        )
+    raw = cast(
+        dict[str, Any],
+        solve(
+            rho,
+            inputs.n0,
+            inputs.T_i_eV,
+            inputs.T_e_eV,
+            inputs.theta_dot,
+            inputs.R_s,
+            inputs.B_ext,
+            inputs.delta,
+            tolerance,
+        ),
+    )
+    return FRCEquilibriumState(**raw)
 
 
 def _rotating_pressure_from_density_closure(

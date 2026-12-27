@@ -7,7 +7,7 @@
 # SCPN Fusion Core — FRC Linear Surrogate Tool Tests
 """Contract tests for the FRC linear (Ridge/PCA) surrogate trainer.
 
-The Rust FRC oracle is stubbed so these tests drive the tool's own logic —
+The FRC oracle is stubbed so these tests drive the tool's own logic —
 the rejection-sampling data loop (converged/finite filter, exception skip,
 attempt exhaustion, progress logging), the insufficient-sample abort, and the
 PCA + Ridge normal-equation fit with its NPZ output — using the real

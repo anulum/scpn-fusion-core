@@ -150,7 +150,7 @@ def generate_frc_data(
         )
 
         try:
-            state = solve_frc_equilibrium(inputs, rho_grid, solver="rust", tolerance=1e-8)
+            state = solve_frc_equilibrium(inputs, rho_grid, tolerance=1e-8)
             if not state.converged or not np.all(np.isfinite(state.B_z)):
                 continue
             features = [n0 / 1e20, t_i / 1000, t_e / 1000, theta_dot / 1000, r_s, b_ext, delta]

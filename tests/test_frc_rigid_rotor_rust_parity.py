@@ -449,6 +449,29 @@ def test_rust_frc_rejects_supersonic_rotating_drive() -> None:
         )
 
 
+@pytest.mark.parametrize("theta_dot", [0.0, 3.0e5])
+def test_the_native_solver_of_the_python_function_is_the_extension(theta_dot: float) -> None:
+    """``solver="rust"`` returns every value of the extension, bit for bit."""
+    for delta, grid_points, b_ext, r_s in _parity_cases():
+        base_inputs, rho = _case(delta, grid_points, b_ext, r_s)
+        inputs = replace(base_inputs, theta_dot=theta_dot)
+        state = solve_frc_equilibrium(inputs, rho, solver="rust", tolerance=1.0e-9)
+        native = scpn_fusion_rs.py_solve_frc_equilibrium(
+            rho,
+            inputs.n0,
+            inputs.T_i_eV,
+            inputs.T_e_eV,
+            inputs.theta_dot,
+            inputs.R_s,
+            inputs.B_ext,
+            inputs.delta,
+            1.0e-9,
+        )
+        assert state.solution_kind == "closed_form"
+        for name, value in native.items():
+            np.testing.assert_array_equal(getattr(state, name), value)
+
+
 def test_rust_rotating_bvp_status_matches_python_implemented_boundary() -> None:
     if not HAS_ROTATING_STATUS:
         pytest.skip("local Rust extension has not been rebuilt with rotating BVP status binding")

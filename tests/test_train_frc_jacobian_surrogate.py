@@ -7,7 +7,7 @@
 # SCPN Fusion Core — FRC Jacobian Surrogate Tool Tests
 """Contract tests for the FRC local-Jacobian surrogate extractor.
 
-The FRC equilibrium oracle (``solve_frc_equilibrium``, Rust-backed) is
+The FRC equilibrium oracle (``solve_frc_equilibrium``) is
 stubbed so these tests exercise the tool's own logic — feature unpacking,
 the fixed zero ``theta_dot`` column, the forward-difference assembly, and the
 NPZ save — rather than re-testing the solver, which has its own suite.
@@ -44,7 +44,7 @@ def _fake_solve(
 
 @pytest.fixture(autouse=True)
 def _stub_solver(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Replace the Rust FRC oracle with the deterministic linear stub."""
+    """Replace the FRC oracle with the deterministic linear stub."""
     monkeypatch.setattr(tool, "solve_frc_equilibrium", _fake_solve)
 
 

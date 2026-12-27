@@ -172,6 +172,7 @@ fn metric_row(
         "field_reversal_passed": state.field_reversal_passed,
         "s_parameter": state.s_parameter,
         "energy_j_per_m": state.energy_j,
+        "solution_kind": state.solution_kind,
         "converged": state.converged,
         "residual": state.residual,
         "psi_axis_wb": state.psi_axis_wb,

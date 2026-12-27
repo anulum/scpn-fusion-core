@@ -78,7 +78,7 @@ def compute_quantized_jacobian(
         delta=delta,
     )
 
-    nom_state = solve_frc_equilibrium(nom_inputs, rho_grid, solver="rust", tolerance=1e-10)
+    nom_state = solve_frc_equilibrium(nom_inputs, rho_grid, tolerance=1e-10)
     Y_nom = _finite_vector("nominal B_z", nom_state.B_z, grid_size)
 
     num_features = len(features)
@@ -102,7 +102,7 @@ def compute_quantized_jacobian(
             delta=X_perturbed[6],
         )
 
-        pert_state = solve_frc_equilibrium(pert_inputs, rho_grid, solver="rust", tolerance=1e-10)
+        pert_state = solve_frc_equilibrium(pert_inputs, rho_grid, tolerance=1e-10)
         pert_b_z = _finite_vector(f"perturbed B_z[{i}]", pert_state.B_z, grid_size)
         J[:, i] = (pert_b_z - Y_nom) / perturbation
 

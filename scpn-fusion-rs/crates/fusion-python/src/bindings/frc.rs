@@ -116,6 +116,7 @@ pub(crate) fn py_solve_rotating_frc_equilibrium<'py>(
     out.set_item("field_reversal_passed", state.field_reversal_passed)?;
     out.set_item("s_parameter", state.s_parameter)?;
     out.set_item("energy_J", state.energy_j)?;
+    out.set_item("solution_kind", state.solution_kind)?;
     out.set_item("converged", state.converged)?;
     out.set_item("residual", state.residual)?;
     out.set_item("delta", state.delta)?;
@@ -338,6 +339,7 @@ pub(crate) fn py_solve_frc_equilibrium<'py>(
     out.set_item("field_reversal_passed", state.field_reversal_passed)?;
     out.set_item("s_parameter", state.s_parameter)?;
     out.set_item("energy_J", state.energy_j)?;
+    out.set_item("solution_kind", state.solution_kind)?;
     out.set_item("converged", state.converged)?;
     out.set_item("residual", state.residual)?;
     out.set_item("delta", state.delta)?;

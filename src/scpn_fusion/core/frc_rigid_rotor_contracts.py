@@ -77,7 +77,15 @@ class RigidRotorFRCInputs:
 
 @dataclass(frozen=True)
 class FRCEquilibriumState:
-    """Radial FRC equilibrium state returned by :func:`solve_frc_equilibrium`."""
+    """Radial FRC equilibrium state returned by :func:`solve_frc_equilibrium`.
+
+    ``solution_kind`` says how the state was found: ``"closed_form"``, for every
+    backend. ``converged`` and ``residual`` are deprecated and keep their old
+    values: a closed form has no iteration that could converge, so the first is
+    always true, and the second compares the axial field with its own formula.
+    Neither says that a state is accurate. Read the named closure diagnostics
+    and :func:`validate_equilibrium` for that.
+    """
 
     rho: FloatArray
     psi: FloatArray
@@ -159,6 +167,7 @@ class FRCEquilibriumState:
     rotation_mach_number: float = 0.0
     rotation_pressure_peak_radius_m: float = 0.0
     pressure_clipped_fraction: float = 0.0
+    solution_kind: str = "closed_form"
 
 
 @dataclass(frozen=True)

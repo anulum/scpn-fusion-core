@@ -72,14 +72,13 @@ def process_shot_comparison(shot_id: int, cache_dir: Path) -> MastDigestResult |
                 delta=0.03,
             )
 
-            state = solve_frc_equilibrium(inputs, rho_grid, solver="rust")
+            state = solve_frc_equilibrium(inputs, rho_grid)
 
-            if state.converged:
-                errors.append(state.residual)
+            errors.append(state.force_balance_residual_linf)
 
         return {
             "shot_id": shot_id,
-            "mean_residual": float(np.mean(errors)) if errors else 1.0,
+            "mean_force_balance_residual_linf": float(np.mean(errors)),
             "samples": len(errors),
             "max_ip_ma": float(max_ip / 1e6),
         }
