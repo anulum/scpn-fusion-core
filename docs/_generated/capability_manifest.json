@@ -3131,7 +3131,7 @@
     "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 723
+    "test_files": 725
   },
   "documentation": {
     "public_pages": [
@@ -3437,6 +3437,7 @@
       "tests/test_disruption_toroidal_features.py",
       "tests/test_divertor_thermal_sim.py",
       "tests/test_docstring_guard_tool.py",
+      "tests/test_download_diiid_data.py",
       "tests/test_download_efit_geqdsk.py",
       "tests/test_download_mast_labelled_shots.py",
       "tests/test_dream_fluid_parity.py",
@@ -3652,6 +3653,7 @@
       "tests/test_impurity_transport_cooling.py",
       "tests/test_impurity_transport_diagnostics.py",
       "tests/test_impurity_transport_solver.py",
+      "tests/test_installable_names.py",
       "tests/test_integrated_scenario.py",
       "tests/test_integrated_transport_runtime_physics_hardening.py",
       "tests/test_integrated_transport_solver.py",

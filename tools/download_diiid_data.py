@@ -432,7 +432,7 @@ def download_shot_data(
             if not mdsplus_available:
                 msg = (
                     "MDSplus Python module is not installed and no reference data found.  "
-                    "Install it with: pip install mdsplus  "
+                    "It comes with the MDSplus distribution (https://github.com/MDSplus/mdsplus); "
                     "or place pre-cached .npz files in the cache directory."
                 )
                 for sig in signals:

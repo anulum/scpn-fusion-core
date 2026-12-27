@@ -184,7 +184,7 @@ checksums, thresholds, grid or scaling evidence, and native comparisons.
 | Capability documentation pages | 72 |
 | Rust workspace crates | 13 |
 | Optional extras | 14 |
-| Python test files | 723 |
+| Python test files | 725 |
 | Public documentation pages | 72 |
 | GitHub Actions workflows | 40 |
 
