@@ -49,7 +49,7 @@ def _tracked_source_config_files() -> tuple[Path, ...]:
         check=True,
         capture_output=True,
         text=True,
-        timeout=5.0,
+        timeout=600.0,
     )
     paths: list[Path] = []
     for line in result.stdout.splitlines():

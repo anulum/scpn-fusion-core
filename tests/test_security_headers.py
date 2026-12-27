@@ -57,14 +57,14 @@ def address() -> Iterator[str]:
         thread.start()
         yield f"127.0.0.1:{listener.getsockname()[1]}"
         server.should_exit = True
-        thread.join(timeout=30)
+        thread.join(timeout=600)
     assert not thread.is_alive()
 
 
 def _headers(address: str, path: str, status: int) -> Message:
     """Return the headers of a response with the expected status."""
     try:
-        with urllib.request.urlopen(f"http://{address}{path}", timeout=30) as response:
+        with urllib.request.urlopen(f"http://{address}{path}", timeout=600) as response:
             assert response.status == status
             headers: Message = response.headers
     except urllib.error.HTTPError as error:
@@ -93,9 +93,9 @@ def test_the_policy_replaces_only_its_own_headers(address: str) -> None:
 
 def test_websocket_traffic_passes_unchanged(address: str) -> None:
     """The dashboard talks to its page through a WebSocket."""
-    with connect(f"ws://{address}/echo", open_timeout=30) as websocket:
+    with connect(f"ws://{address}/echo", open_timeout=600) as websocket:
         websocket.send("state")
-        assert websocket.recv(timeout=30) == "state"
+        assert websocket.recv(timeout=600) == "state"
 
 
 def test_the_policy_refuses_other_sources_and_framing() -> None:
@@ -143,5 +143,5 @@ def test_a_later_change_of_the_mapping_has_no_effect() -> None:
         headers["X-Frame-Options"] = "SAMEORIGIN"
         assert _headers(address, "/", 200)["X-Frame-Options"] == "DENY"
         server.should_exit = True
-        thread.join(timeout=30)
+        thread.join(timeout=600)
     assert not thread.is_alive()

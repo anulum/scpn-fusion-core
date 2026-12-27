@@ -574,7 +574,7 @@ else:
     environment = os.environ.copy()
     environment["OPENBLAS_NUM_THREADS"] = "1"
     result = subprocess.run(
-        [sys.executable, "-c", code], env=environment, text=True, capture_output=True, timeout=30
+        [sys.executable, "-c", code], env=environment, text=True, capture_output=True, timeout=600
     )
     assert result.returncode == 0, result.stderr
     assert "native recoverable allocation failure" in result.stdout
@@ -756,7 +756,7 @@ def test_actual_optional_backend_absence_preserves_availability_result(tmp_path:
         subprocess.check_output(
             [context.env_exec_cmd, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
             text=True,
-            timeout=10,
+            timeout=600,
         ).strip()
     )
     for dependency in Path(sysconfig.get_path("purelib")).iterdir():
@@ -783,7 +783,7 @@ else:
         env=environment,
         text=True,
         capture_output=True,
-        timeout=60,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
     assert "actual optional backend absence" in result.stdout

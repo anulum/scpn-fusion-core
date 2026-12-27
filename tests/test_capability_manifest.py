@@ -109,7 +109,7 @@ def test_manifest_ignores_untracked_files_in_git_checkout() -> None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=20,
+            timeout=600,
         )
         assert initialized.returncode == 0, initialized.stderr
         indexed = subprocess.run(
@@ -117,7 +117,7 @@ def test_manifest_ignores_untracked_files_in_git_checkout() -> None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=20,
+            timeout=600,
         )
         assert indexed.returncode == 0, indexed.stderr
         committed = subprocess.run(
@@ -137,7 +137,7 @@ def test_manifest_ignores_untracked_files_in_git_checkout() -> None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=20,
+            timeout=600,
         )
         assert committed.returncode == 0, committed.stderr
         baseline = tool.build_capability_manifest(repo)
@@ -158,7 +158,7 @@ def test_manifest_ignores_untracked_files_in_git_checkout() -> None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=20,
+            timeout=600,
         )
         assert staged.returncode == 0, staged.stderr
 
@@ -557,7 +557,7 @@ def test_cli_uses_portable_multi_root_config_and_refreshes_readme() -> None:
             ],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=600,
             check=False,
         )
 

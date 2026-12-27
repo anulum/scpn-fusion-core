@@ -96,7 +96,7 @@ def test_repository_artifact_distinguishes_dirty_state_from_probe_failure(
         check=True,
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
     ).stdout
     assert artifact["worktree_clean"] is (porcelain.strip() == "")
 

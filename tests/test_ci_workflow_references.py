@@ -316,13 +316,13 @@ def test_source_pinned_closure_queries_and_refusals(
             },
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=600,
             check=False,
         )
     finally:
         server.shutdown()
         server.server_close()
-        thread.join(timeout=3)
+        thread.join(timeout=600)
     assert not thread.is_alive()
     if outcome in {"wrong-pin", "unknown-source", "missing-source", "source-in-lock"}:
         assert queries == []

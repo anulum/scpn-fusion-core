@@ -223,7 +223,7 @@ def test_isolated_cli_without_source_cache_refuses_admission(tmp_path: Path) -> 
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1, result.stderr

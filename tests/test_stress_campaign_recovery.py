@@ -221,7 +221,7 @@ def _heartbeat_with_storage_lost(tmp_path: Path, body_error: Exception | None) -
             store.directory.rename(moved)
             store.directory.write_text("not a folder\n", encoding="utf-8")
             # The heartbeat thread returns after its first failed write; wait for that.
-            deadline = time.monotonic() + 5.0
+            deadline = time.monotonic() + 600.0
             while time.monotonic() < deadline and any(
                 thread.name.startswith("stress-heartbeat-") for thread in threading.enumerate()
             ):

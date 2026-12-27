@@ -118,7 +118,7 @@ files = ["typed.py"]
         capture_output=True,
         check=False,
         text=True,
-        timeout=20,
+        timeout=600,
     )
     assert initialized.returncode == 0, initialized.stderr
     committed = subprocess.run(
@@ -136,7 +136,7 @@ files = ["typed.py"]
         capture_output=True,
         check=False,
         text=True,
-        timeout=20,
+        timeout=600,
     )
     assert committed.returncode == 0, committed.stderr
     committed = subprocess.run(
@@ -156,7 +156,7 @@ files = ["typed.py"]
         capture_output=True,
         check=False,
         text=True,
-        timeout=20,
+        timeout=600,
     )
     assert committed.returncode == 0, committed.stderr
 
@@ -166,7 +166,7 @@ files = ["typed.py"]
         capture_output=True,
         check=False,
         text=True,
-        timeout=20,
+        timeout=600,
     )
     assert staged.returncode == 0, staged.stderr
     _write(

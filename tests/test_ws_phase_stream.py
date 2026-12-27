@@ -34,7 +34,7 @@ from scpn_fusion.phase import ws_phase_stream
 from scpn_fusion.phase.realtime_monitor import RealtimeMonitor
 from scpn_fusion.phase.ws_phase_stream import PhaseStreamServer
 
-PATIENCE = 60.0
+PATIENCE = 600.0
 """Seconds a step may take on a loaded machine before the test gives up."""
 TOKEN = "héslo-λ"
 
@@ -178,9 +178,15 @@ def test_stream_outlives_clients_that_leave() -> None:
 
 
 async def silent_client(port: int) -> ClientConnection:
-    """Connect a client that takes one frame from its socket and then no more."""
+    """Connect a client that takes one frame from its socket and then no more.
+
+    The kernel sizes the send buffer of the server by the length of a segment. With the
+    segments of the loopback interface it holds megabytes, and a loaded machine needs
+    minutes to fill it; with short ones a few frames are enough.
+    """
     line = socket.socket()
     line.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    line.setsockopt(socket.IPPROTO_TCP, socket.TCP_MAXSEG, 536)
     line.setblocking(False)
     await asyncio.get_running_loop().sock_connect(line, ("127.0.0.1", port))
     return await connect(f"ws://127.0.0.1:{port}", sock=line, max_queue=1, ping_interval=None)

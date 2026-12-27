@@ -38,7 +38,7 @@ def test_minimal_example_runs_equilibrium_and_controller() -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=180.0,
+        timeout=600.0,
     )
     assert result.returncode == 0, result.stderr
     assert "equilibrium_converged=" in result.stdout

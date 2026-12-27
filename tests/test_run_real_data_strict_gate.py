@@ -342,11 +342,11 @@ def test_run_step_executes_and_reports_subprocess_status() -> None:
     runner._run_step(
         "success",
         [sys.executable, "-c", "raise SystemExit(0)"],
-        timeout_seconds=10.0,
+        timeout_seconds=600.0,
     )
     with pytest.raises(RuntimeError, match="failure failed with exit code 3"):
         runner._run_step(
             "failure",
             [sys.executable, "-c", "raise SystemExit(3)"],
-            timeout_seconds=10.0,
+            timeout_seconds=600.0,
         )

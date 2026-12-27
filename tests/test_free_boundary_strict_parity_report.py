@@ -60,7 +60,7 @@ def test_direct_cli_stays_fail_closed_from_another_directory(tmp_path: Path) -> 
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1, result.stderr

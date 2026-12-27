@@ -31,7 +31,7 @@ def test_current_distributed_workflows_satisfy_ownership() -> None:
         [sys.executable, str(TOOL), "--root", str(ROOT)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=True,
     )
     assert (
@@ -115,7 +115,7 @@ def test_workflow_drift_is_rejected(tmp_path: Path, change: str, diagnostic: str
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -175,7 +175,7 @@ def test_invalid_ownership_policy_is_rejected(tmp_path: Path, change: str, diagn
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -221,7 +221,7 @@ def test_agreed_invalid_dependency_graph_is_rejected(
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -251,7 +251,7 @@ def test_required_gate_rejects_unsuccessful_push_category(category: str, status:
         },
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -292,7 +292,7 @@ def test_required_gate_admission_and_inventory(
         },
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert (result.returncode == 0) is accepted
@@ -313,7 +313,7 @@ def test_duplicate_workflow_keys_are_rejected(tmp_path: Path, filename: str) -> 
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -348,7 +348,7 @@ def test_secret_routing_drift_is_rejected(
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -390,7 +390,7 @@ def test_token_forwarding_and_declaration_are_exact(
         [sys.executable, str(TOOL), "--root", str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0

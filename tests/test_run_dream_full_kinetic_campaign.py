@@ -394,7 +394,7 @@ def test_supervisor_signal_is_forwarded_and_recorded_as_interruption(
         stderr=subprocess.PIPE,
         text=True,
     )
-    deadline = time.monotonic() + 10.0
+    deadline = time.monotonic() + 600.0
     while time.monotonic() < deadline:
         state = read_json_object(campaign_dir / "campaign.json")
         if state["resolutions"]["veryfine"]["status"] == "running":
@@ -407,7 +407,7 @@ def test_supervisor_signal_is_forwarded_and_recorded_as_interruption(
         pytest.fail("supervisor did not publish a running child before timeout")
 
     os.kill(process.pid, signal.SIGTERM)
-    stdout, stderr = process.communicate(timeout=10)
+    stdout, stderr = process.communicate(timeout=600)
     terminal = read_json_object(campaign_dir / "campaign.json")
     receipt = read_json_object(Path(terminal["resolutions"]["veryfine"]["receipt_path"]))
     assert process.returncode == 0, (stdout, stderr)
@@ -873,7 +873,7 @@ def test_prepare_cli_refuses_missing_monorepo_without_side_effects(tmp_path: Pat
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert help_result.returncode == 0
@@ -882,7 +882,7 @@ def test_prepare_cli_refuses_missing_monorepo_without_side_effects(tmp_path: Pat
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 2

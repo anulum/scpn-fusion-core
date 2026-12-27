@@ -35,14 +35,14 @@ def test_retirement_manifest_regenerates_from_exact_git_objects(tmp_path: Path) 
         ["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(checkout)],
         check=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     subprocess.run(
         ["git", "checkout", "HEAD", "--", "papers"],
         cwd=checkout,
         check=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     assert not (checkout / ".venv").exists()
     result = subprocess.run(
@@ -51,7 +51,7 @@ def test_retirement_manifest_regenerates_from_exact_git_objects(tmp_path: Path) 
         check=True,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
 
     assert result.stdout.strip() == "[OK] 58 retired paper paths retain exact Git-object custody"

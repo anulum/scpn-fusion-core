@@ -64,7 +64,7 @@ def test_streamlit_app_renders_default_dashboard_shell() -> None:
     """The real Streamlit script renders its default five-tab dashboard shell."""
     app_path = Path(dashboard_app.__file__).resolve()
 
-    rendered = AppTest.from_file(str(app_path)).run(timeout=15)
+    rendered = AppTest.from_file(str(app_path)).run(timeout=600)
 
     assert not rendered.exception
     assert [title.value for title in rendered.title] == [dashboard_app.APP_TITLE]

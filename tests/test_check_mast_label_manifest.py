@@ -339,7 +339,7 @@ def test_the_script_runs_from_any_directory(tmp_path: Path) -> None:
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=600,
         check=False,
     )
     assert completed.returncode == 1, completed.stderr

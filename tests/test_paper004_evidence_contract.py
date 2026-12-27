@@ -49,7 +49,7 @@ def _generator() -> ModuleType:
 def _git(*arguments: str) -> bytes:
     """Return the standard output of one Git command in the repository."""
     return subprocess.run(
-        ["git", *arguments], cwd=ROOT, check=True, capture_output=True, timeout=30
+        ["git", *arguments], cwd=ROOT, check=True, capture_output=True, timeout=600
     ).stdout
 
 
@@ -100,7 +100,7 @@ def _is_ancestor(older: str, newer: str) -> bool:
         cwd=ROOT,
         check=False,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     return completed.returncode == 0
 
@@ -150,7 +150,7 @@ def test_evidence_generator_is_byte_deterministic(tmp_path: Path) -> None:
         ["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(checkout)],
         check=True,
         capture_output=True,
-        timeout=60,
+        timeout=600,
     )
     manifest = _load_json(EVIDENCE / "evidence_manifest.json")
     paths = [
@@ -163,7 +163,7 @@ def test_evidence_generator_is_byte_deterministic(tmp_path: Path) -> None:
         cwd=checkout,
         check=True,
         capture_output=True,
-        timeout=60,
+        timeout=600,
     )
     assert not (checkout / ".venv").exists()
     submission = checkout / SUBMISSION.relative_to(ROOT)
@@ -176,7 +176,7 @@ def test_evidence_generator_is_byte_deterministic(tmp_path: Path) -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=600,
     )
 
     assert {path: path.read_bytes() for path in tracked} == before

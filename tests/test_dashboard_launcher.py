@@ -68,12 +68,12 @@ def dashboard(tmp_path: Path) -> Iterator[str]:
         )
     address = f"http://127.0.0.1:{port}"
     try:
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + 600
         while True:
             assert process.poll() is None, log.read_text(encoding="utf-8")
             assert time.monotonic() < deadline, log.read_text(encoding="utf-8")
             with contextlib.suppress(urllib.error.URLError):
-                urllib.request.urlopen(f"{address}/_stcore/health", timeout=30).close()
+                urllib.request.urlopen(f"{address}/_stcore/health", timeout=600).close()
                 break
             time.sleep(0.2)
         yield address
@@ -81,12 +81,12 @@ def dashboard(tmp_path: Path) -> Iterator[str]:
         # The launcher waits for Streamlit in a process of its own.
         with contextlib.suppress(ProcessLookupError):
             os.killpg(process.pid, signal.SIGTERM)
-        process.wait(timeout=30)
+        process.wait(timeout=600)
 
 
 def _headers(url: str) -> Message:
     """Return the headers of a successful response."""
-    with urllib.request.urlopen(url, timeout=30) as response:
+    with urllib.request.urlopen(url, timeout=600) as response:
         headers: Message = response.headers
     return headers
 

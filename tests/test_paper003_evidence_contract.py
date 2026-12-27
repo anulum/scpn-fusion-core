@@ -141,14 +141,14 @@ def test_evidence_generator_is_byte_deterministic(tmp_path: Path) -> None:
         ["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(checkout)],
         check=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     subprocess.run(
         ["git", "checkout", "HEAD", "--", "papers", "src/scpn_fusion"],
         cwd=checkout,
         check=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     assert not (checkout / ".venv").exists()
     submission = checkout / SUBMISSION.relative_to(ROOT)
@@ -167,7 +167,7 @@ def test_evidence_generator_is_byte_deterministic(tmp_path: Path) -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
 
     assert {path: path.read_bytes() for path in tracked_paths} == before

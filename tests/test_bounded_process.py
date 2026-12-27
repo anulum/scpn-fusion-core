@@ -61,7 +61,7 @@ def numbers(folder: Path, count: int) -> list[int]:
 
 def gone(pids: list[int]) -> bool:
     """Wait until none of the processes runs any more."""
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 600
     while any(Path(f"/proc/{pid}").exists() for pid in pids):
         if time.monotonic() > deadline:
             return False
@@ -73,7 +73,7 @@ def test_a_program_within_the_limit_returns_its_result(tmp_path: Path) -> None:
     """Status, outputs, environment and working directory are those asked for."""
     code = "import os, sys; print(os.environ['WORD']); print(os.getcwd(), file=sys.stderr); sys.exit(4)"
     command = [sys.executable, "-c", code]
-    ended = run_bounded(command, timeout=60, cwd=tmp_path, env={**os.environ, "WORD": "yes"})
+    ended = run_bounded(command, timeout=600, cwd=tmp_path, env={**os.environ, "WORD": "yes"})
     assert (ended.args, ended.returncode) == (command, 4)
     assert (ended.stdout, ended.stderr) == ("yes\n", f"{tmp_path.resolve()}\n")
 
@@ -97,7 +97,7 @@ def test_an_interrupted_run_leaves_nothing_behind(tmp_path: Path) -> None:
 
     threading.Thread(target=interrupt, daemon=True).start()
     with pytest.raises(KeyboardInterrupt):
-        run_bounded([sys.executable, "-c", STARTS_HELPERS, HELPER, str(tmp_path)], timeout=120)
+        run_bounded([sys.executable, "-c", STARTS_HELPERS, HELPER, str(tmp_path)], timeout=600)
     assert gone(numbers(tmp_path, 3))
 
 

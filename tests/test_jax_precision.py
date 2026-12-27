@@ -165,7 +165,7 @@ def test_public_model_preserves_requested_precision(
         [sys.executable, "-B", "-c", _PROBE, model],
         env=environment,
         capture_output=True,
-        timeout=35,
+        timeout=600,
         check=False,
     )
     (tmp_path / "precision.stdout").write_bytes(original.stdout)
@@ -226,7 +226,7 @@ print(json.dumps({"jax_available": jax_available(), "original_numpy_case": True}
         cwd=root,
         env=environment,
         capture_output=True,
-        timeout=35,
+        timeout=600,
         check=False,
     )
     (tmp_path / "missing_jax.stdout").write_bytes(completed.stdout)

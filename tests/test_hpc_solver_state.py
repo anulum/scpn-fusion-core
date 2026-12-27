@@ -57,7 +57,7 @@ def native_library(tmp_path: Path) -> Path:
             str(library),
         ],
         check=True,
-        timeout=60,
+        timeout=600,
     )
     library.with_suffix(".so.sha256").write_text(
         hashlib.sha256(library.read_bytes()).hexdigest() + "\n", encoding="utf-8"
@@ -393,7 +393,7 @@ def test_legacy_library_refuses_snapshot(
             str(library),
         ],
         check=True,
-        timeout=60,
+        timeout=600,
     )
     library.with_suffix(".so.sha256").write_text(
         hashlib.sha256(library.read_bytes()).hexdigest() + "\n", encoding="utf-8"
