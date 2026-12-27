@@ -290,10 +290,11 @@ pub fn plasma_volume_m3(r_s_m: f64, plasma_length_m: f64) -> Result<f64, String>
     Ok(std::f64::consts::PI * radius * radius * length)
 }
 
-/// NRL Plasma Formulary transverse Spitzer resistivity, eta_perp =
-/// 1.03e-2 * Z * lnLambda * T_e(eV)^-3/2 ohm-cm = 1.03e-4 ohm-m. The
-/// perpendicular branch is the relevant one for the azimuthal FRC current, which
-/// flows across the axial confining field. (Verified: hpf.pdf / NRL formulary.)
+/// Transverse Spitzer resistivity, eta_perp = 1.03e-2 * Z * lnLambda *
+/// T_e(eV)^-3/2 ohm-cm = 1.03e-4 ohm-m. The perpendicular branch is the relevant
+/// one for the azimuthal FRC current, which flows across the axial confining field.
+/// Source: J. D. Huba, NRL Plasma Formulary, Naval Research Laboratory, 2016, p. 29,
+/// <https://homepage.physics.uiowa.edu/~ghowes/teach/2020phys4761/docs/NRL_FORMULARY_16.pdf>.
 pub const SPITZER_PERP_COEFFICIENT_OHM_M: f64 = 1.03e-4;
 
 /// Compute spitzer resistivity in ohm metres.

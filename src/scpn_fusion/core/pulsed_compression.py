@@ -270,10 +270,11 @@ def thermal_pressure_pa(density_m3: float, T_i_eV: float, T_e_eV: float) -> floa
     return float(density * (ion_temperature + electron_temperature) * ELEMENTARY_CHARGE_C)
 
 
-# NRL Plasma Formulary transverse Spitzer resistivity, eta_perp =
-# 1.03e-2 * Z * lnLambda * T_e[eV]^-3/2 ohm-cm = 1.03e-4 ohm-m. The perpendicular
-# branch is the relevant one for the azimuthal FRC current, which flows across
-# the axial confining field. (Verified: https://w3.pppl.gov/~hammett/hpf/hpf.pdf)
+# Transverse Spitzer resistivity, eta_perp = 1.03e-2 * Z * lnLambda *
+# T_e[eV]^-3/2 ohm-cm = 1.03e-4 ohm-m. The perpendicular branch is the relevant
+# one for the azimuthal FRC current, which flows across the axial confining field.
+# Source: J. D. Huba, NRL Plasma Formulary, Naval Research Laboratory, 2016, p. 29,
+# https://homepage.physics.uiowa.edu/~ghowes/teach/2020phys4761/docs/NRL_FORMULARY_16.pdf
 SPITZER_PERP_COEFFICIENT_OHM_M = 1.03e-4
 
 
