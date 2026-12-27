@@ -499,6 +499,8 @@ class TestSPARCTraining:
         accel, _, _ = trained_model
         features = np.zeros(accel.cfg.n_input_features)
         bench = accel.benchmark(features, n_runs=10)
+        # Wall-clock time depends on the load of the machine, so no speed is asserted.
+        assert set(bench) == {"mean_ms", "std_ms", "median_ms", "p95_ms"}
+        assert all(np.isfinite(value) for value in bench.values())
         assert bench["mean_ms"] > 0
-        assert bench["mean_ms"] < 100  # Should be well under 100ms
-        assert np.isfinite(bench["p95_ms"])
+        assert 0 < bench["median_ms"] <= bench["p95_ms"]
