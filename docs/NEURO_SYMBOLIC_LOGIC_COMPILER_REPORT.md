@@ -755,5 +755,5 @@ With 32 passing tests, proven cyclic correctness, and verified token conservatio
 
 ---
 
-*Generated for Annotation for broader understanding and public presentation of GOTM Framework: February 10, 2026*
+*Written on 10 February 2026.*
 *Commit: 5c3b6d414 on branch maop-development*

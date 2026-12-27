@@ -17,6 +17,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.integrate import ODEintWarning, odeint
 
+from scpn_fusion._data_paths import data_root
+
 if TYPE_CHECKING:
     from scpn_fusion.core.fusion_kernel import FusionKernel
 else:
@@ -527,7 +529,7 @@ class ECRHHeatingSystem:
 
 
 if __name__ == "__main__":
-    cfg = "03_CODE/SCPN-Fusion-Core/validation/iter_validated_config.json"
-    rf = RFHeatingSystem(cfg)
+    cfg = data_root() / "validation" / "iter_validated_config.json"
+    rf = RFHeatingSystem(str(cfg))
     rays, B_res = rf.trace_rays()
     rf.plot_heating(rays, B_res)

@@ -13,6 +13,7 @@ import numpy as np
 import json
 from pathlib import Path
 
+from scpn_fusion._data_paths import data_root, default_artifact_path
 from scpn_fusion.core.stability_analyzer import StabilityAnalyzer
 
 
@@ -151,13 +152,15 @@ class ForceBalanceSolver:
         }
 
     def save_config(self, output_path: str | Path | None = None) -> None:
-        """Write the current balanced kernel configuration to disk."""
-        # Save to validation folder by default.
-        repo_root = Path(__file__).resolve().parents[3]
+        """Write the current balanced kernel configuration to disk.
+
+        Without ``output_path`` the file goes below the artifact root and never
+        over the reference configuration of the same name in ``validation/``.
+        """
         out_path = (
             Path(output_path)
             if output_path is not None
-            else (repo_root / "validation" / "iter_force_balanced.json")
+            else default_artifact_path("iter_force_balanced.json")
         )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(
@@ -169,7 +172,7 @@ class ForceBalanceSolver:
 
 if __name__ == "__main__":
     # Start from the last "best" config (Genetic or Validated)
-    base_cfg = "03_CODE/SCPN-Fusion-Core/validation/iter_validated_config.json"
+    base_cfg = data_root() / "validation" / "iter_validated_config.json"
 
-    solver = ForceBalanceSolver(base_cfg)
+    solver = ForceBalanceSolver(str(base_cfg))
     solver.solve_for_equilibrium(target_R=6.2)

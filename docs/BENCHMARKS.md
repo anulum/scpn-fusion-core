@@ -804,14 +804,15 @@ without starting the solver with:
 
 ```bash
 python -m tools.run_dream_full_kinetic_campaign prepare \
+  --campaign-root <durable-data-directory> \
   --run-id <operator-approved-run-id>
 ```
 
 Preparation freezes both veryfine and superfine settings, binary/source/deck
 digests, output destinations and the strict execution order under the
-monorepo-root evidence store. Volatile roots such as `/tmp`, `/var/tmp`,
-`/run` and `/dev/shm` are rejected. Preview the exact custody-checked service
-command without submitting it with:
+directory that `--campaign-root` names. The option has no default. Volatile roots
+such as `/tmp`, `/var/tmp`, `/run` and `/dev/shm` are rejected. Preview the exact
+custody-checked service command without submitting it with:
 
 ```bash
 python -m tools.run_dream_full_kinetic_campaign launch \

@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core SPDX header guard tests
 
-"""Regression guard for mandatory GOTM headers on tracked source/config files."""
+"""Regression guard for the ownership header of tracked source/config files."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def has_ownership(text: str, today: date) -> bool:
 
 
 def _tracked_source_config_files() -> tuple[Path, ...]:
-    """Return tracked source/config files that must carry the GOTM header."""
+    """Return tracked source/config files that must carry the ownership header."""
     result = subprocess.run(
         ["git", "ls-files"],
         cwd=ROOT,
@@ -61,8 +61,8 @@ def _tracked_source_config_files() -> tuple[Path, ...]:
     return tuple(paths)
 
 
-def test_tracked_source_config_files_have_gotm_header() -> None:
-    """Keep tracked source and config files under the mandatory GOTM header."""
+def test_tracked_source_config_files_have_ownership_header() -> None:
+    """Every tracked source and config file opens with the ownership header."""
     today = datetime.now(UTC).date()
     missing = [
         rel_path.as_posix()

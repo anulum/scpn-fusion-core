@@ -15,6 +15,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd  # type: ignore[import-untyped]
 
+from scpn_fusion._data_paths import data_root
 from scpn_fusion.core.integrated_transport_solver import TransportSolver
 from scpn_fusion.nuclear.pwi_erosion import SputteringPhysics
 
@@ -175,6 +176,6 @@ class WholeDeviceModel:
 
 
 if __name__ == "__main__":
-    cfg = "03_CODE/SCPN-Fusion-Core/validation/iter_validated_config.json"
-    wdm = WholeDeviceModel(cfg)
+    cfg = data_root() / "validation" / "iter_validated_config.json"
+    wdm = WholeDeviceModel(str(cfg))
     wdm.run_discharge(duration_sec=2.0)  # Short run to see collapse

@@ -3131,7 +3131,7 @@
     "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 726
+    "test_files": 727
   },
   "documentation": {
     "public_pages": [
@@ -3392,6 +3392,7 @@
       "tests/test_controller_runtime_backend.py",
       "tests/test_controller_runtime_backend_probe.py",
       "tests/test_controller_tuning.py",
+      "tests/test_core_module_starts.py",
       "tests/test_coverage_delta_report.py",
       "tests/test_current_diffusion.py",
       "tests/test_current_diffusion_nonadiabatic.py",

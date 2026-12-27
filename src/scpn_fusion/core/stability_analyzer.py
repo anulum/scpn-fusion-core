@@ -13,7 +13,8 @@ from typing import Any
 
 import numpy as np
 import matplotlib.pyplot as plt
-import os
+
+from scpn_fusion._data_paths import data_root
 
 FusionKernel: type[Any]
 try:
@@ -284,9 +285,9 @@ class StabilityAnalyzer:
 
 if __name__ == "__main__":
     # Use the analytic config which gave reasonable Bv but wrong position
-    cfg = "03_CODE/SCPN-Fusion-Core/validation/iter_analytic_config.json"
-    if not os.path.exists(cfg):
-        cfg = "03_CODE/SCPN-Fusion-Core/validation/iter_validated_config.json"
+    cfg = data_root() / "validation" / "iter_analytic_config.json"
+    if not cfg.is_file():
+        cfg = data_root() / "validation" / "iter_validated_config.json"
 
-    analyzer = StabilityAnalyzer(cfg)
+    analyzer = StabilityAnalyzer(str(cfg))
     analyzer.analyze_stability(R_target=6.2, Z_target=0.0)

@@ -59,36 +59,6 @@ MEMBER_FILENAMES: Final[dict[str, str]] = {
 }
 
 
-def default_campaign_root(repository: Path) -> Path:
-    """Resolve the default evidence directory from a marked ancestor.
-
-    Parameters
-    ----------
-    repository : Path
-        Checkout directory from which to search resolved ancestors.
-
-    Returns
-    -------
-    Path
-        Campaign directory beneath the canonical coordination root.
-
-    Raises
-    ------
-    ValueError
-        No ancestor has the shared policy file and coordination/code directories.
-        Standalone checkouts must supply an explicit ``--campaign-root``.
-    """
-    resolved = repository.resolve()
-    for candidate in (resolved, *resolved.parents):
-        if (
-            (candidate / "agentic-shared/SHARED_CONTEXT.md").is_file()
-            and (candidate / ".coordination").is_dir()
-            and (candidate / "03_CODE").is_dir()
-        ):
-            return candidate / ".coordination/evidence/SCPN-FUSION-CORE/dream_full_kinetic_runs"
-    raise ValueError("Cannot locate monorepo root; supply --campaign-root explicitly")
-
-
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -695,7 +665,8 @@ def main(argv: list[str] | None = None) -> int:
     prepare.add_argument(
         "--campaign-root",
         type=Path,
-        help="durable data root; defaults to the marked monorepo coordination directory",
+        required=True,
+        help="durable data directory that receives the campaign",
     )
     prepare.add_argument("--run-id", required=True)
     prepare.add_argument("--dream-root", type=Path, default=DEFAULT_DREAM_ROOT)
@@ -708,16 +679,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--campaign-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "prepare":
-        try:
-            campaign_root = (
-                args.campaign_root
-                if args.campaign_root is not None
-                else default_campaign_root(ROOT)
-            )
-        except ValueError as exc:
-            parser.error(str(exc))
         result = prepare_campaign(
-            campaign_root=campaign_root,
+            campaign_root=args.campaign_root,
             run_id=args.run_id,
             dream_root=args.dream_root,
             dreami=args.dreami,
