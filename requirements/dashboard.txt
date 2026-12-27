@@ -1256,6 +1256,7 @@ requests==2.34.2 \
     # via
     #   -c requirements/full.txt
     #   -r requirements/dashboard.in
+    #   -r requirements/minimal.in
     #   streamlit
 rpds-py==2026.12.2 \
     --hash=sha256:018b16474b9d935917641e695165bfa2a6e45753635e730129defd5f420530d6 \

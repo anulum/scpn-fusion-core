@@ -72,6 +72,8 @@ jobs:
             raise SystemExit(f"Unknown install profile: {profile}")
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--require-hashes", "-r", reqs])
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "-e", "."])
+        # Without dependencies pip says nothing about one that the profile lacks.
+        subprocess.check_call([sys.executable, "-m", "pip", "check"])
         PY
     - name: Import smoke
       env:

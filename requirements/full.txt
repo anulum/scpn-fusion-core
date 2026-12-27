@@ -2975,6 +2975,7 @@ requests==2.34.2 \
     # via
     #   -r requirements/full.in
     #   -r requirements/mast.in
+    #   -r requirements/minimal.in
     #   streamlit
 rich==15.0.0 \
     --hash=sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb \

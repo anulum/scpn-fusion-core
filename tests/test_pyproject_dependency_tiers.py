@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import tomllib
 from pathlib import Path
@@ -23,6 +24,8 @@ PYPROJECT = ROOT / "pyproject.toml"
 MAKEFILE = ROOT / "Makefile"
 DOCS_WORKFLOW = ROOT / ".github" / "workflows" / "docs.yml"
 FULL_REQUIREMENTS_IN = ROOT / "requirements" / "full.in"
+MINIMAL_REQUIREMENTS_IN = ROOT / "requirements" / "minimal.in"
+SMOKE_WORKFLOW = ROOT / ".github" / "workflows" / "ci-smoke-install.yml"
 
 
 def _extract_array_block(content: str, key: str) -> list[str]:
@@ -93,6 +96,53 @@ def test_full_lock_source_covers_declared_heavy_extras() -> None:
     ):
         assert dependency in pyproject
         assert dependency in full_requirements
+
+
+def test_minimal_profile_covers_every_runtime_dependency() -> None:
+    """The minimal profile names each dependency and allows no version that the package refuses.
+
+    A profile is installed first and the package after it without dependencies, so
+    nothing else brings one that the profile leaves out.
+    """
+    project = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]
+    declared = [Requirement(spec) for spec in project["dependencies"]]
+    lines = MINIMAL_REQUIREMENTS_IN.read_text(encoding="utf-8").splitlines()
+    profile = {
+        requirement.name: requirement.specifier
+        for requirement in (Requirement(line) for line in lines if line and line[0] != "#")
+    }
+    assert declared
+    assert {requirement.name for requirement in declared} - profile.keys() == set()
+    # A range that repeats every declared clause cannot be wider than the declared one.
+    assert [
+        f"{requirement.name}{profile[requirement.name]} is wider than {requirement}"
+        for requirement in declared
+        if not set(requirement.specifier) <= set(profile[requirement.name])
+    ] == []
+
+
+def test_smoke_install_compares_every_profile_with_the_package_metadata() -> None:
+    """After any profile and the package are installed, pip reports a missing dependency."""
+    workflow = yaml.safe_load(SMOKE_WORKFLOW.read_text(encoding="utf-8"))
+    install = next(
+        step["run"]
+        for step in workflow["jobs"]["smoke-install"]["steps"]
+        if step.get("name") == "Install selected dependency profile"
+    )
+    script = install.split("<<'PY'\n", 1)[1].rsplit("PY\n", 1)[0]
+    # Statements at the top level run for every profile; a branch would leave one out.
+    calls = [
+        [part.value for part in statement.value.args[0].elts if isinstance(part, ast.Constant)]
+        for statement in ast.parse(script).body
+        if isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Call)
+        and isinstance(statement.value.args[0], ast.List)
+    ]
+    assert calls == [
+        ["-m", "pip", "install", "--require-hashes", "-r"],
+        ["-m", "pip", "install", "--no-deps", "-e", "."],
+        ["-m", "pip", "check"],
+    ]
 
 
 def test_docs_workflow_rebuilds_when_the_lock_it_installs_changes() -> None:

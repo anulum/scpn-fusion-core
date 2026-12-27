@@ -4,8 +4,9 @@ click>=8.1,<9
 numpy>=2.4,<3
 matplotlib>=3.5,<4
 scipy>=1.10,<2
-pydantic>=2.0,<3
+pydantic>=2.4.0,<3
 pandas>=1.5,<4
+requests>=2.33.0,<3
 
 # Dependabot security floor for runtime plotting/image transitive tooling.
 pillow>=13.0.0
