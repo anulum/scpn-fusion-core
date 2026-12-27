@@ -38,8 +38,8 @@ either 1.19.0: MIT OR Apache-2.0
     https://crates.io/crates/either/1.19.0
 equivalent 1.0.3: Apache-2.0 OR MIT
     https://crates.io/crates/equivalent/1.0.3
-flate2 1.1.11: MIT OR Apache-2.0
-    https://crates.io/crates/flate2/1.1.11
+flate2 1.2.0: MIT OR Apache-2.0
+    https://crates.io/crates/flate2/1.2.0
 foldhash 0.2.0: Zlib
     https://crates.io/crates/foldhash/0.2.0
 getrandom 0.4.4: MIT OR Apache-2.0
@@ -106,8 +106,8 @@ pest_stack_guard 1.0.1: MIT OR Apache-2.0
     https://crates.io/crates/pest_stack_guard/1.0.1
 primal-check 0.3.4: MIT OR Apache-2.0
     https://crates.io/crates/primal-check/0.3.4
-proc-macro2 1.0.112: MIT OR Apache-2.0
-    https://crates.io/crates/proc-macro2/1.0.112
+proc-macro2 1.0.113: MIT OR Apache-2.0
+    https://crates.io/crates/proc-macro2/1.0.113
 psm 0.1.32: MIT OR Apache-2.0
     https://crates.io/crates/psm/0.1.32
 py_literal 0.4.0: MIT OR Apache-2.0
@@ -431,7 +431,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-Text of: bitflags 2.13.2, bumpalo 3.20.4, cfg-if 1.0.5, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, either 1.19.0, equivalent 1.0.3, flate2 1.1.11, hashbrown 0.17.2, heck 0.5.0, indexmap 2.15.0, log 0.4.35, matrixmultiply 0.3.11, ndarray 0.17.2, num-bigint 0.4.8, num-complex 0.4.6, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, once_cell 1.21.4, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, primal-check 0.3.4, rawpointer 0.2.1, rayon 1.12.0, rayon-core 1.13.0, stacker 0.1.25, ucd-trie 0.1.8, addr2line 0.27.1, cfg-if 1.0.4, gimli 0.34.0, hashbrown 0.17.1, object 0.39.1, rustc-demangle 0.1.28, standard library (library/backtrace/LICENSE-APACHE), standard library (library/stdarch/LICENSE-APACHE), standard library (library/stdarch/crates/core_arch/LICENSE-APACHE), standard library (library/stdarch/crates/intrinsic-test/LICENSE-APACHE)
+Text of: bitflags 2.13.2, bumpalo 3.20.4, cfg-if 1.0.5, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, either 1.19.0, equivalent 1.0.3, flate2 1.2.0, hashbrown 0.17.2, heck 0.5.0, indexmap 2.15.0, log 0.4.35, matrixmultiply 0.3.11, ndarray 0.17.2, num-bigint 0.4.8, num-complex 0.4.6, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, once_cell 1.21.4, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, primal-check 0.3.4, rawpointer 0.2.1, rayon 1.12.0, rayon-core 1.13.0, stacker 0.1.25, ucd-trie 0.1.8, addr2line 0.27.1, cfg-if 1.0.4, gimli 0.34.0, hashbrown 0.17.1, object 0.39.1, rustc-demangle 0.1.28, standard library (library/backtrace/LICENSE-APACHE), standard library (library/stdarch/LICENSE-APACHE), standard library (library/stdarch/crates/core_arch/LICENSE-APACHE), standard library (library/stdarch/crates/intrinsic-test/LICENSE-APACHE)
 
 Apache License
                         Version 2.0, January 2004
@@ -1110,7 +1110,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Text of: constant_time_eq 0.6.2, itoa 1.0.19, libc 0.2.192, proc-macro2 1.0.112, quote 1.0.47, rustc-hash 2.1.5, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, syn 2.0.119, syn 3.0.11, thiserror 2.0.24, thiserror-impl 2.0.24, typed-path 0.13.0, unicode-ident 1.0.27, libc 0.2.191
+Text of: constant_time_eq 0.6.2, itoa 1.0.19, libc 0.2.192, proc-macro2 1.0.113, quote 1.0.47, rustc-hash 2.1.5, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, syn 2.0.119, syn 3.0.11, thiserror 2.0.24, thiserror-impl 2.0.24, typed-path 0.13.0, unicode-ident 1.0.27, libc 0.2.191
 
 Apache License
                         Version 2.0, January 2004
@@ -1781,7 +1781,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Text of: flate2 1.1.11
+Text of: flate2 1.2.0
 
 Copyright (c) 2014-2026 Alex Crichton
 
@@ -2273,7 +2273,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-Text of: glam 0.30.10, glam 0.31.1, glam 0.32.1, glam 0.33.12, itoa 1.0.19, once_cell 1.21.4, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, pest_stack_guard 1.0.1, proc-macro2 1.0.112, quote 1.0.47, rustc-hash 2.1.5, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, syn 2.0.119, syn 3.0.11, thiserror 2.0.24, thiserror-impl 2.0.24, typed-path 0.13.0, unicode-ident 1.0.27, zmij 1.0.23, adler2 2.0.1
+Text of: glam 0.30.10, glam 0.31.1, glam 0.32.1, glam 0.33.12, itoa 1.0.19, once_cell 1.21.4, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, pest_stack_guard 1.0.1, proc-macro2 1.0.113, quote 1.0.47, rustc-hash 2.1.5, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, syn 2.0.119, syn 3.0.11, thiserror 2.0.24, thiserror-impl 2.0.24, typed-path 0.13.0, unicode-ident 1.0.27, zmij 1.0.23, adler2 2.0.1
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
