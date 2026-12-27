@@ -3,7 +3,7 @@
     "fixed_point_equivalence_span_rel_33sq": 1.987763595514747e-09,
     "note": "compiled and eager reach the same equilibrium; warm repeats are bit-deterministic (asserted in tests/test_jax_predictive_forward_compiled.py)"
   },
-  "generated_utc": "2026-12-26T17:01:24+00:00",
+  "generated_utc": "2026-12-27T18:02:08+00:00",
   "jax_version": "0.7.2",
   "provenance": {
     "generator": "validation/measure_compiled_forward_speedup.py",
@@ -22,7 +22,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "b44a825f1ae00ddfdfd60ed52a4469a7f6739c14981fea973fdaf2fdd138985a"
+    "pinned_requirements_sha256": "29803f1e0a0c5e8feac51aece65a56760fab3889cb22ec2a3df6cb28fcf69b0b"
   },
   "settings": {
     "defaults": "validated Anderson defaults, MG on",
@@ -32,43 +32,43 @@
   "timings_indicative": {
     "compiled": [
       {
-        "compile_plus_first_solve_ms": 137803.0840898864,
+        "compile_plus_first_solve_ms": 107839.58393987268,
         "grid": "33x33",
-        "warm_median_ms": 1575.2969542518258,
+        "warm_median_ms": 2395.251127425581,
         "warm_ms": [
-          1575.2969542518258,
-          1742.2575899399817,
-          1509.1376448981464
+          1709.6347650513053,
+          2395.251127425581,
+          3911.0230561345816
         ]
       },
       {
-        "compile_plus_first_solve_ms": 91983.81161596626,
+        "compile_plus_first_solve_ms": 189350.47928104177,
         "grid": "65x65",
-        "warm_median_ms": 11446.493040304631,
+        "warm_median_ms": 11328.208331018686,
         "warm_ms": [
-          11446.493040304631,
-          8651.304400060326,
-          11568.465989083052
+          11328.208331018686,
+          11338.893081992865,
+          10430.960293393582
         ]
       },
       {
-        "compile_plus_first_solve_ms": 176990.31600076705,
+        "compile_plus_first_solve_ms": 254123.76855686307,
         "grid": "129x129",
-        "warm_median_ms": 27629.619529936463,
+        "warm_median_ms": 35735.50877766684,
         "warm_ms": [
-          27629.619529936463,
-          26066.764344926924,
-          30055.66201126203
+          29823.746937327087,
+          35735.50877766684,
+          57715.303427074105
         ]
       }
     ],
     "device": "cpu (cpu)",
     "eager_33sq_ms": [
-      1282984.5976838842,
-      1027781.3402549364,
-      533142.4464811571
+      503427.63997614384,
+      591043.5533239506,
+      708155.4491766728
     ],
     "host": "god-of-the-math (x86_64) - LOADED development host; indicative only, NOT a performance claim; the claimable number is the dedicated-hardware re-benchmark",
-    "speedup_anchor_33sq": 652.4365691693174
+    "speedup_anchor_33sq": 246.75640335015933
   }
 }
