@@ -96,7 +96,7 @@
       "65x65_warm_mg_richardson2": null
     }
   },
-  "generated_utc": "2026-12-27T18:24:29+00:00",
+  "generated_utc": "2026-12-27T22:34:45+00:00",
   "jax_version": "0.7.2",
   "method": "base solve at nominal coil currents; perturb all coil currents by +0.5% (the documented in-basin FD-validation scale); warm solve = psi_init=base with the standard current ramp retained for cross-grid nonlinear stability; correctness = warm solve agrees with the COLD solve of the perturbed problem at span-relative tolerance",
   "provenance": {
@@ -116,7 +116,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "29803f1e0a0c5e8feac51aece65a56760fab3889cb22ec2a3df6cb28fcf69b0b"
+    "pinned_requirements_sha256": "d9d722d9a34763d7545908163fb7863cd855f230827f13a969d2cbbd3bee05da"
   },
   "settings": {
     "n_iter": 180,
@@ -129,66 +129,66 @@
     "host": "god-of-the-math (x86_64) - host-load caveat applies; the claimable number is this generator on a dedicated host",
     "rows": [
       {
-        "cold_median_ms": 2550.8674806915224,
+        "cold_median_ms": 1050.3052547574043,
         "cold_ms": [
-          2752.4056807160378,
-          2550.8674806915224,
-          2122.2143322229385
+          1050.3052547574043,
+          919.7197128087282,
+          1178.0726569704711
         ],
         "grid": "33x33",
-        "warm_median_ms": 450.3438933752477,
-        "warm_mg_richardson2_median_ms": 470.61680257320404,
+        "warm_median_ms": 489.3525680527091,
+        "warm_mg_richardson2_median_ms": 193.0998540483415,
         "warm_mg_richardson2_ms": [
-          582.1810886263847,
-          365.51658110693097,
-          470.61680257320404
+          193.0998540483415,
+          188.74297803267837,
+          292.0798556879163
         ],
         "warm_ms": [
-          531.845142133534,
-          450.3438933752477,
-          439.54150611534715
+          322.93819822371006,
+          489.3525680527091,
+          859.3025272712111
         ]
       },
       {
-        "cold_median_ms": 8125.355596188456,
+        "cold_median_ms": 4822.1381357871,
         "cold_ms": [
-          7759.8931719549,
-          8125.355596188456,
-          8352.102050092071
+          4729.649576824158,
+          5431.534233968705,
+          4822.1381357871
         ],
         "grid": "65x65",
-        "warm_median_ms": 3429.483405314386,
-        "warm_mg_richardson2_median_ms": 6440.1984587311745,
+        "warm_median_ms": 2077.1232550032437,
+        "warm_mg_richardson2_median_ms": 3367.279872763902,
         "warm_mg_richardson2_ms": [
-          7253.457927145064,
-          6440.1984587311745,
-          5764.6532552316785
+          5579.526521731168,
+          3280.4353977553546,
+          3367.279872763902
         ],
         "warm_ms": [
-          3429.483405314386,
-          4144.99831199646,
-          3281.522064935416
+          3008.207439444959,
+          1585.7380190864205,
+          2077.1232550032437
         ]
       },
       {
-        "cold_median_ms": 18206.36444306001,
+        "cold_median_ms": 12757.751926779747,
         "cold_ms": [
-          22217.54882717505,
-          18206.36444306001,
-          16867.245663888752
+          13292.995324824005,
+          12757.751926779747,
+          12100.365697871894
         ],
         "grid": "129x129",
-        "warm_median_ms": 9623.861799016595,
-        "warm_mg_richardson2_median_ms": 6718.807466793805,
+        "warm_median_ms": 5585.8124489896,
+        "warm_mg_richardson2_median_ms": 4283.239595592022,
         "warm_mg_richardson2_ms": [
-          6974.2580582387745,
-          6304.521882906556,
-          6718.807466793805
+          4283.239595592022,
+          4475.313351023942,
+          4227.912789676338
         ],
         "warm_ms": [
-          9893.655178137124,
-          9380.690752062947,
-          9623.861799016595
+          5411.709059029818,
+          5585.8124489896,
+          6006.231165025383
         ]
       }
     ]

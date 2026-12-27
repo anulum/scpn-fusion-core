@@ -74,7 +74,7 @@
   ],
   "guarded_claim": "agreement within 2.246e-06 relative at 100-300 A steps on the tested strong and weak coils (this run, full precision); larger steps show the GROWING-with-eps truncation signature \u2014 the origin of the historical '~3 %' artefact figure",
   "regression_guard": "tests/test_jax_free_boundary_predictive.py::test_coil_gradient_matches_finite_difference (eps=300 A, rel<1e-3)",
-  "generated_utc": "2026-12-27T18:18:45+00:00",
+  "generated_utc": "2026-12-27T22:32:03+00:00",
   "host_note": "god-of-the-math \u2014 gradients/counts are load-independent; no timings recorded",
   "jax_version": "0.7.2",
   "provenance": {
@@ -92,6 +92,6 @@
     ],
     "logic_sources_sha256": "73d91c8c48b81ed589f1a71bfc793ab1cc3b918ac436d669183a7db5e23b5117",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "29803f1e0a0c5e8feac51aece65a56760fab3889cb22ec2a3df6cb28fcf69b0b"
+    "pinned_requirements_sha256": "d9d722d9a34763d7545908163fb7863cd855f230827f13a969d2cbbd3bee05da"
   }
 }

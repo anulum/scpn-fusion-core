@@ -21,7 +21,7 @@
     ],
     "logic_sources_sha256": "4bce69425358cdab41df3dc82b48d6c560d72577e87f015ddba491b1e3f44371",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "29803f1e0a0c5e8feac51aece65a56760fab3889cb22ec2a3df6cb28fcf69b0b"
+    "pinned_requirements_sha256": "d9d722d9a34763d7545908163fb7863cd855f230827f13a969d2cbbd3bee05da"
   },
   "disclosure": "reproduction lanes are warm-started from the EFIT psi and use reference-derived normalisation anchors (psi_axis, psi_bnd, plasma-region Ip) - they are consistency/reproduction checks, not blind prediction or independent branch selection; the cold-start lane demonstrates that limitation explicitly",
   "operator": {
