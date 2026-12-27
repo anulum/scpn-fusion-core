@@ -326,6 +326,7 @@ def _fill_equilibrium_state(
             if is_rotating
             else "steinhauer_2011_no_rotation_analytical"
         ),
+        solution_kind="closed_form",
         theta_dot=float(omega),
         rotation_reference=(ROTATING_FRC_BVP_ROTATING_REFERENCE if is_rotating else ""),
         centrifugal_source_Pa_m=centrifugal_source,
@@ -389,8 +390,11 @@ def solve_frc_equilibrium(
     ValueError
         If an input, the grid or the name of the solver is not valid.
     RuntimeError
-        If ``solver="rust"`` is asked for and the extension is missing or older
-        than this package.
+        If ``solver="rust"`` is asked for and the extension is missing or has no
+        FRC solver.
+    TypeError
+        If the extension returns other values than the state holds, as one of
+        another release does.
     """
     if max_iter is not None:
         warnings.warn(

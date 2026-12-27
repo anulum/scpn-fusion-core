@@ -350,6 +350,7 @@ def _rotating_closure_metrics() -> MetricRow:
         rows.append(
             {
                 "grid_points": grid_points,
+                "solution_kind": state.solution_kind,
                 "median_solve_s": float(np.median(elapsed)),
                 "rotation_mach_number": float(state.rotation_mach_number),
                 "rotation_force_balance_residual_linf": float(

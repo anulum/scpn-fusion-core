@@ -29,7 +29,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from scpn_fusion.core.frc_rigid_rotor_contracts import RigidRotorFRCInputs
+from scpn_fusion.core.frc_rigid_rotor_contracts import FRCEquilibriumState, RigidRotorFRCInputs
 from scpn_fusion.core.frc_rigid_rotor_solver import (
     _fill_equilibrium_state,
     _normalised_separatrix_grid,
@@ -102,6 +102,17 @@ class TestChoiceOfTheSolver:
         assert coarse.solution_kind == "closed_form"
         assert not validate_equilibrium(coarse).passed
         assert (coarse.converged, coarse.residual) == (True, 0.0)
+        assert (
+            solve_frc_equilibrium(_inputs(theta_dot=2.0e5), _grid()).solution_kind == "closed_form"
+        )
+
+    def test_a_result_that_does_not_say_how_it_was_found_is_refused(self) -> None:
+        """An extension from before the field returns such a result."""
+        values = vars(solve_frc_equilibrium(_inputs(), _grid())).copy()
+        assert FRCEquilibriumState(**values).solution_kind == "closed_form"
+        del values["solution_kind"]
+        with pytest.raises(TypeError, match="solution_kind"):
+            FRCEquilibriumState(**values)
 
     def test_an_unknown_solver_is_refused(self) -> None:
         with pytest.raises(ValueError, match="exactly 'numpy' or 'rust'"):

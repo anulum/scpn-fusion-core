@@ -136,6 +136,7 @@ def _python_rotating_contract() -> dict[str, Any]:
     return {
         "passed": passed,
         "model": state.model,
+        "solution_kind": state.solution_kind,
         "theta_dot": ROTATING_ACCEPTANCE_THETA_DOT,
         "rotation_mach_number": float(state.rotation_mach_number),
         "pressure_non_negative": bool(np.all(state.p >= 0.0)),

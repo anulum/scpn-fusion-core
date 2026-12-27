@@ -53,6 +53,7 @@ def test_frc_rotating_bvp_acceptance_report_is_implemented_and_cross_surface() -
     # Rotating equilibrium validates, non-negative, sub-sonic, in tolerance.
     rotating = report["python_rotating_contract"]
     assert rotating["passed"] is True
+    assert rotating["solution_kind"] == "closed_form"
     assert rotating["pressure_non_negative"] is True
     assert rotating["pressure_clipped_fraction"] == 0.0
     assert rotating["rotation_mach_number"] < 0.2
