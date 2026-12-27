@@ -30,6 +30,8 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Install Rust toolchain
       uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+      with:
+        toolchain: '1.101.0'
     - name: Cache cargo
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:

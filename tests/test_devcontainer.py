@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -54,12 +55,11 @@ def test_dependencies_come_from_the_hash_locked_ci_lock() -> None:
     assert config()["image"].startswith("mcr.microsoft.com/devcontainers/python:1-3.12-")
 
 
-def test_rust_matches_the_workspace_minimum() -> None:
-    """The Rust feature installs the workspace's minimum supported Rust version."""
+def test_rust_is_the_release_that_the_checkout_takes() -> None:
+    """The Rust feature installs the pinned release, so that Cargo has nothing to fetch."""
     rust = next(
         options for reference, options in config()["features"].items() if "/rust@" in reference
     )
-    cargo = (ROOT / "scpn-fusion-rs" / "crates" / "fusion-types" / "Cargo.toml").read_text(
-        encoding="utf-8"
-    )
-    assert f'rust-version = "{rust["version"]}"' in cargo
+    pin = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]
+    assert rust["version"] == pin["channel"]
+    assert rust["profile"] == pin["profile"]

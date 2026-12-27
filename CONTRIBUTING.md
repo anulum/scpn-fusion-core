@@ -41,7 +41,8 @@ builds and starts it as the hosted check does.
 
 The package works without Rust: the dispatched kernels then use NumPy and SciPy. For
 work on the native kernels install Rust with [rustup](https://rustup.rs/). The crates
-need Rust 1.94 or newer; the hosted checks use the stable release of the day.
+need Rust 1.94 or newer. `rust-toolchain.toml` names the release that builds and checks
+them here and in the hosted jobs; rustup installs it at the first call of Cargo.
 
 ```bash
 cd scpn-fusion-rs

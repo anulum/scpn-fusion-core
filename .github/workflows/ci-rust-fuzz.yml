@@ -46,6 +46,9 @@ jobs:
           }}
         restore-keys: ${{ runner.os }}-cargo-fuzz-
     - name: Install cargo-fuzz
+      env:
+        # Without it Cargo takes the release of rust-toolchain.toml, which this job lacks.
+        RUSTUP_TOOLCHAIN: nightly
       run: |
         if command -v cargo-fuzz >/dev/null 2>&1; then
           cargo fuzz --version

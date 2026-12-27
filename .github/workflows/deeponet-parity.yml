@@ -60,6 +60,8 @@ jobs:
           python -m pip install --require-hashes -r "$profile"
           python -m pip install --no-deps -e .
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: "1.101.0"
       - name: Build and require this checkout's native DeepONet runtime
         run: |
           maturin build --release --locked --manifest-path scpn-fusion-rs/crates/fusion-python/Cargo.toml --out artifacts/native-wheels

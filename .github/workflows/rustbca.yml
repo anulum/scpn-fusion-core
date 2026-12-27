@@ -136,7 +136,8 @@ jobs:
           "$RUNNER_TEMP/rustbca-tools/bin/python" -m tools.build_rustbca_reference \
             "$RUNNER_TEMP/rustbca-source.tar.gz" "$RUNNER_TEMP/rustbca-build" \
             --python "$RUNNER_TEMP/rustbca-runtime/bin/python" \
-            --cargo "$(rustup which cargo)" --rustc "$(rustup which rustc)" \
+            --cargo "$(rustup which --toolchain 1.98.1 cargo)" \
+            --rustc "$(rustup which --toolchain 1.98.1 rustc)" \
             --fetch-dependencies --timeout-seconds 900
           "$RUNNER_TEMP/rustbca-runtime/bin/python" -m pip install --no-index --no-deps \
             "$RUNNER_TEMP"/rustbca-build/*.whl

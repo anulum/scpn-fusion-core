@@ -113,6 +113,42 @@ def test_every_job_starts_with_pinned_egress_hardening(
     assert first["with"]["egress-policy"] in {"audit", "block"}
 
 
+def test_every_job_installs_the_rust_release_that_cargo_takes() -> None:
+    """The checkout names the release; two jobs need another one and say so at each call.
+
+    Cargo follows ``rust-toolchain.toml`` in every directory of the checkout. A job
+    that installs another release would leave it unused and fetch the named one.
+    """
+    pin = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]
+    installed = {
+        (workflow, job): step.get("with", {}).get("toolchain", "stable")
+        for workflow, job, steps in runner_jobs()
+        for step in steps
+        if step.get("uses", "").startswith("dtolnay/rust-toolchain@")
+    }
+    others = {place: name for place, name in installed.items() if name != pin["channel"]}
+    assert len(installed) > len(others)
+    assert others == {
+        ("ci-rust-fuzz.yml", "rust-fuzz"): "nightly",
+        ("rustbca.yml", "reference-runtime"): "1.98.1",
+    }
+    called = {
+        workflow: [
+            line
+            for step in steps
+            for line in str(step.get("run", "")).splitlines()
+            if re.search(r"\bcargo |rustup which", line)
+            and step.get("env", {}).get("RUSTUP_TOOLCHAIN") != others[workflow, job]
+        ]
+        for workflow, job, steps in runner_jobs()
+        if (workflow, job) in others
+    }
+    assert called["ci-rust-fuzz.yml"]
+    assert all("cargo +nightly " in line for line in called["ci-rust-fuzz.yml"])
+    assert called["rustbca.yml"]
+    assert all("rustup which --toolchain 1.98.1 " in line for line in called["rustbca.yml"])
+
+
 def test_osv_scan_covers_every_lock() -> None:
     """The OSV scan names every requirements lock and every lock of another language."""
     runs = scan_runs()

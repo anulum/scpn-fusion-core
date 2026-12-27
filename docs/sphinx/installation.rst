@@ -98,7 +98,8 @@ evidence.
 
 Prerequisites:
 
-- Rust 1.94 or later (``rustup`` recommended)
+- Rust 1.94 or later (``rustup`` recommended; in a checkout it takes the release
+  that ``rust-toolchain.toml`` names)
 - ``maturin`` (``pip install maturin``)
 
 Build steps::

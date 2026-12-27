@@ -9,21 +9,29 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from tools import rust_notices
 
 ROOT = Path(__file__).resolve().parents[1]
+BEHIND_THE_STANDARD_LIBRARY = {"addr2line", "gimli", "hashbrown", "miniz_oxide", "rustc-demangle"}
 with_cargo = pytest.mark.skipif(shutil.which("cargo") is None, reason="needs Cargo")
 
 
-def listed() -> set[tuple[str, str]]:
+def listed(*, standard: bool = False) -> set[tuple[str, str]]:
     """Return the crates that the published document names.
+
+    Parameters
+    ----------
+    standard
+        The crates that the Rust standard library brings instead of the direct ones.
 
     Returns
     -------
@@ -31,7 +39,21 @@ def listed() -> set[tuple[str, str]]:
         Name and version of each crate.
     """
     crates = rust_notices.NOTICES.read_text(encoding="utf-8").split("\n====", 1)[0]
-    return set(re.findall(r"(?m)^([\w-]+) (\d+\.\d+\.\d+\S*): ", crates))
+    part = crates.split("\nStandard library of ")[int(standard)]
+    return set(re.findall(r"(?m)^([\w-]+) (\d+\.\d+\.\d+\S*): ", part))
+
+
+def pinned() -> dict[str, Any]:
+    """Return the compiler that the checkout names.
+
+    Returns
+    -------
+    dict[str, Any]
+        The table ``toolchain`` of ``rust-toolchain.toml``.
+    """
+    table = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]
+    assert isinstance(table, dict)
+    return table
 
 
 def test_every_named_crate_is_the_locked_one() -> None:
@@ -41,6 +63,43 @@ def test_every_named_crate_is_the_locked_one() -> None:
     assert len(listed()) > 50
     assert listed() - locked == set()
     assert {"pyo3", "numpy", "ndarray", "rayon"} <= {name for name, _version in listed()}
+
+
+def test_the_crates_of_the_standard_library_belong_to_the_pinned_compiler() -> None:
+    """A new compiler makes the document stale; every crate comes with its text."""
+    document = rust_notices.NOTICES.read_text(encoding="utf-8")
+    assert f"\nStandard library of rustc {pinned()['channel']}\n" in document
+    names = {name for name, _version in listed(standard=True)}
+    assert names >= BEHIND_THE_STANDARD_LIBRARY
+    owners = ", ".join(re.findall(r"(?m)^Text of: (.+)$", document)).split(", ")
+    crates = listed(standard=True) | listed()
+    assert {f"{name} {version}" for name, version in crates} <= set(owners)
+
+
+def test_the_own_texts_of_the_standard_library_leave_out_vendored_copies(tmp_path: Path) -> None:
+    """Places are named below ``library``; the texts of vendored crates come with those crates."""
+    sources = tmp_path / "lib" / "rustlib" / "src" / "rust" / "library"
+    unicode = tmp_path / "share" / "doc" / "rust" / "licenses" / "Unicode-3.0.txt"
+    texts = {
+        sources / "backtrace" / "LICENSE-MIT": "terms of backtrace\n",
+        sources / "vendor" / "gimli-0.32.3" / "LICENSE-MIT": "terms of gimli\n",
+        unicode: "terms of Unicode  \n",
+    }
+    for path, text in texts.items():
+        path.parent.mkdir(parents=True)
+        path.write_text(text, encoding="utf-8")
+    (sources / "backtrace" / "README.md").write_text("no terms\n", encoding="utf-8")
+    assert rust_notices.sources_below(tmp_path) == sources
+    assert rust_notices.own_texts(sources) == {
+        "Unicode tables": "terms of Unicode",
+        "library/backtrace/LICENSE-MIT": "terms of backtrace",
+    }
+
+
+def test_a_compiler_without_its_sources_stops_the_run(tmp_path: Path) -> None:
+    """The message names the command that installs the missing component."""
+    with pytest.raises(FileNotFoundError, match="rustup component add rust-src"):
+        rust_notices.sources_below(tmp_path)
 
 
 def test_the_native_package_ships_the_document() -> None:
@@ -56,6 +115,8 @@ def test_the_hosted_rust_job_checks_the_document() -> None:
     """The job that has the crates compares the document with them."""
     workflow = (ROOT / ".github/workflows/ci-rust-tests.yml").read_text(encoding="utf-8")
     assert "run: python3 ../tools/rust_notices.py --check" in workflow
+    assert "rust-src" in pinned()["components"]
+    assert f"components: {', '.join(pinned()['components'])}" in workflow
 
 
 def test_the_platforms_are_the_ones_of_the_wheel_workflow() -> None:
@@ -96,6 +157,24 @@ def test_only_linked_crates_count() -> None:
     linked = {item["name"] for item in rust_notices.linked(document, rust_notices.CRATE)}
     assert {"criterion", "proptest", "pyo3-build-config"} <= resolved
     assert not linked & {"criterion", "proptest", "pyo3-build-config", "fusion-core"}
+
+
+@with_cargo
+def test_the_standard_library_links_crates_of_other_authors(tmp_path: Path) -> None:
+    """The sources belong to the pinned compiler, and the features of its build count."""
+    # Outside the checkout rustup would take another compiler.
+    with contextlib.chdir(tmp_path):
+        release, sources = rust_notices.compiler()
+    assert release == f"rustc {pinned()['channel']}"
+    standard = sources / "std"
+    platform = "x86_64-unknown-linux-gnu"
+    with_features = rust_notices.metadata(standard, platform, rust_notices.STANDARD_FEATURES)
+    built = {item["name"] for item in rust_notices.linked(with_features, standard)}
+    bare = rust_notices.linked(rust_notices.metadata(standard, platform), standard)
+    assert built >= BEHIND_THE_STANDARD_LIBRARY
+    assert not {"std", "core", "alloc", "rand"} & built
+    # Backtraces bring the readers of debug information.
+    assert not {"addr2line", "gimli"} & {item["name"] for item in bare}
 
 
 @with_cargo
