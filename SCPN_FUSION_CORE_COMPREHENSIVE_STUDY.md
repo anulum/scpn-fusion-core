@@ -3422,7 +3422,7 @@ where:
 - L_PDE = MSE of the Grad-Shafranov residual: ||Δ*Ψ_NN + μ₀R·J_φ(Ψ_NN)||²
 - L_BC = MSE of the boundary condition violation
 
-Published results (e.g., Mathews et al. 2021, Joung et al. 2024) have demonstrated that PINNs can solve the Grad-Shafranov equation with accuracy comparable to traditional solvers while providing automatic differentiation of the solution with respect to input parameters — valuable for sensitivity analysis and optimisation.
+Published work (Joung et al., *Nucl. Fusion* 60, 016034 (2020), and *Sci. Rep.* 13, 15799 (2023)) trains neural networks to solve the Grad-Shafranov equation from measured magnetic signals. Such networks provide automatic differentiation of the solution with respect to input parameters — valuable for sensitivity analysis and optimisation.
 
 **SCPN-Fusion-Core's Position**: The current codebase does not implement PINNs, but the FNO prototype in `fno.rs` (Section 14.5) represents a related approach. The FNO learns the solution operator in Fourier space, while PINNs enforce the PDE in physical space. Both approaches aim to accelerate equilibrium computation for real-time applications. Adding a PINN mode to the neural equilibrium module would be a natural extension that could leverage the existing training data generation pipeline.
 

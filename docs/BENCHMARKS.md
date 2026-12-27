@@ -2038,7 +2038,7 @@ single-shot values on contemporary hardware (2024–2025 publications).
 - Huysmans, G.T.A. et al. (1991). *Proc. CP90 Conf. Comput. Physics* (HELENA).
 - Romanelli, M. et al. (2014). *Plasma Fusion Res.* 9, 3403023 (JINTRAC).
 - Jenko, F. et al. (2000). *Phys. Plasmas* 7, 1904 (GENE).
-- Belli, E.A. & Candy, J. (2008). *Phys. Plasmas* 15, 092510 (CGYRO).
+- Candy, J., Belli, E.A. & Bravenec, R.V. (2016). *J. Comput. Phys.* 324, 73-93 (CGYRO, doi 10.1016/j.jcp.2016.07.039).
 - Hoppe, M. et al. (2021). *Comput. Phys. Commun.* 268, 108098 (DREAM).
 - van de Plassche, K.L. et al. (2020). *Phys. Plasmas* 27, 022310 (QLKNN).
 

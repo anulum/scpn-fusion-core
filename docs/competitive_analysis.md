@@ -315,7 +315,7 @@ scheduler consumer is added with separate acceptance tests.
 - Citrin, J. et al. (2024). *arXiv:2406.06718* (TORAX).
 - Meneghini, O. et al. (2024). *arXiv:2409.05894* (FUSE).
 - Jenko, F. et al. (2000). *Phys. Plasmas* 7, 1904 (GENE).
-- Belli, E.A. & Candy, J. (2008). *Phys. Plasmas* 15, 092510 (CGYRO).
+- Candy, J., Belli, E.A. & Bravenec, R.V. (2016). *J. Comput. Phys.* 324, 73-93 (CGYRO, doi 10.1016/j.jcp.2016.07.039).
 - Hoppe, M. et al. (2021). *Comput. Phys. Commun.* 268, 108098 (DREAM).
 - van de Plassche, K.L. et al. (2020). *Phys. Plasmas* 27, 022310 (QLKNN).
 - Rothstein, A., Erickson, K., Conlin, R., Bortolon, A., Kolemen, E. (2025). Parallelized real-time physics codes for plasma control on DIII-D. *arXiv:2511.11964*.
