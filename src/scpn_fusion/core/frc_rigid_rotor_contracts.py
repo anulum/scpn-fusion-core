@@ -80,8 +80,9 @@ class FRCEquilibriumState:
     """Radial FRC equilibrium state returned by :func:`solve_frc_equilibrium`.
 
     ``solution_kind`` says how the state was found: ``"closed_form"``, for every
-    backend. It has no default, so the result of an extension that is older than
-    the field cannot pass for a present one. ``converged`` and ``residual`` are deprecated and keep their old
+    backend. It is given by name and has no default, so neither the result of an
+    extension that is older than the field nor a call with the former positional
+    arguments can pass for a present state. Another kind is refused. ``converged`` and ``residual`` are deprecated and keep their old
     values: a closed form has no iteration that could converge, so the first is
     always true, and the second compares the axial field with its own formula.
     Neither says that a state is accurate. Read the named closure diagnostics
@@ -156,7 +157,6 @@ class FRCEquilibriumState:
     force_balance_residual_linf: float
     force_balance_residual_l2: float
     model: str
-    solution_kind: str
     # --- Rotating rigid-rotor (Rostoker & Qerushi 2002) diagnostics ---
     # For ``theta_dot == 0`` these carry the trivial no-rotation values (zeros /
     # the no-rotation model tag) so the accepted contract is byte-unchanged.
@@ -169,6 +169,12 @@ class FRCEquilibriumState:
     rotation_mach_number: float = 0.0
     rotation_pressure_peak_radius_m: float = 0.0
     pressure_clipped_fraction: float = 0.0
+    solution_kind: str = field(kw_only=True)
+
+    def __post_init__(self) -> None:
+        """Refuse a kind of solution that this release does not know."""
+        if self.solution_kind != "closed_form":
+            raise ValueError(f"solution_kind must be 'closed_form', not {self.solution_kind!r}")
 
 
 @dataclass(frozen=True)

@@ -20,6 +20,7 @@ by direct calls so that only the JAX-import-dependent body remains coverage-bloc
 
 from __future__ import annotations
 
+from dataclasses import fields
 from pathlib import Path
 import subprocess
 import sys
@@ -110,9 +111,25 @@ class TestChoiceOfTheSolver:
         """An extension from before the field returns such a result."""
         values = vars(solve_frc_equilibrium(_inputs(), _grid())).copy()
         assert FRCEquilibriumState(**values).solution_kind == "closed_form"
+        with pytest.raises(ValueError, match="solution_kind must be 'closed_form', not 'iterated'"):
+            FRCEquilibriumState(**{**values, "solution_kind": "iterated"})
         del values["solution_kind"]
         with pytest.raises(TypeError, match="solution_kind"):
             FRCEquilibriumState(**values)
+
+    def test_the_former_positional_arguments_are_refused_and_never_shifted(self) -> None:
+        """Every length that the earlier constructor took ends in the same error."""
+        state = solve_frc_equilibrium(_inputs(theta_dot=2.0e5), _grid())
+        names = [one.name for one in fields(FRCEquilibriumState) if not one.kw_only]
+        former = [getattr(state, name) for name in names]
+        required = names.index("theta_dot")
+        former_call = cast(Any, FRCEquilibriumState)  # the old call is wrong by its type as well
+        for length in range(required, len(former) + 1):
+            with pytest.raises(TypeError, match="solution_kind"):
+                former_call(*former[:length])
+            again = FRCEquilibriumState(*former[:length], solution_kind="closed_form")
+            assert again.model == state.model
+            assert again.theta_dot == (state.theta_dot if length > required else 0.0)
 
     def test_an_unknown_solver_is_refused(self) -> None:
         with pytest.raises(ValueError, match="exactly 'numpy' or 'rust'"):
