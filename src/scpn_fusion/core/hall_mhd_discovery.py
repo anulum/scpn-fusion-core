@@ -94,10 +94,16 @@ def create_hall_mhd(
 
 
 def spitzer_resistivity(T_e_eV: float, Z_eff: float = 1.0, ln_lambda: float = 17.0) -> float:
-    """Spitzer resistivity [Ohm*m]. eta = 1.65e-9 * Z_eff * ln_lambda / T_e^1.5."""
+    """Return the parallel Spitzer resistivity in ohm metre.
+
+    Implements ``eta = 1.65e-9 * Z_eff * ln_lambda / T_e[keV]^(3/2)``, the branch
+    of a current along the guide field of the reduced model. The coefficient
+    belongs to a temperature in keV, so the argument in eV is converted first. A
+    temperature that is not positive returns the floor ``1e-4``.
+    """
     if T_e_eV <= 0:
         return 1e-4
-    return float(1.65e-9 * Z_eff * ln_lambda / (T_e_eV**1.5))
+    return float(1.65e-9 * Z_eff * ln_lambda / ((T_e_eV / 1.0e3) ** 1.5))
 
 
 class HallMHD:

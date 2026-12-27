@@ -48,10 +48,18 @@ def test_hall_mhd_tearing_threshold_bounds() -> None:
 
 
 def test_spitzer_resistivity_positive_temperature() -> None:
-    """A positive electron temperature gives a finite positive resistivity."""
-    eta = spitzer_resistivity(100.0, Z_eff=1.5)
-    assert eta > 0.0
-    assert np.isfinite(eta)
+    """The parallel branch is the transverse one of the electron collision time over 1.96.
+
+    The electron collision time of the NRL Plasma Formulary is
+    ``3.44e5 T_e^1.5 / (n lnLambda)`` seconds, with the density in cm^-3; the
+    density cancels in ``m_e / (n e^2 tau_e)``.
+    """
+    transverse = 9.1093837139e-31 * 17.0 / (1.0e6 * 1.602176634e-19**2 * 3.44e5 * 100.0**1.5)
+
+    assert spitzer_resistivity(100.0) == pytest.approx(transverse / 1.96, rel=1.0e-2)
+    assert spitzer_resistivity(100.0, Z_eff=1.5) == pytest.approx(
+        1.5 * spitzer_resistivity(100.0), rel=1.0e-14
+    )
 
 
 def test_parameter_sweep_uses_growth_history_window() -> None:

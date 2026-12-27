@@ -2,7 +2,7 @@
   "claim_boundary": "Local non-isolated axisymmetric Ono Eq. 8 Hall-MHD flux-carrier regression evidence. Full 2D two-fluid Hall-MHD, Gkeyll/BOUT++ parity, and Ono figure reproduction remain blocked.",
   "environment": {
     "isolated": false,
-    "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
     "processor": "x86_64",
     "python": "3.12.3"
   },
@@ -16,7 +16,7 @@
     {
       "case": "python_64_grid_256_steps",
       "external_parity_status": "blocked_missing_public_same_case_reference",
-      "final_energy_proxy_J_m": 590.1829613008822,
+      "final_energy_proxy_J_m": 590.1829736007044,
       "final_time_s": 2.5599999999999857e-06,
       "language": "python",
       "mean_seconds": 0.2539365856,
@@ -28,13 +28,13 @@
         0.230036339,
         0.22801953100000003
       ],
-      "source_residual_linf": 4.368526449849507e-14,
+      "source_residual_linf": 5.3848155001813967e-14,
       "steps": 256
     },
     {
       "case": "python_256_grid_256_steps",
       "external_parity_status": "blocked_missing_public_same_case_reference",
-      "final_energy_proxy_J_m": 589.1624393369948,
+      "final_energy_proxy_J_m": 589.1624516180644,
       "final_time_s": 2.5599999999999857e-06,
       "language": "python",
       "mean_seconds": 0.2532091584,
@@ -46,13 +46,13 @@
         0.25394516,
         0.252505417
       ],
-      "source_residual_linf": 4.019651077545334e-14,
+      "source_residual_linf": 3.8983030560253816e-14,
       "steps": 256
     },
     {
       "case": "python_1024_grid_256_steps",
       "external_parity_status": "blocked_missing_public_same_case_reference",
-      "final_energy_proxy_J_m": 589.1002151081527,
+      "final_energy_proxy_J_m": 589.1002273880791,
       "final_time_s": 2.5599999999999857e-06,
       "language": "python",
       "mean_seconds": 0.3264783122,
@@ -64,7 +64,7 @@
         0.322117558,
         0.324258027
       ],
-      "source_residual_linf": 5.020771723575372e-14,
+      "source_residual_linf": 4.929760674258353e-14,
       "steps": 256
     },
     {
@@ -107,10 +107,23 @@
       "status": "blocked_missing_public_digitised_reference"
     }
   ],
-  "schema": "scpn-fusion-core.hall_mhd_pulsed_benchmark.v1",
+  "schema": "scpn-fusion-core.hall_mhd_pulsed_benchmark.v2",
   "source_checksums": {
-    "benchmarks/bench_hall_mhd_pulsed.py": "7c84649ec3f05585a6df1c664bcd7a861ad49d1aae37eb98c560a241b7962d89",
-    "scpn-fusion-rs/crates/fusion-physics/src/hall_mhd_pulsed.rs": "8ee69354aac9d8a0a0369bb1fdc4b14c5977259d075a3f4f52f00db09f1a3b6a",
-    "src/scpn_fusion/core/hall_mhd_pulsed.py": "52142f4bf33a4080274ebb2deb160e289f986023ac07d7127ca092cc5fda0187"
+    "benchmarks/bench_hall_mhd_pulsed.py": "009c593b25ba63f5decc841003b895a441e0705d05d3fe9063dd08468cf7f933",
+    "scpn-fusion-rs/crates/fusion-physics/src/hall_mhd_pulsed.rs": "fce80089fe9c012bde96f63462481a16dd1d63e1e158a3606f8aa86d13c789b7",
+    "src/scpn_fusion/core/hall_mhd_pulsed.py": "edd7ffcd7ec268f4205bf0076de859867c236f5cff83640d37f233d0b10b181c"
+  },
+  "timing_source": {
+    "environment": {
+      "isolated": false,
+      "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "python": "3.12.3"
+    },
+    "source_checksums": {
+      "benchmarks/bench_hall_mhd_pulsed.py": "7c84649ec3f05585a6df1c664bcd7a861ad49d1aae37eb98c560a241b7962d89",
+      "scpn-fusion-rs/crates/fusion-physics/src/hall_mhd_pulsed.rs": "8ee69354aac9d8a0a0369bb1fdc4b14c5977259d075a3f4f52f00db09f1a3b6a",
+      "src/scpn_fusion/core/hall_mhd_pulsed.py": "52142f4bf33a4080274ebb2deb160e289f986023ac07d7127ca092cc5fda0187"
+    }
   }
 }

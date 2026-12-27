@@ -27,6 +27,7 @@ from numpy.typing import NDArray
 from scipy.integrate import trapezoid
 
 from .frc_rigid_rotor import FRCEquilibriumState, MU_0
+from .pulsed_compression import SPITZER_PERP_COEFFICIENT_OHM_M
 
 FloatArray: TypeAlias = NDArray[np.float64]
 ScalarCallable: TypeAlias = Callable[[float], float]
@@ -77,13 +78,21 @@ def spitzer_resistivity_ohm_m(
     Z_eff: float = 1.0,
     ln_lambda: float = 17.0,
 ) -> FloatArray:
-    """Return NRL-style Spitzer resistivity ``1.65e-9 Z lnLambda / T_e^1.5``."""
+    """Return the transverse Spitzer resistivity in ohm metre.
+
+    Implements ``eta_perp = 1.03e-4 * Z_eff * ln_lambda / T_e[eV]^(3/2)``, the
+    branch of the azimuthal FRC current, which crosses the axial field. The
+    coefficient is the one of :mod:`scpn_fusion.core.pulsed_compression`.
+    """
     temperature = np.asarray(temperature_eV, dtype=np.float64)
     if np.any(~np.isfinite(temperature)) or np.any(temperature <= 0.0):
         raise ValueError("temperature_eV must be positive and finite")
     z_eff = _require_positive("Z_eff", Z_eff)
     coulomb_log = _require_positive("ln_lambda", ln_lambda)
-    return np.asarray(1.65e-9 * z_eff * coulomb_log / np.power(temperature, 1.5), dtype=np.float64)
+    return np.asarray(
+        SPITZER_PERP_COEFFICIENT_OHM_M * z_eff * coulomb_log / np.power(temperature, 1.5),
+        dtype=np.float64,
+    )
 
 
 def faraday_e_theta_from_b_ramp(

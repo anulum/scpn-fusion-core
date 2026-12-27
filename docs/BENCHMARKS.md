@@ -2293,6 +2293,14 @@ faster workstation, so the numbers are not comparable across the two hosts:
 | Rust `rust_256_grid_256_steps` | 256 | 256 | 0.0030914026 |
 | Rust `rust_1024_grid_256_steps` | 1,024 | 256 | 0.0108835315 |
 
+The final states follow from the present source; the times do not. After a change of
+the physics the states are computed again and the times stay, and `timing_source` in
+the report names the host and the source the times were measured with:
+
+```bash
+PYTHONPATH=src python benchmarks/bench_hall_mhd_pulsed.py --states-only
+```
+
 Reproduce locally:
 
 ```bash

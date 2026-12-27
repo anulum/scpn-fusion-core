@@ -7,6 +7,8 @@
 // SCPN Fusion Core — Pulsed Hall-MHD
 //! Axisymmetric Ono Eq. 8 Hall-MHD flux carrier.
 
+use crate::compression::pulsed::SPITZER_PERP_COEFFICIENT_OHM_M;
+
 /// Vacuum permeability in henries per metre.
 pub const MU_0: f64 = 4.0e-7 * std::f64::consts::PI;
 
@@ -91,7 +93,8 @@ fn validate_profile(name: &str, values: &[f64], expected: usize) -> Result<(), S
     Ok(())
 }
 
-/// Compute spitzer resistivity in ohm metres.
+/// Compute the transverse Spitzer resistivity in ohm metres: the coefficient of
+/// the compression module, for a temperature in eV.
 pub fn spitzer_resistivity_ohm_m(
     temperature_ev: f64,
     z_eff: f64,
@@ -100,7 +103,7 @@ pub fn spitzer_resistivity_ohm_m(
     let temperature = require_positive("temperature_eV", temperature_ev)?;
     let z = require_positive("Z_eff", z_eff)?;
     let log = require_positive("ln_lambda", ln_lambda)?;
-    Ok(1.65e-9 * z * log / temperature.powf(1.5))
+    Ok(SPITZER_PERP_COEFFICIENT_OHM_M * z * log / temperature.powf(1.5))
 }
 
 /// Compute faraday e theta from magnetic field ramp.
@@ -305,6 +308,8 @@ mod tests {
         let eta_100 = spitzer_resistivity_ohm_m(100.0, 1.0, 17.0).unwrap();
         let eta_400 = spitzer_resistivity_ohm_m(400.0, 1.0, 17.0).unwrap();
         assert!((eta_400 - eta_100 / 8.0).abs() / eta_400 < 1.0e-14);
+        // 1.03e-4 ohm m * 17 / 100^1.5
+        assert!((eta_100 - 1.751e-6).abs() / 1.751e-6 < 1.0e-12);
     }
 
     #[test]
@@ -349,8 +354,8 @@ mod tests {
         let state =
             initial_hall_mhd_pulsed_state(&case, psi, drive.clone(), current.clone()).unwrap();
         let next = step_hall_mhd_pulsed(&state, &case, drive, current, 1.0e-8).unwrap();
-        let expected =
-            (1.0 - 1.0e-8 * eta(&case).unwrap() * 2.0e5) / (1.0 + 1.0e-8 / case.tau_psi_s);
+        let expected = (1.0 - 1.0e-8 * 1.03e-4 * 17.0 / 5_000.0_f64.powf(1.5) * 2.0e5)
+            / (1.0 + 1.0e-8 / case.tau_psi_s);
         assert!((next.psi[9] - expected).abs() < 1.0e-14);
         assert_eq!(next.hall_drive_l2, 0.0);
     }

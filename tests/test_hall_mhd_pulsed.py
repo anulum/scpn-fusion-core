@@ -7,6 +7,8 @@
 # SCPN Fusion Core — Pulsed Hall-MHD Tests
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 from numpy.typing import NDArray
 import pytest
@@ -24,6 +26,9 @@ from scpn_fusion.core.hall_mhd_pulsed import (
     spitzer_resistivity_ohm_m,
     step_hall_mhd_pulsed,
 )
+from scpn_fusion.core.pulsed_compression import (
+    spitzer_resistivity_ohm_m as compression_resistivity_ohm_m,
+)
 
 
 def _equilibrium() -> FRCEquilibriumState:
@@ -32,7 +37,7 @@ def _equilibrium() -> FRCEquilibriumState:
     b_ext = 5.0
     n0 = b_ext**2 / (2.0 * MU_0) / ((t_i + t_e) * ELEMENTARY_CHARGE_C)
     rho: NDArray[np.float64] = np.linspace(0.0, 0.4, 129, dtype=np.float64)
-    return solve_frc_equilibrium(
+    state: FRCEquilibriumState = solve_frc_equilibrium(
         RigidRotorFRCInputs(
             n0=n0,
             T_i_eV=t_i,
@@ -44,11 +49,12 @@ def _equilibrium() -> FRCEquilibriumState:
         ),
         rho,
     )
+    return state
 
 
-def _config(**kwargs: object) -> HallMHDPulsedConfig:
+def _config(**kwargs: Any) -> HallMHDPulsedConfig:
     eq = _equilibrium()
-    values = {
+    values: dict[str, Any] = {
         "equilibrium": eq,
         "B_ext_t": lambda t: 5.0 + 1.0e5 * t,
         "tau_psi_s": 5.0e-6,
@@ -71,6 +77,37 @@ def test_spitzer_resistivity_temperature_scaling() -> None:
     eta_400 = spitzer_resistivity_ohm_m(400.0)[()]
 
     assert eta_400 == pytest.approx(eta_100 / 8.0, rel=1.0e-14)
+
+
+def test_spitzer_resistivity_follows_from_the_electron_collision_time() -> None:
+    """Compare the magnitude with ``m_e / (n e^2 tau_e)``, not with the function itself.
+
+    The electron collision time of the NRL Plasma Formulary is
+    ``3.44e5 T_e^1.5 / (n lnLambda)`` seconds, with the density in cm^-3.
+    """
+    electron_mass_kg = 9.1093837139e-31
+    elementary_charge_c = 1.602176634e-19
+    density_per_cm3 = 1.0e15
+    temperature_ev = 250.0
+    coulomb_log = 12.0
+    collision_time_s = 3.44e5 * temperature_ev**1.5 / (density_per_cm3 * coulomb_log)
+    expected = electron_mass_kg / (
+        density_per_cm3 * 1.0e6 * elementary_charge_c**2 * collision_time_s
+    )
+
+    eta = float(spitzer_resistivity_ohm_m(temperature_ev, ln_lambda=coulomb_log)[()])
+
+    assert eta == pytest.approx(expected, rel=3.0e-3)
+
+
+def test_both_flux_carriers_use_one_resistivity() -> None:
+    """The Hall carrier and the compression carrier agree for one plasma."""
+    for temperature_ev in (10.0, 250.0, 5_000.0):
+        hall = float(spitzer_resistivity_ohm_m(temperature_ev, Z_eff=1.4, ln_lambda=15.0)[()])
+        compression = float(
+            compression_resistivity_ohm_m(temperature_ev, Z_eff=1.4, ln_lambda=15.0)[()]
+        )
+        assert hall == compression
 
 
 def test_initial_state_reconstructs_axial_field_from_flux() -> None:
@@ -131,7 +168,7 @@ def test_small_hall_limit_recovers_resistive_sink() -> None:
 
     next_state = step_hall_mhd_pulsed(state, config, dt)
 
-    eta = spitzer_resistivity_ohm_m(config.electron_temperature_eV)[()]
+    eta = 1.03e-4 * 17.0 / config.electron_temperature_eV**1.5
     expected = (state.psi - dt * eta * j_value) / (1.0 + dt / config.tau_psi_s)
     np.testing.assert_allclose(next_state.psi, expected, rtol=1.0e-12, atol=1.0e-18)
     assert next_state.hall_drive_l2 == 0.0
