@@ -32,7 +32,7 @@ jobs:
         egress-policy: audit
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Install Rust toolchain
-      uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
       with:
         toolchain: '1.101.0'
     - name: Cache cargo
@@ -44,30 +44,16 @@ jobs:
           scpn-fusion-rs/target
         key: ${{ runner.os }}-tarpaulin-${{ hashFiles('scpn-fusion-rs/Cargo.lock') }}
         restore-keys: ${{ runner.os }}-tarpaulin-
-    - name: Install cargo-binstall
-      uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037
     - name: Install cargo-tarpaulin
-      run: |
-        set -euo pipefail
-        if cargo binstall --no-confirm --force cargo-tarpaulin; then
-          exit 0
-        fi
-        echo "cargo-binstall path failed, retrying locked source build..."
-        for attempt in 1 2 3; do
-          if cargo install cargo-tarpaulin --locked; then
-            exit 0
-          fi
-          echo "cargo install attempt ${attempt}/3 failed."
-          sleep $((attempt * 10))
-        done
-        echo "cargo-tarpaulin install failed after retries."
-        exit 1
+      uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786  # v2.91.11
+      with:
+        tool: cargo-tarpaulin@0.39.0
     - name: Generate coverage
       run: cargo tarpaulin --packages fusion-types fusion-math fusion-core fusion-physics fusion-nuclear
         fusion-engineering fusion-control fusion-diagnostics fusion-ml --run-types Lib --timeout 300 --out
         xml --output-dir coverage
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32  # v7.2.0
       with:
         files: scpn-fusion-rs/coverage/cobertura.xml
         flags: rust
