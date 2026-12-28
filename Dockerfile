@@ -13,7 +13,7 @@ COPY scpn-fusion-rs/ /io/scpn-fusion-rs/
 RUN ["maturin", "build", "--release", "--locked", "--interpreter", "python3.12", \
      "--manifest-path", "/io/scpn-fusion-rs/crates/fusion-python/Cargo.toml", "--out", "/wheels"]
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS runtime
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS runtime
 # INSTALL_DEV=1 installs the tools of the test suite instead of the dashboard;
 # the tests themselves come with the checkout that is mounted at /app.
 ARG INSTALL_DEV=0
