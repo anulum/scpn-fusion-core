@@ -13,7 +13,9 @@
 import os
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, Protocol
 
 # ---------------------------------------------------------------------------
 # Path setup -- ensure ``src/`` is importable so autodoc can resolve modules
@@ -190,7 +192,20 @@ mathjax3_config = {
 # ---------------------------------------------------------------------------
 
 
-def _name_caption_level(app, pagename, templatename, context, doctree):
+class _Application(Protocol):
+    """The part of the Sphinx application that this file uses."""
+
+    def connect(self, event: str, callback: Callable[..., None], priority: int = 500) -> int:
+        """Call the handler at the event, handlers with a lower priority first."""
+
+
+def _name_caption_level(
+    app: _Application,
+    pagename: str,
+    templatename: str,
+    context: dict[str, Any],
+    doctree: object,
+) -> None:
     """Give the captions of the contents the level that their heading role requires."""
     plain = '<p class="caption" role="heading">'
     for part in ("furo_navigation_tree", "body"):
@@ -198,6 +213,6 @@ def _name_caption_level(app, pagename, templatename, context, doctree):
             context[part] = context[part].replace(plain, f'{plain[:-1]} aria-level="2">')
 
 
-def setup(app):
+def setup(app: _Application) -> None:
     """Connect the handler after the one of the theme, which builds the menu."""
     app.connect("html-page-context", _name_caption_level, priority=900)

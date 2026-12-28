@@ -988,6 +988,16 @@ and vacuum numerical gates false, and admits no experimental, collaborator,
 facility, PCS, safety, control, latency, production-physics, held-out, or
 scientific claim.
 
+The two anchors belong to the runtime of that run, bit for bit. FreeGS stops the
+reference equilibrium at a relative change of `1e-3`, so its last digits follow
+the installed builds and the number of BLAS threads. On 28 December 2026
+NumPy 1.26.4, SciPy 1.17.1 and JAX 0.7.1 with twelve threads repeated the forcing
+anchor exactly, on the processor and on the graphics card. With NumPy 2.5.5,
+SciPy 1.18.1 and JAX 0.7.2 the forcing differs by `1.5e-4` and the coil currents
+by `4.4e-4` of their largest value. The diagnostic refuses such a run and writes
+no report. The evidence stays the record of the July run until it is measured
+again with the present locks.
+
 The fixed-physical follow-on is tracked in
 [`ida_coil_vacuum_fixed_physical_response.md`](../validation/reports/ida_coil_vacuum_fixed_physical_response.md)
 under schema `scpn-fusion.ida-coil-vacuum-fixed-physical-response.v1` and

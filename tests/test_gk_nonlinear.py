@@ -15,6 +15,7 @@ import pytest
 
 from scpn_fusion.core.gk_nonlinear import (
     NonlinearGKConfig,
+    NonlinearGKInvariantDiagnostics,
     NonlinearGKSolver,
 )
 from scpn_fusion.core.jax_gk_nonlinear import jax_available
@@ -79,27 +80,27 @@ _CONSERV_CFG = NonlinearGKConfig(
 
 
 class TestConfigState:
-    def test_config_defaults(self):
+    def test_config_defaults(self) -> None:
         cfg = NonlinearGKConfig()
         assert cfg.n_kx == 16
         assert cfg.n_steps == 5000
         assert cfg.dealiasing == "2/3"
 
-    def test_state_shape(self):
+    def test_state_shape(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         assert state.f.shape == (2, 8, 8, 16, 8, 4)
         assert state.phi.shape == (8, 8, 16)
         assert state.time == 0.0
 
-    def test_single_mode_init(self):
+    def test_single_mode_init(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_single_mode(kx_idx=0, ky_idx=1, amplitude=1e-3)
         assert np.max(np.abs(state.f[0, 0, 1])) > 0
         # Other modes should be zero (except at the specified mode)
         assert np.max(np.abs(state.f[0, 2, 3])) == 0.0
 
-    def test_phase_space_contract_declares_5d_storage_units_and_boundaries(self):
+    def test_phase_space_contract_declares_5d_storage_units_and_boundaries(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         contract = solver.phase_space_contract()
 
@@ -120,7 +121,7 @@ class TestConfigState:
         assert contract.boundary_semantics["theta"] == "ballooning-connected periodic"
         assert contract.dealiasing == "2/3"
 
-    def test_validate_state_rejects_non_5d_distribution_shape(self):
+    def test_validate_state_rejects_non_5d_distribution_shape(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         bad = state.__class__(f=state.f[0], phi=state.phi, time=state.time)
@@ -137,18 +138,18 @@ class TestConfigState:
 
 
 class TestFieldSolve:
-    def test_phi_shape(self):
+    def test_phi_shape(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         phi = solver.field_solve(state.f)
         assert phi.shape == (8, 8, 16)
 
-    def test_phi_finite(self):
+    def test_phi_finite(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         assert np.all(np.isfinite(state.phi))
 
-    def test_zero_f_gives_zero_phi(self):
+    def test_zero_f_gives_zero_phi(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         f = np.zeros((2, 8, 8, 16, 8, 4), dtype=complex)
         phi = solver.field_solve(f)
@@ -159,13 +160,13 @@ class TestFieldSolve:
 
 
 class TestExBBracket:
-    def test_bracket_shape(self):
+    def test_bracket_shape(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         bracket = solver.exb_bracket(state.phi, state.f[0])
         assert bracket.shape == state.f[0].shape
 
-    def test_bracket_zero_for_uniform_f(self):
+    def test_bracket_zero_for_uniform_f(self) -> None:
         """Spatially uniform f (only k=0 mode) has zero gradients → bracket = 0."""
         solver = NonlinearGKSolver(_FAST_CFG)
         f_uniform = np.zeros((8, 8, 16, 8, 4), dtype=complex)
@@ -175,7 +176,7 @@ class TestExBBracket:
         # df/dx = df/dy = 0 for uniform f → bracket = 0
         assert np.max(np.abs(bracket)) < 1e-10
 
-    def test_bracket_dealiased(self):
+    def test_bracket_dealiased(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state(amplitude=1e-3)
         bracket = solver.exb_bracket(state.phi, state.f[0])
@@ -186,7 +187,7 @@ class TestExBBracket:
                 for m in range(4):
                     assert np.all(bracket[mask, t, v, m] == 0.0)
 
-    def test_nonlinear_exb_term_is_negative_conservative_bracket(self):
+    def test_nonlinear_exb_term_is_negative_conservative_bracket(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state(amplitude=1e-4, seed=5)
 
@@ -195,6 +196,7 @@ class TestExBBracket:
         assert term.shape == state.f.shape
         np.testing.assert_allclose(term[0], -solver.exb_bracket(state.phi, state.f[0]))
         np.testing.assert_allclose(term[1], 0.0)
+        assert isinstance(diagnostics, NonlinearGKInvariantDiagnostics)
         assert diagnostics.finite
         assert diagnostics.passes
 
@@ -203,16 +205,16 @@ class TestExBBracket:
 
 
 class TestParallelStreaming:
-    def test_streaming_shape(self):
+    def test_streaming_shape(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         stream = solver.parallel_streaming(state.f[0])
         assert stream.shape == state.f[0].shape
 
-    def test_uniform_theta_zero_streaming(self):
+    def test_uniform_theta_zero_streaming(self) -> None:
         """Uniform f(θ) → ∂f/∂θ = 0 → no streaming contribution."""
         solver = NonlinearGKSolver(_FAST_CFG)
-        f_s = np.ones((8, 8, 16, 8, 4), dtype=complex) * 1e-3
+        f_s = np.full((8, 8, 16, 8, 4), 1e-3, dtype=np.complex128)
         stream = solver.parallel_streaming(f_s)
         np.testing.assert_allclose(stream, 0.0, atol=1e-14)
 
@@ -221,14 +223,14 @@ class TestParallelStreaming:
 
 
 class TestEnergyConservation:
-    def test_energy_finite(self):
+    def test_energy_finite(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         E = solver.total_energy(state)
         assert np.isfinite(E)
         assert E > 0
 
-    def test_no_drive_no_dissipation_conserves(self):
+    def test_no_drive_no_dissipation_conserves(self) -> None:
         """Without drive, collisions, or hyperdiffusion, E should not grow."""
         solver = NonlinearGKSolver(_CONSERV_CFG)
         state = solver.init_state(amplitude=1e-6)
@@ -241,7 +243,7 @@ class TestEnergyConservation:
         # Energy should not grow (may decrease slightly due to dealiasing)
         assert E1 < E0 * 10.0  # generous bound — no unbounded growth
 
-    def test_electromagnetic_field_energy_accounts_all_field_components(self):
+    def test_electromagnetic_field_energy_accounts_all_field_components(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -266,7 +268,7 @@ class TestEnergyConservation:
             field_energy.phi + field_energy.A_parallel + field_energy.B_parallel
         )
 
-    def test_maxwell_closure_diagnostics_are_fail_closed_for_full_parity(self):
+    def test_maxwell_closure_diagnostics_are_fail_closed_for_full_parity(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -290,7 +292,7 @@ class TestEnergyConservation:
         assert diagnostics.full_faraday_displacement_current_supported is False
         assert diagnostics.full_vlasov_maxwell_parity_ready is False
 
-    def test_total_energy_includes_particle_and_electromagnetic_field_energy(self):
+    def test_total_energy_includes_particle_and_electromagnetic_field_energy(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -310,7 +312,7 @@ class TestEnergyConservation:
 
         assert solver.total_energy(state) == particle + field.total
 
-    def test_run_exports_particle_and_electromagnetic_energy_histories(self):
+    def test_run_exports_particle_and_electromagnetic_energy_histories(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -353,7 +355,7 @@ class TestEnergyConservation:
             + result.B_parallel_energy_t,
         )
 
-    def test_heat_flux_spectra_close_scalar_fluxes(self):
+    def test_heat_flux_spectra_close_scalar_fluxes(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -384,7 +386,7 @@ class TestEnergyConservation:
         np.testing.assert_allclose(np.sum(result.Q_i_kxky_t, axis=(1, 2)), result.Q_i_t)
         np.testing.assert_allclose(np.sum(result.Q_e_kxky_t, axis=(1, 2)), result.Q_e_t)
 
-    def test_zonal_flow_energy_history_is_saved_and_bounded(self):
+    def test_zonal_flow_energy_history_is_saved_and_bounded(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -413,7 +415,7 @@ class TestEnergyConservation:
         assert np.all(result.zonal_flow_energy_t >= 0.0)
         assert np.all(result.zonal_flow_energy_t <= result.phi_energy_t)
 
-    def test_run_exports_saturation_window_diagnostics(self):
+    def test_run_exports_saturation_window_diagnostics(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -460,7 +462,7 @@ class TestEnergyConservation:
             result.saturated_total_energy, np.mean(result.total_energy_t[late])
         )
 
-    def test_electromagnetic_field_energy_spectra_close_component_energies(self):
+    def test_electromagnetic_field_energy_spectra_close_component_energies(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -518,7 +520,7 @@ class TestEnergyConservation:
             np.mean(result.B_parallel_energy_kxky_t[late], axis=0),
         )
 
-    def test_particle_free_energy_spectra_close_scalar_history(self):
+    def test_particle_free_energy_spectra_close_scalar_history(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -560,7 +562,7 @@ class TestEnergyConservation:
             np.mean(result.particle_free_energy_species_kxky_t[late], axis=0),
         )
 
-    def test_run_exports_phase_space_coordinate_axes_for_spectra(self):
+    def test_run_exports_phase_space_coordinate_axes_for_spectra(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -598,7 +600,7 @@ class TestEnergyConservation:
             result.mu_normalized.size,
         )
 
-    def test_run_exports_json_compatible_reference_artifact(self):
+    def test_run_exports_json_compatible_reference_artifact(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=6,
             n_ky=6,
@@ -621,51 +623,58 @@ class TestEnergyConservation:
         assert artifact["schema"] == "nonlinear-gk-reference-artifact.v1"
         assert artifact["surface"] == "native_nonlinear_gyrokinetics"
         assert artifact["reference_family"] == "GENE/CGYRO/GS2"
-        assert set(artifact["coordinates"]) == {
-            "species_index",
-            "time_s",
-            "kx_rhos",
-            "ky_rhos",
-            "theta_rad",
-            "vpar_vth",
-            "mu_normalized",
-        }
-        assert artifact["coordinate_units"]["theta_rad"] == "rad"
-        assert artifact["coordinate_units"]["vpar_vth"] == "v_th"
-        assert artifact["observable_axes"]["nonlinear_distribution_function"] == [
-            "species_index",
-            "kx_rhos",
-            "ky_rhos",
-            "theta_rad",
-            "vpar_vth",
-            "mu_normalized",
-        ]
-        assert artifact["observable_axes"]["nonlinear_distribution_function_imag"] == [
-            "species_index",
-            "kx_rhos",
-            "ky_rhos",
-            "theta_rad",
-            "vpar_vth",
-            "mu_normalized",
-        ]
-        assert set(artifact["observable_axes"]["ion_heat_flux_spectrum"]) == {
-            "time_s",
-            "kx_rhos",
-            "ky_rhos",
-        }
-        assert artifact["observable_axes"]["saturated_phi_rms"] == ["time_s"]
-        assert artifact["observable_axes"]["electromagnetic_apar_energy"] == [
-            "time_s",
-            "kx_rhos",
-            "ky_rhos",
-        ]
-        assert set(artifact["observable_axes"]["particle_free_energy_spectrum"]) == {
-            "time_s",
-            "species_index",
-            "kx_rhos",
-            "ky_rhos",
-        }
+        coordinates = artifact["coordinates"]
+        coordinate_units = artifact["coordinate_units"]
+        observable_axes = artifact["observable_axes"]
         observables = artifact["observables"]
+        assert isinstance(coordinates, dict)
+        assert isinstance(coordinate_units, dict)
+        assert isinstance(observable_axes, dict)
+        assert isinstance(observables, dict)
+        assert set(coordinates) == {
+            "species_index",
+            "time_s",
+            "kx_rhos",
+            "ky_rhos",
+            "theta_rad",
+            "vpar_vth",
+            "mu_normalized",
+        }
+        assert coordinate_units["theta_rad"] == "rad"
+        assert coordinate_units["vpar_vth"] == "v_th"
+        assert observable_axes["nonlinear_distribution_function"] == [
+            "species_index",
+            "kx_rhos",
+            "ky_rhos",
+            "theta_rad",
+            "vpar_vth",
+            "mu_normalized",
+        ]
+        assert observable_axes["nonlinear_distribution_function_imag"] == [
+            "species_index",
+            "kx_rhos",
+            "ky_rhos",
+            "theta_rad",
+            "vpar_vth",
+            "mu_normalized",
+        ]
+        assert set(observable_axes["ion_heat_flux_spectrum"]) == {
+            "time_s",
+            "kx_rhos",
+            "ky_rhos",
+        }
+        assert observable_axes["saturated_phi_rms"] == ["time_s"]
+        assert observable_axes["electromagnetic_apar_energy"] == [
+            "time_s",
+            "kx_rhos",
+            "ky_rhos",
+        ]
+        assert set(observable_axes["particle_free_energy_spectrum"]) == {
+            "time_s",
+            "species_index",
+            "kx_rhos",
+            "ky_rhos",
+        }
         for required in (
             "nonlinear_distribution_function",
             "nonlinear_distribution_function_imag",
@@ -679,29 +688,29 @@ class TestEnergyConservation:
             assert required in observables
         assert result.final_state is not None
         np.testing.assert_allclose(
-            np.asarray(observables["nonlinear_distribution_function"], dtype=float),
+            np.asarray(observables["nonlinear_distribution_function"], dtype=np.float64),
             np.real(result.final_state.f),
         )
         np.testing.assert_allclose(
-            np.asarray(observables["nonlinear_distribution_function_imag"], dtype=float),
+            np.asarray(observables["nonlinear_distribution_function_imag"], dtype=np.float64),
             np.imag(result.final_state.f),
         )
         np.testing.assert_allclose(
-            np.asarray(observables["ion_heat_flux_spectrum"], dtype=float),
+            np.asarray(observables["ion_heat_flux_spectrum"], dtype=np.float64),
             result.Q_i_kxky_t,
         )
         np.testing.assert_allclose(
-            np.asarray(observables["saturated_phi_rms"], dtype=float),
+            np.asarray(observables["saturated_phi_rms"], dtype=np.float64),
             result.phi_rms_t,
         )
         np.testing.assert_allclose(
-            np.asarray(observables["electromagnetic_apar_energy"], dtype=float),
+            np.asarray(observables["electromagnetic_apar_energy"], dtype=np.float64),
             result.A_parallel_energy_kxky_t,
         )
 
 
 class TestSugamaCollisionProjection:
-    def test_sugama_collision_conserves_discrete_density_momentum_energy(self):
+    def test_sugama_collision_conserves_discrete_density_momentum_energy(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -735,7 +744,7 @@ class TestSugamaCollisionProjection:
 
 
 class TestLinearRecovery:
-    def test_linear_mode_grows(self):
+    def test_linear_mode_grows(self) -> None:
         """With nonlinearity off, a single mode should grow."""
         solver = NonlinearGKSolver(_LINEAR_CFG)
         state = solver.init_single_mode(ky_idx=1, amplitude=1e-8)
@@ -748,7 +757,7 @@ class TestLinearRecovery:
         # In linear regime, phi should evolve (grow or damp)
         assert np.isfinite(phi1)
 
-    def test_phi_rms_finite_throughout(self):
+    def test_phi_rms_finite_throughout(self) -> None:
         solver = NonlinearGKSolver(_LINEAR_CFG)
         result = solver.run(solver.init_single_mode(amplitude=1e-8))
         assert np.all(np.isfinite(result.phi_rms_t))
@@ -758,19 +767,19 @@ class TestLinearRecovery:
 
 
 class TestZonalFlows:
-    def test_zonal_rms_computed(self):
+    def test_zonal_rms_computed(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         zr = solver.zonal_rms(state)
         assert np.isfinite(zr)
 
-    def test_zonal_present_in_nonlinear(self):
+    def test_zonal_present_in_nonlinear(self) -> None:
         """Nonlinear run should generate zonal flows (k_y=0) from noise."""
         solver = NonlinearGKSolver(_FAST_CFG)
         result = solver.run()
         assert result.zonal_rms_t[-1] >= 0
 
-    def test_rosenbluth_hinton_residual_positive(self):
+    def test_rosenbluth_hinton_residual_positive(self) -> None:
         """After zonal flow initialization, residual should be > 0.
 
         Rosenbluth & Hinton 1998: ZF residual = 1/(1 + 1.6q²/√ε).
@@ -808,7 +817,7 @@ class TestZonalFlows:
 
 
 class TestCBCBenchmark:
-    def test_cbc_runs_without_nan(self):
+    def test_cbc_runs_without_nan(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=8,
             n_ky=8,
@@ -833,7 +842,7 @@ class TestCBCBenchmark:
         assert result.converged
         assert np.all(np.isfinite(result.Q_i_t))
 
-    def test_cbc_chi_i_finite(self):
+    def test_cbc_chi_i_finite(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=8,
             n_ky=8,
@@ -853,7 +862,7 @@ class TestCBCBenchmark:
         result = solver.run()
         assert np.isfinite(result.chi_i)
 
-    def test_subcritical_lower_transport(self):
+    def test_subcritical_lower_transport(self) -> None:
         """R/L_Ti=2.0 (subcritical) should produce less transport than R/L_Ti=6.9."""
         cfg_sub = NonlinearGKConfig(
             n_kx=8,
@@ -896,14 +905,14 @@ class TestCBCBenchmark:
 
 
 class TestFluxDiagnostics:
-    def test_flux_computation(self):
+    def test_flux_computation(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         Q_i, Q_e = solver.compute_fluxes(state)
         assert np.isfinite(Q_i)
         assert np.isfinite(Q_e)
 
-    def test_kinetic_electron_flux_uses_electron_distribution(self):
+    def test_kinetic_electron_flux_uses_electron_distribution(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -938,14 +947,14 @@ class TestFluxDiagnostics:
         assert Q_e == expected_e
         assert Q_e != 0.5 * Q_i
 
-    def test_phi_rms_positive(self):
+    def test_phi_rms_positive(self) -> None:
         solver = NonlinearGKSolver(_FAST_CFG)
         state = solver.init_state()
         assert solver.phi_rms(state) > 0
 
 
 class TestElectromagneticDrive:
-    def test_electromagnetic_state_declares_a_parallel_and_b_parallel_fields(self):
+    def test_electromagnetic_state_declares_a_parallel_and_b_parallel_fields(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -966,7 +975,7 @@ class TestElectromagneticDrive:
         assert state.B_par.shape == state.phi.shape
         solver.validate_state(state)
 
-    def test_magnetic_compression_solve_is_finite_and_zero_mean_gauge(self):
+    def test_magnetic_compression_solve_is_finite_and_zero_mean_gauge(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -987,7 +996,7 @@ class TestElectromagneticDrive:
         assert np.all(np.isfinite(b_par))
         np.testing.assert_allclose(b_par[0, 0, :], 0.0, atol=1e-30)
 
-    def test_validate_state_rejects_bad_b_parallel_shape(self):
+    def test_validate_state_rejects_bad_b_parallel_shape(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -1016,7 +1025,7 @@ class TestElectromagneticDrive:
         else:
             raise AssertionError("validate_state must reject malformed B_parallel fields")
 
-    def test_kinetic_electron_drive_uses_effective_potential(self):
+    def test_kinetic_electron_drive_uses_effective_potential(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -1040,7 +1049,7 @@ class TestElectromagneticDrive:
         assert np.max(np.abs(electromagnetic[0] - electrostatic[0])) > 0.0
         assert np.max(np.abs(electromagnetic[1] - electrostatic[1])) > 0.0
 
-    def test_b_parallel_enters_electromagnetic_hamiltonian_drive(self):
+    def test_b_parallel_enters_electromagnetic_hamiltonian_drive(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=4,
             n_ky=4,
@@ -1067,7 +1076,7 @@ class TestElectromagneticDrive:
 
 
 class TestNonlinearInvariantDiagnostics:
-    def test_exb_nonlinearity_preserves_free_energy_contract(self):
+    def test_exb_nonlinearity_preserves_free_energy_contract(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=8,
             n_ky=8,
@@ -1093,7 +1102,7 @@ class TestNonlinearInvariantDiagnostics:
         assert abs(diagnostics.exb_free_energy_production) <= 1e-8
         assert diagnostics.dealiased_high_k_max_abs <= 1e-12
 
-    def test_run_exports_nonlinear_invariant_histories(self):
+    def test_run_exports_nonlinear_invariant_histories(self) -> None:
         cfg = NonlinearGKConfig(
             n_kx=8,
             n_ky=8,
@@ -1142,14 +1151,14 @@ class TestJaxFallback:
         with enable_x64():
             yield
 
-    def test_jax_solver_import(self):
+    def test_jax_solver_import(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver
 
         solver = JaxNonlinearGKSolver(_FAST_CFG)
         # Should work regardless of JAX availability
         assert solver._np_solver is not None
 
-    def test_jax_solver_runs(self):
+    def test_jax_solver_runs(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver
 
         solver = JaxNonlinearGKSolver(_FAST_CFG)
@@ -1159,7 +1168,7 @@ class TestJaxFallback:
         expected_chi_i_gB = result.chi_i / max(_FAST_CFG.R_L_Ti, 0.01)
         assert result.chi_i_gB == expected_chi_i_gB
 
-    def test_jax_run_exports_numpy_parity_histories(self):
+    def test_jax_run_exports_numpy_parity_histories(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver
 
         cfg = NonlinearGKConfig(
@@ -1235,12 +1244,16 @@ class TestJaxFallback:
         np.testing.assert_allclose(result.mu_normalized, solver._np_solver.mu)
         artifact = result.to_reference_artifact()
         assert artifact["schema"] == "nonlinear-gk-reference-artifact.v1"
-        assert artifact["coordinates"]["kx_rhos"] == result.kx_rhos.tolist()
-        assert "ion_heat_flux_spectrum" in artifact["observables"]
-        assert "maxwell_ampere_parallel_residual" in artifact["observables"]
-        assert "maxwell_pressure_balance_residual" in artifact["observables"]
+        coordinates = artifact["coordinates"]
+        observables = artifact["observables"]
+        assert isinstance(coordinates, dict)
+        assert isinstance(observables, dict)
+        assert coordinates["kx_rhos"] == result.kx_rhos.tolist()
+        assert "ion_heat_flux_spectrum" in observables
+        assert "maxwell_ampere_parallel_residual" in observables
+        assert "maxwell_pressure_balance_residual" in observables
 
-    def test_jax_parallel_streaming_matches_numpy_ballooning_connection(self):
+    def test_jax_parallel_streaming_matches_numpy_ballooning_connection(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver, jax_available
 
         assert jax_available()
@@ -1264,12 +1277,12 @@ class TestJaxFallback:
 
         np.testing.assert_allclose(actual, expected, rtol=1e-10, atol=1e-10)
 
-    def test_jax_available_bool(self):
+    def test_jax_available_bool(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import jax_available
 
         assert isinstance(jax_available(), bool)
 
-    def test_jax_sugama_collision_conserves_discrete_moments_or_falls_back(self):
+    def test_jax_sugama_collision_conserves_discrete_moments_or_falls_back(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver, jax_available
 
         cfg = NonlinearGKConfig(
@@ -1302,7 +1315,7 @@ class TestJaxFallback:
         np.testing.assert_allclose(np.sum(collision * vpar * dv, axis=(-2, -1)), 0.0, atol=1e-12)
         np.testing.assert_allclose(np.sum(collision * energy * dv, axis=(-2, -1)), 0.0, atol=1e-12)
 
-    def test_jax_exb_invariant_diagnostics_match_contract_or_fall_back(self):
+    def test_jax_exb_invariant_diagnostics_match_contract_or_fall_back(self) -> None:
         from scpn_fusion.core.jax_gk_nonlinear import JaxNonlinearGKSolver
 
         cfg = NonlinearGKConfig(

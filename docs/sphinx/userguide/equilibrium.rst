@@ -315,16 +315,19 @@ the canonical 12-dimensional equilibrium descriptor:
 The runtime wrapper extracts the same feature order from ``physics``,
 ``target``, ``profiles``, ``equilibrium``, and reactor reference metadata,
 falling back to trained model statistics only for unavailable feature-prior
-terms. The surrogate is trained on SPARC GEQDSK data with profile and shape
-perturbations.
+terms. The surrogate is trained on eight SPARC GEQDSK files with perturbed
+profiles. The boundary shape does not enter the training: :math:`\kappa`,
+:math:`\delta_\text{upper}` and :math:`\delta_\text{lower}` are 1.7, 0.3 and 0.3
+in every sample, so pass these constants to ``predict``.
 Inference time is approximately 5 microseconds per point (Rust backend,
 synthetic weights).
 
 .. warning::
 
-   No pre-trained neural weights are shipped with the package.  Users
-   must train the surrogate on their own simulation data using the
-   provided ``train_on_sparc()`` convenience function.
+   The package ships the SPARC weights ``neural_equilibrium_sparc.npz`` and
+   the synthetic ITER weights ``neural_equilibrium_iter_v1.npz``.  They hold
+   near their training cases only.  Train the surrogate on your own
+   simulation data for any other machine; ``train_on_sparc()`` shows how.
 
 Force Balance and 3D Geometry
 ------------------------------

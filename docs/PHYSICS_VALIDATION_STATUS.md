@@ -195,22 +195,30 @@ Output: 129x129 poloidal flux psi(R,Z) grid.
 
 ### Training Data
 
-- 3 SPARC GEQDSK files (lmode_hv, lmode_vh, lmode_vv).
-- 25 perturbations per file = 78 effective samples.
-- Split: 54 train / 12 val / 12 test.
-- Training time: 3.1 seconds on CPU.
+- The 8 SPARC files under `validation/reference_data/sparc`: three `.geqdsk`
+  and five `.eqdsk` files, brought to one 129x129 grid.
+- 25 perturbed profiles per file.
+- The shape of the boundary does not enter the training. `kappa`, `delta_upper`
+  and `delta_lower` are the constants 1.7, 0.3 and 0.3 in every sample, while the
+  boundaries of the files give 1.08 to 1.95, -0.06 to 0.34 and -0.06 to 0.55.
+  The weights carry no information about these inputs, so pass the constants to
+  `predict`.
 
 ### Current Accuracy
 
+Measured on 28 December 2026 with `validation/benchmark_sparc_geqdsk_rmse.py`, on
+the unperturbed files of the training. No independent file is held out.
+
 | Metric | Value |
 | -------- | ------- |
-| Test NRMSE (best) | 3.1e-5 |
-| Test NRMSE (worst) | 1.03e-4 |
+| NRMSE (best, `lmode_vv`) | 4.9e-4 |
+| NRMSE (worst, `sparc_1300`) | 1.6e-2 |
 | Gate threshold | 0.05 (5%) |
-| All cases | PASS (6/6) |
-| Explained variance | 100% (20 PCA components) |
-| Inference latency | 0.28 ms mean, 0.54 ms P95 |
-| Speedup vs FusionKernel | ~1000x |
+| SPARC cases | PASS (8/8) |
+| With the shapes of the files as input, worst NRMSE | 2.9e-2 |
+
+The table held 3.1e-5 to 1.03e-4 until that day. Those numbers belong to earlier
+weights from three files, which the weights of 9 March 2026 replaced.
 
 ### SOR Solver Fix (This Session)
 
@@ -223,7 +231,7 @@ reference data GS residuals (2.5-65.7), not solver error.
 
 ### Weight File
 
-`weights/neural_equilibrium_sparc.npz` (2.8 MB, 2026-02-16).
+`weights/neural_equilibrium_sparc.npz` (2.9 MB, 2026-03-09).
 Format: `np.savez(allow_pickle=False)` with PCA + MLP weights.
 Does NOT depend on UPDE Kuramoto coupling (unaffected by prior bug fixes).
 
@@ -235,8 +243,9 @@ standard artifact from the still-open high-fidelity GPU retraining campaign.
 
 ### Known Gaps
 
-1. Only 3 GEQDSK files — 78 samples is very small.
-2. All training data is SPARC L-mode — no H-mode, no other machines.
+1. Only 8 files, without an independent test case.
+2. All training data is SPARC — no other machine. Elongation and triangularity
+   are not learned.
 3. No uncertainty quantification (point estimates only).
 4. GS residual loss is approximate penalty, not exact autodiff.
 5. Fixed 129x129 grid resolution.
@@ -274,7 +283,7 @@ standard artifact from the still-open high-fidelity GPU retraining campaign.
 | Neural Transport (QLKNN) | `tools/train_neural_transport_qlknn.py` | JAX | Zenodo QLKNN-10D (500K-sample subset drawn here) | 1-2 h | Production |
 | FNO Spatial | `tools/train_fno_qlknn_spatial.py` | JAX | QLKNN oracle (200 equilibria) | 30-60 min | Production |
 | GS-Transport Surrogate | `src/.../gs_transport_surrogate_training.py` | NumPy | TransportSolver (5K samples) | 10-30 min | Production |
-| Neural Equilibrium | `src/.../neural_equilibrium_training.py` | NumPy | SPARC GEQDSK (78 samples) | 5-15 min | Production |
+| Neural Equilibrium | `src/.../neural_equilibrium_training.py` | NumPy | SPARC GEQDSK (8 files) | 5-15 min | Production |
 | Multi-Regime FNO | `src/.../fno_training_multi_regime.py` | NumPy | Synthetic H-W | 30-90 min | Research-only |
 | Advanced FNO (velocity) | `src/.../fno_jax_training.py` | JAX | GENE data (not available) | TBD | Scaffold only |
 
@@ -331,7 +340,7 @@ Runbook: local-only retraining operations log and `validation/task2_pretrained_s
 | -------- | ------ | ---------- | ------------------------------- |
 | `mlp_itpa` | 2026-02-16 | RMSE 13.5% | No (ITPA scaling fit) |
 | `fno_eurofusion_jet` | 2026-02-16 | rel_L2=0.79 | No (retired, non-default) |
-| `neural_equilibrium_sparc` | 2026-02-16 | NRMSE <1e-4 | No (GS-only, no UPDE) |
+| `neural_equilibrium_sparc` | 2026-03-09 | NRMSE ≤1.6e-2 on its training files | No (GS-only, no UPDE) |
 
 All weights generated before the 2026-02-21 physics hardening pass, but none depend
 on the corrected subsystems (Kuramoto coupling, MRE disruption, Bosch-Hale reactivity).
@@ -342,7 +351,7 @@ gyrokinetic data or remove).
 
 1. **Neural Transport (QLKNN)** — most useful, cleanest pipeline, public data.
 2. **FNO Spatial** — quick win, JAX-accelerated, improves turbulence modelling.
-3. **Neural Equilibrium** — needs more GEQDSK files first (3 files insufficient).
+3. **Neural Equilibrium** — needs more GEQDSK files first (8 files insufficient).
 4. **Multi-Regime FNO** — research-only, synthetic data only.
 
 ---
@@ -355,7 +364,7 @@ Source: `validation/reference_data/provenance_manifest.json` (v2, 2026-03-05).
 
 | Dataset | Files | Source |
 | --------- | ------- | -------- |
-| SPARC equilibria | 8 EQDSK + 3 lmode GEQDSK | CFS/MIT public design data |
+| SPARC equilibria | 5 EQDSK + 3 lmode GEQDSK | CFS/MIT public design data |
 | SPARC POPCON | 1 CSV | Published design tables |
 | SPARC device description | 1 JSON | Public design parameters |
 | H-mode confinement | 53 shots, 1 CSV | Curated rows, each citing its own paper; not drawn from the ITPA database |
@@ -377,7 +386,7 @@ Source: `validation/reference_data/provenance_manifest.json` (v2, 2026-03-05).
 | Model | Trains On | Real? |
 | ------- | ----------- | ------- |
 | Neural Transport (QLKNN) | Zenodo QLKNN-10D (500K-sample subset drawn here) | **Yes** (quasilinear gyrokinetic) |
-| Neural Equilibrium | 3 SPARC lmode GEQDSK | **Yes** (real CFS/MIT) |
+| Neural Equilibrium | 8 SPARC GEQDSK/EQDSK | **Yes** (real CFS/MIT) |
 | MLP ITPA | 53-row curated H-mode CSV | **Partly** (measured rows plus ITER, ARC and SPARC design points) |
 | FNO turbulence | Synthetic Hasegawa-Wakatani | **No** (retired, non-default) |
 | GS-Transport surrogate | TransportSolver oracle | **No** (synthetic) |

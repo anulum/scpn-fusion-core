@@ -25,7 +25,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from numpy.typing import NDArray
 
+from scpn_fusion.core.eqdsk import GEqdsk
 from scpn_fusion.core.neural_equilibrium import (
     MinimalPCA,
     NeuralEqConfig,
@@ -36,6 +38,32 @@ from scpn_fusion.core.neural_equilibrium import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SPARC_DIR = ROOT / "validation" / "reference_data" / "sparc"
+_TrainedModel = tuple[NeuralEquilibriumAccelerator, TrainingResult, Path]
+
+
+def _unperturbed_features(eq: GEqdsk) -> NDArray[np.float64]:
+    """Return the twelve inputs that the training gives an unperturbed file.
+
+    Elongation and both triangularities are the constants of the training.
+    """
+    q95 = eq.qpsi[min(int(0.95 * len(eq.qpsi)), len(eq.qpsi) - 1)] if len(eq.qpsi) else 3.0
+    return np.array(
+        [
+            eq.current / 1e6,
+            eq.bcentr,
+            eq.rmaxis,
+            eq.zmaxis,
+            1.0,
+            1.0,
+            eq.simag,
+            eq.sibry,
+            1.7,
+            0.3,
+            0.3,
+            q95,
+        ],
+        dtype=np.float64,
+    )
 
 
 # ── Unit tests: MinimalPCA ────────────────────────────────────────────
@@ -44,24 +72,24 @@ SPARC_DIR = ROOT / "validation" / "reference_data" / "sparc"
 class TestMinimalPCA:
     """Verify the pure-NumPy PCA implementation."""
 
-    def test_transform_before_fit_raises(self):
+    def test_transform_before_fit_raises(self) -> None:
         pca = MinimalPCA(n_components=3)
         with pytest.raises(RuntimeError, match="not fitted"):
             pca.transform(np.zeros((2, 5)))
 
-    def test_inverse_transform_before_fit_raises(self):
+    def test_inverse_transform_before_fit_raises(self) -> None:
         pca = MinimalPCA(n_components=3)
         with pytest.raises(RuntimeError, match="not fitted"):
             pca.inverse_transform(np.zeros((2, 3)))
 
-    def test_fit_transform_shape(self):
+    def test_fit_transform_shape(self) -> None:
         rng = np.random.default_rng(1)
         X = rng.standard_normal((50, 100))
         pca = MinimalPCA(n_components=5)
         Z = pca.fit_transform(X)
         assert Z.shape == (50, 5)
 
-    def test_inverse_recovers_with_all_components(self):
+    def test_inverse_recovers_with_all_components(self) -> None:
         rng = np.random.default_rng(2)
         X = rng.standard_normal((30, 20))
         pca = MinimalPCA(n_components=20)
@@ -69,25 +97,28 @@ class TestMinimalPCA:
         X_rec = pca.inverse_transform(Z)
         np.testing.assert_allclose(X_rec, X, atol=1e-10)
 
-    def test_explained_variance_sums_to_one_full(self):
+    def test_explained_variance_sums_to_one_full(self) -> None:
         rng = np.random.default_rng(3)
         X = rng.standard_normal((50, 10))
         pca = MinimalPCA(n_components=10)
         pca.fit(X)
+        assert pca.explained_variance_ratio_ is not None
         assert abs(pca.explained_variance_ratio_.sum() - 1.0) < 1e-10
 
-    def test_partial_components_lower_variance(self):
+    def test_partial_components_lower_variance(self) -> None:
         rng = np.random.default_rng(4)
         X = rng.standard_normal((60, 30))
         pca = MinimalPCA(n_components=5)
         pca.fit(X)
+        assert pca.explained_variance_ratio_ is not None
         assert pca.explained_variance_ratio_.sum() < 1.0
 
-    def test_components_orthonormal(self):
+    def test_components_orthonormal(self) -> None:
         rng = np.random.default_rng(5)
         X = rng.standard_normal((40, 20))
         pca = MinimalPCA(n_components=10)
         pca.fit(X)
+        assert pca.components_ is not None
         # V^T V should be identity
         VTV = pca.components_ @ pca.components_.T
         np.testing.assert_allclose(VTV, np.eye(10), atol=1e-10)
@@ -99,31 +130,31 @@ class TestMinimalPCA:
 class TestSimpleMLP:
     """Verify the pure-NumPy MLP implementation."""
 
-    def test_forward_shape(self):
+    def test_forward_shape(self) -> None:
         mlp = SimpleMLP([8, 64, 32, 20], seed=0)
         x = np.random.default_rng(0).standard_normal((5, 8))
         y = mlp.forward(x)
         assert y.shape == (5, 20)
 
-    def test_single_sample(self):
+    def test_single_sample(self) -> None:
         mlp = SimpleMLP([4, 16, 8], seed=1)
         x = np.array([[1.0, 2.0, 3.0, 4.0]])
         y = mlp.forward(x)
         assert y.shape == (1, 8)
         assert np.all(np.isfinite(y))
 
-    def test_predict_equals_forward(self):
+    def test_predict_equals_forward(self) -> None:
         mlp = SimpleMLP([3, 10, 5], seed=2)
         x = np.random.default_rng(2).standard_normal((7, 3))
         np.testing.assert_array_equal(mlp.predict(x), mlp.forward(x))
 
-    def test_different_seeds_different_outputs(self):
+    def test_different_seeds_different_outputs(self) -> None:
         x = np.ones((1, 4))
         y1 = SimpleMLP([4, 8], seed=10).forward(x)
         y2 = SimpleMLP([4, 8], seed=20).forward(x)
         assert not np.allclose(y1, y2)
 
-    def test_relu_kills_negatives(self):
+    def test_relu_kills_negatives(self) -> None:
         """Hidden layers use ReLU — negative pre-activations → zero."""
         mlp = SimpleMLP([2, 4, 1], seed=3)
         # Force first layer weights very negative
@@ -141,12 +172,12 @@ class TestSimpleMLP:
 class TestAcceleratorUnit:
     """Unit tests that don't require SPARC data."""
 
-    def test_predict_before_train_raises(self):
+    def test_predict_before_train_raises(self) -> None:
         accel = NeuralEquilibriumAccelerator()
         with pytest.raises(RuntimeError, match="not trained"):
             accel.predict(np.zeros(12))
 
-    def test_predict_rejects_feature_width_mismatch(self):
+    def test_predict_rejects_feature_width_mismatch(self) -> None:
         cfg = NeuralEqConfig(
             n_components=3,
             hidden_sizes=(8,),
@@ -167,7 +198,7 @@ class TestAcceleratorUnit:
         with pytest.raises(ValueError, match="Expected 12 neural-equilibrium features"):
             accel.predict(rng.standard_normal(8))
 
-    def test_save_load_round_trip(self, tmp_path):
+    def test_save_load_round_trip(self, tmp_path: Path) -> None:
         """Train on synthetic data, save, load, verify predictions match."""
         cfg = NeuralEqConfig(
             n_components=3,
@@ -217,7 +248,7 @@ class TestAcceleratorUnit:
         np.testing.assert_array_equal(accel2._latent_mean, accel._latent_mean)
         np.testing.assert_array_equal(accel2._latent_std, accel._latent_std)
 
-    def test_batch_predict_shape(self):
+    def test_batch_predict_shape(self) -> None:
         """Batch prediction should return (batch, nh, nw)."""
         cfg = NeuralEqConfig(
             n_components=3,
@@ -241,7 +272,7 @@ class TestAcceleratorUnit:
         preds = accel.predict(batch_feats)
         assert preds.shape == (5, 10, 10)
 
-    def test_config_defaults(self):
+    def test_config_defaults(self) -> None:
         cfg = NeuralEqConfig()
         assert cfg.n_components == 20
         assert cfg.hidden_sizes == (128, 64, 32)
@@ -249,7 +280,7 @@ class TestAcceleratorUnit:
         assert cfg.grid_shape == (129, 129)
         assert cfg.lambda_gs == 0.1
 
-    def test_training_result_new_fields(self):
+    def test_training_result_new_fields(self) -> None:
         """TrainingResult has val_loss, test_mse, test_max_error with nan defaults."""
         result = TrainingResult(
             n_samples=100,
@@ -263,7 +294,7 @@ class TestAcceleratorUnit:
         assert np.isnan(result.test_mse)
         assert np.isnan(result.test_max_error)
 
-    def test_gs_residual_loss_smooth_field(self):
+    def test_gs_residual_loss_smooth_field(self) -> None:
         """GS residual should be small for a smooth quadratic field."""
         accel = NeuralEquilibriumAccelerator()
         # Smooth quadratic psi: Laplacian is constant → low residual
@@ -274,20 +305,20 @@ class TestAcceleratorUnit:
         assert res > 0  # Not zero because Laplacian of r^2+z^2 = 4 everywhere
         assert np.isfinite(res)
 
-    def test_gs_residual_loss_zero_field(self):
+    def test_gs_residual_loss_zero_field(self) -> None:
         """GS residual should be zero for a zero field."""
         accel = NeuralEquilibriumAccelerator()
         psi = np.zeros(10 * 10)
         res = accel._gs_residual_loss(psi, (10, 10))
         assert res == 0.0
 
-    def test_evaluate_surrogate_before_train_raises(self):
+    def test_evaluate_surrogate_before_train_raises(self) -> None:
         """evaluate_surrogate should raise if not trained."""
         accel = NeuralEquilibriumAccelerator()
         with pytest.raises(RuntimeError, match="Not trained"):
             accel.evaluate_surrogate(np.zeros((5, 4)), np.zeros((5, 100)))
 
-    def test_evaluate_surrogate_returns_metrics(self):
+    def test_evaluate_surrogate_returns_metrics(self) -> None:
         """evaluate_surrogate should return dict with mse, max_error, gs_residual."""
         cfg = NeuralEqConfig(
             n_components=3,
@@ -330,7 +361,7 @@ sparc_available = SPARC_DIR.exists() and (
 class TestFeaturesAndPsiFromEq:
     """Direct-call coverage of the extracted GEQDSK feature/interpolation helper."""
 
-    def test_no_interpolation_when_target_grid_matches(self):
+    def test_no_interpolation_when_target_grid_matches(self) -> None:
         from scpn_fusion.core.eqdsk import read_geqdsk
 
         eq = read_geqdsk(next(SPARC_DIR.glob("*.geqdsk")))
@@ -342,7 +373,7 @@ class TestFeaturesAndPsiFromEq:
         assert psi.shape == (eq.nh, eq.nw)
         assert np.array_equal(psi, eq.psirz)
 
-    def test_interpolates_to_smaller_target_grid(self):
+    def test_interpolates_to_smaller_target_grid(self) -> None:
         from scpn_fusion.core.eqdsk import read_geqdsk
 
         eq = read_geqdsk(next(SPARC_DIR.glob("*.geqdsk")))
@@ -361,7 +392,7 @@ class TestSPARCTraining:
 
     @pytest.fixture(scope="class")
     @staticmethod
-    def trained_model(tmp_path_factory: pytest.TempPathFactory):
+    def trained_model(tmp_path_factory: pytest.TempPathFactory) -> _TrainedModel:
         """Train once and share across tests in this class."""
         tmp = tmp_path_factory.mktemp("neq")
         files = sorted(SPARC_DIR.glob("*.geqdsk")) + sorted(SPARC_DIR.glob("*.eqdsk"))
@@ -376,7 +407,7 @@ class TestSPARCTraining:
         accel.save_weights(weight_path)
         return accel, result, weight_path
 
-    def test_training_returns_valid_result(self, trained_model):
+    def test_training_returns_valid_result(self, trained_model: _TrainedModel) -> None:
         _, result, _ = trained_model
         assert result.n_samples > 0
         assert result.explained_variance > 0.5  # PCA should retain > 50%
@@ -390,102 +421,33 @@ class TestSPARCTraining:
         assert result.test_mse >= 0
         assert result.test_max_error >= 0
 
-    def test_predict_shape_matches_grid(self, trained_model):
+    def test_predict_shape_matches_grid(self, trained_model: _TrainedModel) -> None:
         accel, _, _ = trained_model
         from scpn_fusion.core.eqdsk import read_geqdsk
 
         eq = read_geqdsk(next(SPARC_DIR.glob("*.geqdsk")))
-        kappa_t = 1.7
-        q95_t = 3.0
-        if hasattr(eq, "rbbbs") and eq.rbbbs is not None and len(eq.rbbbs) > 3:
-            r_span = eq.rbbbs.max() - eq.rbbbs.min()
-            kappa_t = (eq.zbbbs.max() - eq.zbbbs.min()) / max(r_span, 0.01)
-        if hasattr(eq, "qpsi") and eq.qpsi is not None and len(eq.qpsi) > 0:
-            idx_95 = int(0.95 * len(eq.qpsi))
-            q95_t = eq.qpsi[min(idx_95, len(eq.qpsi) - 1)]
-        features = np.array(
-            [
-                eq.current / 1e6,
-                eq.bcentr,
-                eq.rmaxis,
-                eq.zmaxis,
-                1.0,
-                1.0,
-                eq.simag,
-                eq.sibry,
-                kappa_t,
-                0.3,
-                0.3,
-                q95_t,
-            ]
-        )
+        features = _unperturbed_features(eq)
         psi = accel.predict(features)
         assert psi.ndim == 2
         # Grid shape should match what was trained on
         assert psi.shape == accel.cfg.grid_shape
 
-    def test_self_prediction_finite(self, trained_model):
+    def test_self_prediction_finite(self, trained_model: _TrainedModel) -> None:
         """Predicting on the same features used for training should be finite."""
         accel, _, _ = trained_model
         from scpn_fusion.core.eqdsk import read_geqdsk
 
         eq = read_geqdsk(next(SPARC_DIR.glob("*.geqdsk")))
-        kappa_t = 1.7
-        q95_t = 3.0
-        if hasattr(eq, "rbbbs") and eq.rbbbs is not None and len(eq.rbbbs) > 3:
-            r_span = eq.rbbbs.max() - eq.rbbbs.min()
-            kappa_t = (eq.zbbbs.max() - eq.zbbbs.min()) / max(r_span, 0.01)
-        if hasattr(eq, "qpsi") and eq.qpsi is not None and len(eq.qpsi) > 0:
-            idx_95 = int(0.95 * len(eq.qpsi))
-            q95_t = eq.qpsi[min(idx_95, len(eq.qpsi) - 1)]
-        features = np.array(
-            [
-                eq.current / 1e6,
-                eq.bcentr,
-                eq.rmaxis,
-                eq.zmaxis,
-                1.0,
-                1.0,
-                eq.simag,
-                eq.sibry,
-                kappa_t,
-                0.3,
-                0.3,
-                q95_t,
-            ]
-        )
+        features = _unperturbed_features(eq)
         psi = accel.predict(features)
         assert np.all(np.isfinite(psi))
 
-    def test_save_load_preserves_prediction(self, trained_model):
+    def test_save_load_preserves_prediction(self, trained_model: _TrainedModel) -> None:
         accel, _, weight_path = trained_model
         from scpn_fusion.core.eqdsk import read_geqdsk
 
         eq = read_geqdsk(next(SPARC_DIR.glob("*.geqdsk")))
-        kappa_t = 1.7
-        q95_t = 3.0
-        if hasattr(eq, "rbbbs") and eq.rbbbs is not None and len(eq.rbbbs) > 3:
-            r_span = eq.rbbbs.max() - eq.rbbbs.min()
-            kappa_t = (eq.zbbbs.max() - eq.zbbbs.min()) / max(r_span, 0.01)
-        if hasattr(eq, "qpsi") and eq.qpsi is not None and len(eq.qpsi) > 0:
-            idx_95 = int(0.95 * len(eq.qpsi))
-            q95_t = eq.qpsi[min(idx_95, len(eq.qpsi) - 1)]
-        features = np.array(
-            [
-                eq.current / 1e6,
-                eq.bcentr,
-                eq.rmaxis,
-                eq.zmaxis,
-                1.0,
-                1.0,
-                eq.simag,
-                eq.sibry,
-                kappa_t,
-                0.3,
-                0.3,
-                q95_t,
-            ]
-        )
+        features = _unperturbed_features(eq)
 
         pred_before = accel.predict(features).copy()
 
@@ -495,7 +457,7 @@ class TestSPARCTraining:
 
         np.testing.assert_allclose(pred_after, pred_before, atol=1e-12)
 
-    def test_benchmark_timing(self, trained_model):
+    def test_benchmark_timing(self, trained_model: _TrainedModel) -> None:
         accel, _, _ = trained_model
         features = np.zeros(accel.cfg.n_input_features)
         bench = accel.benchmark(features, n_runs=10)
