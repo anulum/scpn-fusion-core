@@ -50,6 +50,8 @@ DEFAULT_JSON_OUTPUT = Path("docs/_generated/capability_manifest.json")
 DEFAULT_MARKDOWN_OUTPUT = Path("docs/_generated/capability_snapshot.md")
 DEFAULT_CONFIG = Path("tools/capability_manifest.toml")
 DEFAULT_SCHEMA_PATH = Path("schemas/capability_manifest.schema.json")
+# A git that has not answered by then hangs. The tool stops: an answer from another source would differ.
+GIT_LIMIT_SECONDS = 600
 DEFAULT_README = Path("README.md")
 DEFAULT_PROJECT_OVERVIEW = Path("docs/PROJECT_OVERVIEW.md")
 DEFAULT_MARKER_START = "<!-- capability-snapshot:start -->"
@@ -578,9 +580,9 @@ def _committed_repo_files(repo: Path) -> frozenset[str] | None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=10,
+            timeout=GIT_LIMIT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     if top_level.returncode != 0 or Path(top_level.stdout.strip()).resolve() != repo.resolve():
         return None
@@ -592,9 +594,9 @@ def _committed_repo_files(repo: Path) -> frozenset[str] | None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=10,
+            timeout=GIT_LIMIT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     if committed.returncode != 0:
         return None

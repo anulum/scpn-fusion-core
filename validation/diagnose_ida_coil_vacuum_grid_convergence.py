@@ -166,7 +166,7 @@ def _repository_artifact() -> dict[str, Any]:
             check=True,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=600,
         )
         status_result = subprocess.run(
             ["git", "status", "--porcelain"],
@@ -174,7 +174,7 @@ def _repository_artifact() -> dict[str, Any]:
             check=True,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=600,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeError("canonical repository provenance is not inspectable") from exc

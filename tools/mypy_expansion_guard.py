@@ -35,6 +35,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASELINE = REPO_ROOT / "tools" / "mypy_expansion_baseline.json"
 DEFAULT_PYPROJECT = REPO_ROOT / "pyproject.toml"
 DEFAULT_SUMMARY = REPO_ROOT / "artifacts" / "mypy_expansion_guard_summary.json"
+# A git that has not answered by then hangs. The tool stops: an answer from another source would differ.
+GIT_LIMIT_SECONDS = 600
 
 
 def _resolve(path_value: str) -> Path:
@@ -133,9 +135,9 @@ def _committed_repo_files(repo_root: Path) -> frozenset[str] | None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=10,
+            timeout=GIT_LIMIT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     if top_level.returncode != 0 or Path(top_level.stdout.strip()).resolve() != repo_root.resolve():
         return None
@@ -146,9 +148,9 @@ def _committed_repo_files(repo_root: Path) -> frozenset[str] | None:
             capture_output=True,
             check=False,
             text=True,
-            timeout=10,
+            timeout=GIT_LIMIT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     if committed.returncode != 0:
         return None

@@ -448,6 +448,7 @@ def test_write_report_validates_before_creating_files(tmp_path: Path) -> None:
 @pytest.mark.experimental
 @pytest.mark.external_reference
 @pytest.mark.dedicated_hardware
+@pytest.mark.usefixtures("float64_jax")
 def test_real_four_grid_cli_writes_and_validates_evidence(tmp_path: Path) -> None:
     """The real CLI must execute all grids and write a self-validating evidence pair."""
     json_path = tmp_path / "ida_coil_vacuum_grid_convergence.json"
