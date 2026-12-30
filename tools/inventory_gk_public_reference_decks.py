@@ -22,6 +22,7 @@ import json
 import re
 import shutil
 import subprocess  # nosec B404
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -249,7 +250,23 @@ def _public_output_candidate_matrix(
 
 
 def build_gk_public_deck_inventory(*, write: bool = True) -> dict[str, Any]:
-    """Build and optionally write the GK public deck inventory report."""
+    """Build and optionally write the GK public deck inventory report.
+
+    Parameters
+    ----------
+    write
+        Replace the committed artefact and reports with this result.
+
+    Returns
+    -------
+    dict[str, Any]
+        The report.
+
+    Raises
+    ------
+    FileNotFoundError
+        ``write`` was asked without any public source; the committed files stay.
+    """
     gs2_commit = _git_commit(GS2_REPO) if GS2_REPO.exists() else None
     gacode_commit = _git_commit(GACODE_REPO) if GACODE_REPO.exists() else None
 
@@ -278,6 +295,10 @@ def build_gk_public_deck_inventory(*, write: bool = True) -> dict[str, Any]:
         if path.exists():
             web_sources.append(_web_record(path, solver))
 
+    if write and not (decks or outputs or web_sources):
+        raise FileNotFoundError(
+            f"no public source below {_rel(WEB_DIR.parent)}; the committed inventory stays"
+        )
     finite_outputs = all(item["finite_numeric_payload"] for item in outputs) if outputs else False
     output_candidate_matrix = _public_output_candidate_matrix(decks, outputs, web_sources)
     artifact = {
@@ -435,11 +456,15 @@ def main(argv: list[str] | None = None) -> int:
             command line arguments from ``sys.argv``.
 
     Returns:
-        ``0`` for successful inventory generation.
+        ``0`` for successful inventory generation, ``1`` without public sources.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args(argv)
-    report = build_gk_public_deck_inventory()
+    try:
+        report = build_gk_public_deck_inventory()
+    except FileNotFoundError as error:
+        print(error, file=sys.stderr)
+        return 1
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0
 

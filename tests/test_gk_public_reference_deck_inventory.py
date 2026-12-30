@@ -9,16 +9,28 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
-from tools.inventory_gk_public_reference_decks import build_gk_public_deck_inventory
+from tools.inventory_gk_public_reference_decks import (
+    ARTIFACT_PATH,
+    JSON_REPORT,
+    METADATA_PATH,
+    build_gk_public_deck_inventory,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_gk_public_deck_inventory_is_fail_closed() -> None:
-    report = build_gk_public_deck_inventory(write=True)
+    """The inventory of the present sources stays blocked and changes no file."""
+    before = (ARTIFACT_PATH.read_bytes(), JSON_REPORT.read_bytes())
+    report = build_gk_public_deck_inventory(write=False)
+    assert (ARTIFACT_PATH.read_bytes(), JSON_REPORT.read_bytes()) == before
 
     assert report["schema"] == "gk-public-reference-deck-inventory-report.v1"
     assert report["status"].startswith("blocked_")
@@ -46,12 +58,12 @@ def test_gk_public_deck_inventory_is_fail_closed() -> None:
     assert report["output_summary_count"] >= 1
     assert len(report["sha256"]) == 64
 
-    artifact_path = ROOT / report["artifact_path"]
-    metadata_path = ROOT / report["metadata_path"]
-    assert artifact_path.exists()
-    assert metadata_path.exists()
 
-    artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+def test_the_committed_inventory_holds_public_decks_of_both_codes() -> None:
+    """The committed artefact fits its metadata and names nonlinear decks."""
+    metadata = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    assert metadata["sha256"] == hashlib.sha256(ARTIFACT_PATH.read_bytes()).hexdigest()
+    artifact = json.loads(ARTIFACT_PATH.read_text(encoding="utf-8"))
     assert artifact["output_acceptance_contract"]["required_solver_families"] == [
         "GENE",
         "CGYRO",
@@ -65,3 +77,23 @@ def test_gk_public_deck_inventory_is_fail_closed() -> None:
     assert any(deck["nonlinear"] for deck in artifact["decks"] if deck["solver_family"] == "GS2")
     assert any(deck["nonlinear"] for deck in artifact["decks"] if deck["solver_family"] == "CGYRO")
     assert all(output["finite_numeric_payload"] for output in artifact["output_summaries"])
+
+
+def test_a_checkout_without_sources_keeps_the_committed_inventory(tmp_path: Path) -> None:
+    """The command refuses to replace the evidence when it finds no public source."""
+    tool = tmp_path / "tools" / "inventory_gk_public_reference_decks.py"
+    tool.parent.mkdir()
+    shutil.copyfile(ROOT / "tools" / tool.name, tool)
+    kept = tmp_path / ARTIFACT_PATH.relative_to(ROOT)
+    kept.parent.mkdir(parents=True)
+    shutil.copyfile(ARTIFACT_PATH, kept)
+    completed = subprocess.run(
+        [sys.executable, str(tool)], capture_output=True, text=True, check=False
+    )
+    assert completed.returncode == 1
+    assert completed.stderr.splitlines() == [
+        "no public source below data/external/full_fidelity_public_sources; "
+        "the committed inventory stays"
+    ]
+    assert kept.read_bytes() == ARTIFACT_PATH.read_bytes()
+    assert not (tmp_path / JSON_REPORT.relative_to(ROOT)).exists()
