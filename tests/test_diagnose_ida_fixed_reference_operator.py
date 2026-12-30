@@ -9,9 +9,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
+import jax
 import numpy as np
 import pytest
 from numpy.typing import NDArray
@@ -168,9 +172,29 @@ def test_interior_and_source_shape_guards_fail_closed() -> None:
         )
 
 
-def test_real_diiid_fixed_reference_operator_decomposition() -> None:
-    """The public 129² case must preserve the measured routing mechanism."""
-    report = diagnostic.run_diagnostic(generated_at="2026-07-23T11:20:00Z")
+def test_a_run_needs_double_precision_and_the_bound_equilibrium() -> None:
+    """The real diagnostic refuses single precision and an equilibrium that is not bound.
+
+    FreeGS stops at a relative change of 1e-3, so the last digits of its equilibrium follow
+    the installed builds. The bound evidence belongs to NumPy 1.26.4 and JAX 0.7.1. The
+    package needs NumPy 2, whose equilibrium differs, so a run must not claim that evidence.
+    """
+    update = cast(Callable[[str, bool], None], jax.config.update)
+    before = bool(jax.config.values["jax_enable_x64"])
+    update("jax_enable_x64", False)
+    try:
+        with pytest.raises(RuntimeError, match="requires JAX FP64"):
+            diagnostic.run_diagnostic(generated_at="2026-07-23T11:20:00Z")
+        update("jax_enable_x64", True)
+        with pytest.raises(ValueError, match="disagrees with same-case evidence"):
+            diagnostic.run_diagnostic(generated_at="2026-07-23T11:20:00Z")
+    finally:
+        update("jax_enable_x64", before)
+
+
+def test_the_committed_decomposition_keeps_its_mechanism() -> None:
+    """The committed 129² report is valid and names the measured routing mechanism."""
+    report = json.loads(diagnostic.REPORT_PATH.read_text(encoding="utf-8"))
     contract.validate_report(report)
     interior = report["interior_components"]
     coil_region = report["coil_region_diagnostic"]

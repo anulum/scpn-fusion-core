@@ -54,16 +54,7 @@ import xml.etree.ElementTree as ET
 
 SHARD_COUNT: Final[int] = 4
 TEST_ROOT: Final[str] = "tests"
-# The frozen exact-byte evidence records a specific Python 3.12.3, JAX 0.7.1 and CUDA host.
-# Its reconstruction test stays on that matching evidence host; hosted runners run every
-# portable test and the complete authenticated CVGC2 contract surface.
-SELECTION: Final[tuple[str, ...]] = (
-    "-m",
-    "not experimental",
-    "--deselect",
-    "tests/test_diagnose_ida_fixed_reference_operator.py::"
-    "test_real_diiid_fixed_reference_operator_decomposition",
-)
+SELECTION: Final[tuple[str, ...]] = ("-m", "not experimental")
 MANIFEST_SCHEMA: Final[str] = "scpn-fusion-core.ci-test-shard.v1"
 INVENTORY_SCHEMA: Final[str] = "scpn-fusion-core.ci-test-inventory.v1"
 TIMINGS_SCHEMA: Final[str] = "scpn-fusion-core.ci-test-timings.v1"

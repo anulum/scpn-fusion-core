@@ -88,16 +88,24 @@ def test_the_limit_ends_helpers_in_groups_of_their_own(tmp_path: Path) -> None:
 
 
 def test_an_interrupted_run_leaves_nothing_behind(tmp_path: Path) -> None:
-    """Ctrl+C does not reach a program in another session, so the run ends it."""
+    """Ctrl+C does not reach a program in another session, so the run ends it.
+
+    A shell without job control starts a background command with this signal ignored,
+    and Python keeps that; the test takes the handler of an interactive start.
+    """
 
     def interrupt() -> None:
         while len(list(tmp_path.iterdir())) < 3:
             time.sleep(0.05)
         signal.pthread_kill(threading.main_thread().ident or 0, signal.SIGINT)
 
-    threading.Thread(target=interrupt, daemon=True).start()
-    with pytest.raises(KeyboardInterrupt):
-        run_bounded([sys.executable, "-c", STARTS_HELPERS, HELPER, str(tmp_path)], timeout=600)
+    inherited = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        threading.Thread(target=interrupt, daemon=True).start()
+        with pytest.raises(KeyboardInterrupt):
+            run_bounded([sys.executable, "-c", STARTS_HELPERS, HELPER, str(tmp_path)], timeout=600)
+    finally:
+        signal.signal(signal.SIGINT, inherited)
     assert gone(numbers(tmp_path, 3))
 
 
