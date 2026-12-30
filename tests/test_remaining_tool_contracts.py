@@ -12,6 +12,7 @@ import hashlib
 import importlib.util
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -360,12 +361,15 @@ def test_notebook_upgrader_rewrites_minimal_notebook_without_execution(
     source.write_text("offline source notebook\n", encoding="utf-8")
 
     assert tool._replace_once("a-a", "a", "b") == "b-a"
-    tool.main()
+    tool.main(date(2027, 1, 1))
 
     output = examples / "neuro_symbolic_control_demo_v2.ipynb"
     assert written[0][0] is notebook
     assert written[0][1].resolve() == output
     upgraded = written[0][0]
-    assert upgraded.cells[0].source.startswith("# Neuro-Symbolic Control Demo (Golden Base v2)")
+    title = upgraded.cells[0].source
+    assert title.startswith("# Neuro-Symbolic Control Demo (Golden Base v2)")
+    assert "Concepts: Copyright 1996-2027" in title
+    assert "Code: Copyright 2024-2027" in title
     assert "golden_base_neuro_symbolic_control" in upgraded.cells[20].source
     assert all("id" not in cell for cell in upgraded.cells)

@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, date, datetime
 from importlib import import_module
 from pathlib import Path
 from typing import Any, Callable, cast
@@ -34,12 +35,18 @@ def _replace_once(src: str, old: str, new: str) -> str:
     return src.replace(old, new, 1)
 
 
-def main() -> None:
+def main(today: date | None = None) -> None:
     """Upgrade the published control notebook to Golden Base v2.
 
     The function rewrites deterministic notebook cells and normalises import and
     execution environment assumptions for downstream replay and verification.
+
+    Parameters
+    ----------
+    today
+        Day of the upgrade, whose year ends the notices; by default the present one in UTC.
     """
+    year = (today or datetime.now(UTC).date()).year
     dst = Path("examples/neuro_symbolic_control_demo_v2.ipynb")
     source_candidates = [Path("examples/neuro_symbolic_control_demo.ipynb")]
     src = None
@@ -71,10 +78,10 @@ Canonical hero notebook for SCPN-Fusion-Core control:
 9. Artifact export + deterministic replay
 
 Copyright clarity:
-- Concepts: Copyright 1996-2026
-- Code: Copyright 2024-2026
+- Concepts: Copyright 1996-{year}
+- Code: Copyright 2024-{year}
 - License: GNU AGPL v3
-"""
+""".replace("{year}", str(year))
 
     nb.cells[
         1

@@ -7,7 +7,10 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, cast
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +22,11 @@ RESULTS_PATH = REPO_ROOT / "RESULTS.md"
 VALIDATION_PATH = REPO_ROOT / "VALIDATION.md"
 
 
-def _load_notebook() -> dict:
-    return json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))
+def _load_notebook() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8")))
 
 
-def _stream_lines(nb: dict) -> list[str]:
+def _stream_lines(nb: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     for cell in nb.get("cells", []):
         if cell.get("cell_type") != "code":
@@ -38,16 +41,16 @@ def _stream_lines(nb: dict) -> list[str]:
     return lines
 
 
-def _payload_between_markers(lines: list[str], marker: str) -> dict:
+def _payload_between_markers(lines: list[str], marker: str) -> dict[str, Any]:
     start = f"{marker}_START"
     end = f"{marker}_END"
     start_idx = lines.index(start)
     end_idx = lines.index(end)
     payload = "\n".join(lines[start_idx + 1 : end_idx])
-    return json.loads(payload)
+    return cast(dict[str, Any], json.loads(payload))
 
 
-def _replay_payload(lines: list[str]) -> tuple[dict, str]:
+def _replay_payload(lines: list[str]) -> tuple[dict[str, Any], str]:
     start_idx = lines.index("Deterministic replay payload:")
     idx = start_idx + 1
     while idx < len(lines) and not lines[idx].strip():
@@ -112,8 +115,9 @@ def test_golden_notebook_has_required_contract_text() -> None:
     text = NOTEBOOK_PATH.read_text(encoding="utf-8")
     assert "# Neuro-Symbolic Control Demo (Golden Base v2)" in text
     assert "Version: v2 (2026-02-19)" in text
-    assert "Concepts: Copyright 1996-2026" in text
-    assert "Code: Copyright 2024-2026" in text
+    ends = re.findall(r"(?:Concepts: Copyright 1996|Code: Copyright 2024)-(\d{4})", text)
+    assert len(ends) == 2
+    assert set(ends) <= {str(year) for year in range(2026, datetime.now(UTC).year + 1)}
     assert "sc_neurocore" in text
     assert "stochastic path" in text.lower()
     assert "validation/validate_real_shots.py" in text
