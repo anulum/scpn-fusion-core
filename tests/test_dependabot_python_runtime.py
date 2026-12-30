@@ -60,6 +60,7 @@ def test_tornado_security_floor_is_locked_in_every_requirement_profile() -> None
         "ci-interop.txt",
         "ci-py311.txt",
         "ci-py312.txt",
+        "ci-py314.txt",
         "ci-stress.txt",
         "docs.txt",
         "full.txt",

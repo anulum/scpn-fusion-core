@@ -11,8 +11,9 @@ public issue. For questions use
 
 ## Set up
 
-The package supports Python 3.11 and later; the hosted tests run on 3.11 and 3.12,
-the documentation is built on 3.13.
+The package supports Python 3.11 to 3.14; the hosted tests run on 3.11, 3.12 and 3.14,
+the documentation is built on 3.13. JAX 0.7, which the extra `ml` needs, has no build
+for Python 3.15.
 
 ```bash
 git clone https://github.com/<your-username>/scpn-fusion-core.git
@@ -24,7 +25,8 @@ python -m pip install --no-deps -e .
 pre-commit install
 ```
 
-`requirements/ci-py311.txt` is the same lock for Python 3.11. Weights and
+`requirements/ci-py311.txt` and `requirements/ci-py314.txt` are the same lock for the
+other two versions. Weights and
 reference arrays are stored with Git LFS:
 
 ```bash

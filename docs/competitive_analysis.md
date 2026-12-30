@@ -220,7 +220,7 @@ Y = implemented and tested. N = not present. P = partial.
 ## 6. Codebase Metrics
 
 The [generated inventory](_generated/capability_snapshot.md) counts the modules, crates,
-tests and workflows of the present version. The hosted tests run on Python 3.11 and 3.12.
+tests and workflows of the present version. The hosted tests run on Python 3.11, 3.12 and 3.14.
 
 ---
 

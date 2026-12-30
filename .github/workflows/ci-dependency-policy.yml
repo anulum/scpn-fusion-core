@@ -69,6 +69,7 @@ jobs:
         - requirements/ci-interop.txt
         - requirements/ci-py311.txt
         - requirements/ci-py312.txt
+        - requirements/ci-py314.txt
         - requirements/ci-stress.txt
         - requirements/dashboard.txt
         - requirements/docs.txt

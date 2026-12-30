@@ -59,7 +59,7 @@ jobs:
     - name: Require every admitted test exactly once per interpreter
       run: |
         status=0
-        for lane in 3.11 3.12; do
+        for lane in 3.11 3.12 3.14; do
           python tools/ci_test_shards.py verify --lane "$lane" --expect-shards 4 \
             --shards-dir "$RUNNER_TEMP/shards" \
             --inventory "$RUNNER_TEMP/inventory/python-inventory-$lane/inventory.json" \

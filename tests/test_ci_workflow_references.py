@@ -129,7 +129,7 @@ def test_python_test_shards_match_the_scheduler_and_the_union() -> None:
     shard_job = jobs["python-tests"]
     lanes = shard_job["strategy"]["matrix"]["python-version"]
 
-    assert lanes == ["3.11", "3.12"]
+    assert lanes == ["3.11", "3.12", "3.14"]
     assert shard_job["strategy"]["matrix"]["shard"] == [str(index) for index in range(1, count + 1)]
     assert shard_job["name"].endswith(f"shard ${{{{ matrix.shard }}}}/{count}")
     assert jobs["python-test-inventory"]["strategy"]["matrix"]["python-version"] == lanes

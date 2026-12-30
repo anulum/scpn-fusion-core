@@ -33,7 +33,7 @@ if [ "${uv_have}" != "${UV_PINNED}" ] && [ "${UV_VERSION_OVERRIDE:-0}" != "1" ];
 fi
 
 # ci.in is special: it produces one Linux lock file for each Python version
-# (ci-py311/py312.txt), driven here rather than by a single header line.
+# (ci-py311/py312/py314.txt), driven here rather than by a single header line.
 upgrade_flags=()
 if [ "${REGEN_UPGRADE:-0}" = "1" ]; then
     upgrade_flags=(--upgrade)
@@ -53,7 +53,7 @@ done
 manual_closures=("cfspopcon" "process" "gpu-bootstrap")
 
 compiled=0
-ci_versions=("3.11" "3.12")
+ci_versions=("3.11" "3.12" "3.14")
 for pyver in "${ci_versions[@]}"; do
     pytag="${pyver//.}"
     outfile="requirements/ci-py${pytag}.txt"
