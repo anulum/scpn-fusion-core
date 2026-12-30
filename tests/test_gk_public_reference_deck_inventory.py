@@ -23,7 +23,6 @@ from tools.inventory_gk_public_reference_decks import (
     JSON_REPORT,
     MD_REPORT,
     METADATA_PATH,
-    WEB_DIR,
     build_gk_public_deck_inventory,
     main,
 )
@@ -88,8 +87,9 @@ def test_the_command_needs_its_sources_and_writes_nothing_without_them(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """The four committed files stay as they are when no public source is found."""
-    if WEB_DIR.parent.exists():
-        assert build_gk_public_deck_inventory(write=False)["deck_count"] >= 2
+    present = build_gk_public_deck_inventory(write=False)
+    if present["status"] != "blocked_missing_gk_public_source_cache":
+        assert present["deck_count"] >= 2
         return
     kept = (ARTIFACT_PATH, METADATA_PATH, JSON_REPORT, MD_REPORT)
     before = [path.read_bytes() for path in kept]
