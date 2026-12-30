@@ -9,6 +9,7 @@
 name = "fusion-gpu"
 version = "0.1.0"
 edition = "2021"
+rust-version.workspace = true
 description = "GPU-accelerated GS solver via wgpu compute shaders"
 license = "AGPL-3.0-or-later"
 

@@ -149,6 +149,25 @@ def test_every_job_installs_the_rust_release_that_cargo_takes() -> None:
     assert all("rustup which --toolchain 1.98.1 " in line for line in called["rustbca.yml"])
 
 
+def test_the_oldest_rust_release_is_named_once_and_compiled() -> None:
+    """Every crate takes the oldest release from the workspace, and a job compiles with it."""
+    workspace = tomllib.loads((ROOT / "scpn-fusion-rs" / "Cargo.toml").read_text(encoding="utf-8"))[
+        "workspace"
+    ]
+    oldest = workspace["package"]["rust-version"]
+    for member in workspace["members"]:
+        manifest = ROOT / "scpn-fusion-rs" / member / "Cargo.toml"
+        crate = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        assert crate["package"]["rust-version"] == {"workspace": True}, member
+    steps = next(steps for name, _, steps in runner_jobs() if name == "ci-rust-tests.yml")
+    lines = [line for step in steps for line in str(step.get("run", "")).splitlines()]
+    assert f"rustup toolchain install {oldest}.0 --profile minimal" in lines
+    check = f"cargo +{oldest}.0 check --workspace --all-targets --all-features --locked"
+    assert check in lines
+    for text in ("README.md", "CONTRIBUTING.md"):
+        assert oldest in (ROOT / text).read_text(encoding="utf-8"), text
+
+
 def test_osv_scan_covers_every_lock() -> None:
     """The OSV scan names every requirements lock and every lock of another language."""
     runs = scan_runs()

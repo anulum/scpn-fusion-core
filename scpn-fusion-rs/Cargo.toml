@@ -27,6 +27,7 @@ resolver = "2"
 authors = ["Miroslav Sotek"]
 license = "AGPL-3.0-or-later"
 edition = "2021"
+rust-version = "1.94"
 
 [workspace.dependencies]
 ndarray = "0.17.2"

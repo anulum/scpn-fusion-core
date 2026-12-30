@@ -50,3 +50,7 @@ jobs:
       run: cargo clippy --all-targets --all-features -- -D warnings
     - name: Run tests (including proptest)
       run: cargo test --all-features -- --test-threads=1
+    - name: Compile with the oldest Rust release that the crates name
+      run: |
+        rustup toolchain install 1.94.0 --profile minimal
+        cargo +1.94.0 check --workspace --all-targets --all-features --locked

@@ -11,6 +11,7 @@ license = "AGPL-3.0-or-later"
 name = "fusion-control"
 version = "0.1.0"
 edition = "2021"
+rust-version.workspace = true
 description = "SCPN Fusion Core - Control systems (PID, MPC, SNN, RL)"
 
 [dependencies]

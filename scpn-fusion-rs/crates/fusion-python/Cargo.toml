@@ -11,6 +11,7 @@ license = "AGPL-3.0-or-later"
 name = "scpn-fusion-rs"
 version = "4.1.0"
 edition = "2021"
+rust-version.workspace = true
 description = "Native Rust acceleration for SCPN Fusion Core via PyO3"
 repository = "https://github.com/anulum/scpn-fusion-core"
 readme = "README.md"

@@ -9,6 +9,7 @@
 name = "fusion-engineering"
 version = "0.1.0"
 edition = "2021"
+rust-version.workspace = true
 license = "AGPL-3.0-or-later"
 description = "SCPN Fusion Core - Engineering (balance of plant, divertor)"
 
