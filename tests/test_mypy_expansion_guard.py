@@ -97,6 +97,27 @@ files = ["{enrolled_relative}"]
     assert "top-level Python tools missing" in " ".join(summary["failures"])
 
 
+@pytest.mark.parametrize("git_found", [True, False])
+def test_without_a_commit_or_without_git_the_files_on_disk_are_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_found: bool
+) -> None:
+    """The files of a new repository count while Git can name none of them."""
+    (tmp_path / "typed.py").write_text("", encoding="utf-8")
+    pyproject = tmp_path / "pyproject.toml"
+    baseline = tmp_path / "baseline.json"
+    _write_baseline(baseline, required=["typed.py"])
+    _write(
+        pyproject,
+        '[tool.mypy]\nstrict = true\nignore_missing_imports = false\nfiles = ["typed.py"]\n',
+    )
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True, timeout=600)
+    if not git_found:
+        monkeypatch.setenv("PATH", str(tmp_path / "no-programs"))
+    summary = guard.evaluate(pyproject_path=pyproject, baseline_path=baseline)
+    assert summary["failures"] == []
+    assert summary["overall_pass"] is True
+
+
 def test_guard_rejects_uncommitted_typed_files_in_git_checkout(tmp_path: Path) -> None:
     """Verify local WIP cannot make a clean-checkout MyPy policy appear valid."""
     typed = tmp_path / "typed.py"

@@ -20,6 +20,7 @@ by direct calls so that only the JAX-import-dependent body remains coverage-bloc
 
 from __future__ import annotations
 
+import _heapq
 from dataclasses import fields
 from pathlib import Path
 import subprocess
@@ -41,6 +42,7 @@ from scpn_fusion.core.frc_rigid_rotor_solver import (
     _validate_normalized_grid,
     _validate_positive_concrete,
     ion_gyroradius_m,
+    native_frc_solver,
     solve_frc_equilibrium,
 )
 from scpn_fusion.core.frc_rigid_rotor_validation import validate_equilibrium
@@ -166,6 +168,11 @@ class TestChoiceOfTheSolver:
         )
         assert done.returncode == 1
         assert message in done.stderr
+
+    def test_a_compiled_module_without_the_solver_is_named(self) -> None:
+        """Any other compiled module of Python stands without the function."""
+        with pytest.raises(RuntimeError, match="the installed _heapq extension lacks"):
+            native_frc_solver(_heapq)
 
 
 class TestSolveRotating:

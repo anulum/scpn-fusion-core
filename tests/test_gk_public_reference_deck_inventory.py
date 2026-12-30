@@ -16,11 +16,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from tools.inventory_gk_public_reference_decks import (
     ARTIFACT_PATH,
     JSON_REPORT,
+    MD_REPORT,
     METADATA_PATH,
+    WEB_DIR,
     build_gk_public_deck_inventory,
+    main,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +82,22 @@ def test_the_committed_inventory_holds_public_decks_of_both_codes() -> None:
     assert any(deck["nonlinear"] for deck in artifact["decks"] if deck["solver_family"] == "GS2")
     assert any(deck["nonlinear"] for deck in artifact["decks"] if deck["solver_family"] == "CGYRO")
     assert all(output["finite_numeric_payload"] for output in artifact["output_summaries"])
+
+
+def test_the_command_needs_its_sources_and_writes_nothing_without_them(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The four committed files stay as they are when no public source is found."""
+    if WEB_DIR.parent.exists():
+        assert build_gk_public_deck_inventory(write=False)["deck_count"] >= 2
+        return
+    kept = (ARTIFACT_PATH, METADATA_PATH, JSON_REPORT, MD_REPORT)
+    before = [path.read_bytes() for path in kept]
+    assert main([]) == 1
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    assert printed.err.startswith("no public source below data/external/")
+    assert [path.read_bytes() for path in kept] == before
 
 
 def test_a_checkout_without_sources_keeps_the_committed_inventory(tmp_path: Path) -> None:

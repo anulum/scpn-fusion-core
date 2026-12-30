@@ -137,12 +137,11 @@ def _committed_repo_files(repo_root: Path) -> frozenset[str] | None:
             text=True,
             timeout=GIT_LIMIT_SECONDS,
         )
-    except OSError:
-        return None
-    if top_level.returncode != 0 or Path(top_level.stdout.strip()).resolve() != repo_root.resolve():
-        return None
-
-    try:
+        if (
+            top_level.returncode != 0
+            or Path(top_level.stdout.strip()).resolve() != repo_root.resolve()
+        ):
+            return None
         committed = subprocess.run(
             ["git", "-C", str(repo_root), "ls-tree", "-r", "--name-only", "-z", "HEAD"],
             capture_output=True,

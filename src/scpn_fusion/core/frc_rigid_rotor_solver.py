@@ -19,7 +19,9 @@ of an import cycle. Re-exported by the ``frc_rigid_rotor`` facade.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import importlib
+from types import ModuleType
 from typing import Any, Literal, cast
 import warnings
 
@@ -456,6 +458,33 @@ def solve_frc_equilibrium(
     )
 
 
+def native_frc_solver(extension: ModuleType) -> Callable[..., dict[str, Any]]:
+    """Return the closed-form FRC solver of a compiled extension.
+
+    Parameters
+    ----------
+    extension
+        The imported extension module.
+
+    Returns
+    -------
+    Callable[..., dict[str, Any]]
+        Its function ``py_solve_frc_equilibrium``.
+
+    Raises
+    ------
+    RuntimeError
+        If the extension was built without that function.
+    """
+    solve = getattr(extension, "py_solve_frc_equilibrium", None)
+    if solve is None:
+        raise RuntimeError(
+            f"the installed {extension.__name__} extension lacks py_solve_frc_equilibrium; "
+            "rebuild the workspace extension"
+        )
+    return cast("Callable[..., dict[str, Any]]", solve)
+
+
 def _solve_rust(
     inputs: RigidRotorFRCInputs, rho: FloatArray, tolerance: float
 ) -> FRCEquilibriumState:
@@ -464,25 +493,16 @@ def _solve_rust(
         extension = importlib.import_module("scpn_fusion_rs")
     except ImportError as exc:
         raise RuntimeError("solver='rust' requires the compiled scpn_fusion_rs extension") from exc
-    solve = cast(Any, getattr(extension, "py_solve_frc_equilibrium", None))
-    if solve is None:
-        raise RuntimeError(
-            "the installed scpn_fusion_rs extension lacks py_solve_frc_equilibrium; "
-            "rebuild the workspace extension"
-        )
-    raw = cast(
-        dict[str, Any],
-        solve(
-            rho,
-            inputs.n0,
-            inputs.T_i_eV,
-            inputs.T_e_eV,
-            inputs.theta_dot,
-            inputs.R_s,
-            inputs.B_ext,
-            inputs.delta,
-            tolerance,
-        ),
+    raw = native_frc_solver(extension)(
+        rho,
+        inputs.n0,
+        inputs.T_i_eV,
+        inputs.T_e_eV,
+        inputs.theta_dot,
+        inputs.R_s,
+        inputs.B_ext,
+        inputs.delta,
+        tolerance,
     )
     return FRCEquilibriumState(**raw)
 

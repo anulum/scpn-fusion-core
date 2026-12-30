@@ -165,6 +165,23 @@ def test_manifest_ignores_untracked_files_in_git_checkout() -> None:
         assert tool.build_capability_manifest(repo) == baseline
 
 
+def test_without_git_the_manifest_lists_the_files_on_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An uncommitted test is left out with Git and listed when Git is not found."""
+    tool = _load_tool()
+    repo = tmp_path / "project"
+    _write_portable_fixture(repo)
+    author = ["-c", "user.name=Capability Test", "-c", "user.email=capability@example.invalid"]
+    for command in (["init", "--quiet"], ["add", "."], [*author, "commit", "--quiet", "-m", "one"]):
+        subprocess.run(["git", "-C", str(repo), *command], check=True, timeout=600)
+    _write_file(repo / "tests/test_uncommitted.py", "")
+    with_git = tool.build_capability_manifest(repo)["quality_gates"]["test_files"]
+    monkeypatch.setenv("PATH", str(tmp_path / "no-programs"))
+    without_git = tool.build_capability_manifest(repo)["quality_gates"]["test_files"]
+    assert set(without_git) - set(with_git) == {"tests/test_uncommitted.py"}
+
+
 def test_manifest_validation_rejects_count_drift() -> None:
     """Verify manifest validation rejects mismatched capability counts."""
     tool = _load_tool()

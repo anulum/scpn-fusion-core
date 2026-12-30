@@ -17,10 +17,13 @@ import logging
 import multiprocessing as mp
 import os
 import time
+from collections.abc import Mapping
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import NDArray
 
+from scpn_fusion.core.frc_rigid_rotor import RigidRotorFRCInputs, solve_frc_equilibrium
 from scpn_fusion.io.mast_ingestor import MastIngestor, default_mast_cache_dir
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -34,55 +37,64 @@ MAST_DIGEST_CLAIM_BOUNDARY = (
 )
 
 
+def digest_shot_summary(
+    shot_id: int, summary: Mapping[str, NDArray[np.float64]]
+) -> MastDigestResult | None:
+    """Solve the rigid-rotor equilibrium at ten times of the flat top of one shot.
+
+    Parameters
+    ----------
+    shot_id
+        Number of the MAST shot.
+    summary
+        Plasma current ``ip`` in A and line-averaged ``density`` in m^-3 over the shot.
+
+    Returns
+    -------
+    MastDigestResult | None
+        Mean force-balance residual, number of samples and largest current in MA;
+        ``None`` when no current is above 80 % of the largest one.
+    """
+    ip = summary["ip"]
+    max_ip = np.max(ip)
+    flattop_indices = np.where(ip > 0.8 * max_ip)[0]
+
+    if len(flattop_indices) == 0:
+        logger.warning(f"Shot {shot_id}: No stable flattop found.")
+        return None
+
+    logger.info(f"Processing Shot {shot_id}: Validating flattop stability...")
+    R_s = 0.6
+    rho_grid = np.linspace(0.0, 1.2 * R_s, 128)
+    errors = []
+    for idx in np.linspace(flattop_indices[0], flattop_indices[-1], 10, dtype=int):
+        inputs = RigidRotorFRCInputs(
+            n0=max(float(summary["density"][idx]), 1e18),
+            T_i_eV=1500.0,
+            T_e_eV=800.0,
+            theta_dot=0.0,
+            R_s=R_s,
+            B_ext=float(ip[idx]) * 2e-7 / R_s,
+            delta=0.03,
+        )
+        errors.append(solve_frc_equilibrium(inputs, rho_grid).force_balance_residual_linf)
+
+    return {
+        "shot_id": shot_id,
+        "mean_force_balance_residual_linf": float(np.mean(errors)),
+        "samples": len(errors),
+        "max_ip_ma": float(max_ip / 1e6),
+    }
+
+
 def process_shot_comparison(shot_id: int, cache_dir: Path) -> MastDigestResult | None:
     """
     Compare the rigid-rotor equilibrium solver against MAST summary signals.
     """
     try:
-        ingestor = MastIngestor(cache_dir=cache_dir)
-
-        summary = ingestor.load_shot_summary(shot_id)
-
-        ip = summary["ip"]
-        max_ip = np.max(ip)
-        flattop_indices = np.where(ip > 0.8 * max_ip)[0]
-
-        if len(flattop_indices) == 0:
-            logger.warning(f"Shot {shot_id}: No stable flattop found.")
-            return None
-
-        logger.info(f"Processing Shot {shot_id}: Validating flattop stability...")
-        from scpn_fusion.core.frc_rigid_rotor import RigidRotorFRCInputs, solve_frc_equilibrium
-
-        errors = []
-        sample_indices = np.linspace(flattop_indices[0], flattop_indices[-1], 10, dtype=int)
-
-        for idx in sample_indices:
-            n0_safe = max(float(summary["density"][idx]), 1e18)
-            R_s = 0.6
-            rho_grid = np.linspace(0.0, 1.2 * R_s, 128)
-
-            inputs = RigidRotorFRCInputs(
-                n0=n0_safe,
-                T_i_eV=1500.0,
-                T_e_eV=800.0,
-                theta_dot=0.0,
-                R_s=R_s,
-                B_ext=summary["ip"][idx] * 2e-7 / R_s,
-                delta=0.03,
-            )
-
-            state = solve_frc_equilibrium(inputs, rho_grid)
-
-            errors.append(state.force_balance_residual_linf)
-
-        return {
-            "shot_id": shot_id,
-            "mean_force_balance_residual_linf": float(np.mean(errors)),
-            "samples": len(errors),
-            "max_ip_ma": float(max_ip / 1e6),
-        }
-
+        return digest_shot_summary(
+            shot_id, MastIngestor(cache_dir=cache_dir).load_shot_summary(shot_id)
+        )
     except Exception as e:
         logger.error(f"Error processing Shot {shot_id}: {e}")
         return None
