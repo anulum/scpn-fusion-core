@@ -1,0 +1,98 @@
+{
+  "$id": "urn:scpn:reactor-systems:scpn-fusion-core:repository-domain:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Scope and limits quote the named sources. Entry points name repository paths and public symbols. This record grants no registration or release.",
+  "properties": {
+    "$schema": {
+      "const": "./repository-domain.schema.json"
+    },
+    "boundary": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "category": {
+      "const": "solver_library"
+    },
+    "entry_points": {
+      "additionalProperties": false,
+      "properties": {
+        "scpn-dashboard": {
+          "const": "src/scpn_fusion/ui/dashboard_launcher.py:main"
+        },
+        "scpn-emit-studio-manifest": {
+          "const": "src/scpn_fusion/studio/federation.py:main"
+        },
+        "scpn-fusion": {
+          "const": "src/scpn_fusion/cli.py:main"
+        }
+      },
+      "required": [
+        "scpn-dashboard",
+        "scpn-emit-studio-manifest",
+        "scpn-fusion"
+      ],
+      "type": "object"
+    },
+    "owner_group": {
+      "const": "SCPN-REACTOR-SYSTEMS"
+    },
+    "repository_name": {
+      "const": "SCPN-FUSION-CORE"
+    },
+    "schema": {
+      "const": "scpn.repository-domain.v1"
+    },
+    "scope_limit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "sources": {
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "const": "ARCHITECTURE.md"
+        },
+        "boundary": {
+          "const": "README.md"
+        },
+        "dependencies": {
+          "const": "pyproject.toml"
+        },
+        "inventory": {
+          "const": "docs/_generated/capability_manifest.json"
+        },
+        "scope_limit": {
+          "const": "docs/IEC_61508_ROADMAP.md"
+        },
+        "validation": {
+          "const": "VALIDATION.md"
+        }
+      },
+      "required": [
+        "architecture",
+        "boundary",
+        "dependencies",
+        "inventory",
+        "scope_limit",
+        "validation"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "boundary",
+    "category",
+    "entry_points",
+    "owner_group",
+    "repository_name",
+    "schema",
+    "scope_limit",
+    "sources"
+  ],
+  "title": "SCPN-FUSION-CORE repository boundary",
+  "type": "object"
+}

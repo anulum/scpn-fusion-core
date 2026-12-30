@@ -3131,7 +3131,7 @@
     "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 727
+    "test_files": 728
   },
   "documentation": {
     "public_pages": [
@@ -3854,6 +3854,7 @@
       "tests/test_remaining_tool_contracts.py",
       "tests/test_replay_certificate.py",
       "tests/test_replay_pipeline.py",
+      "tests/test_repository_domain.py",
       "tests/test_repro.py",
       "tests/test_rf_heating.py",
       "tests/test_rmf_phase_lock.py",

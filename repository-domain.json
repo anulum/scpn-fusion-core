@@ -1,0 +1,22 @@
+{
+  "$schema": "./repository-domain.schema.json",
+  "boundary": "Neuro-symbolic plasma-control loops, native solver kernels, validation reports, and benchmark artefacts.",
+  "category": "solver_library",
+  "entry_points": {
+    "scpn-dashboard": "src/scpn_fusion/ui/dashboard_launcher.py:main",
+    "scpn-emit-studio-manifest": "src/scpn_fusion/studio/federation.py:main",
+    "scpn-fusion": "src/scpn_fusion/cli.py:main"
+  },
+  "owner_group": "SCPN-REACTOR-SYSTEMS",
+  "repository_name": "SCPN-FUSION-CORE",
+  "schema": "scpn.repository-domain.v1",
+  "scope_limit": "The roadmap does not certify the native physics solvers, reference-code parity campaigns, GPU kernels, cloud benchmark runs, or reduced-order surrogate lanes.",
+  "sources": {
+    "architecture": "ARCHITECTURE.md",
+    "boundary": "README.md",
+    "dependencies": "pyproject.toml",
+    "inventory": "docs/_generated/capability_manifest.json",
+    "scope_limit": "docs/IEC_61508_ROADMAP.md",
+    "validation": "VALIDATION.md"
+  }
+}
