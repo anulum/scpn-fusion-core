@@ -95,10 +95,6 @@ beautifulsoup4==4.15.0 \
     # via
     #   furo
     #   nbconvert
-bleach==6.4.0 \
-    --hash=sha256:4202482733d85cedd04e59fcb2f89f4e4c7c385a78d3c3c23c30446843a37452 \
-    --hash=sha256:4b6b6a54fff2e69a3dde9d21cc6301220bee3c3cb792187d11403fd795031081
-    # via -r requirements/docs.in
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e
@@ -2364,10 +2360,6 @@ webcolors==26.12.0 \
     --hash=sha256:dfc3030135848330f096f3a126b0666aa3cb25ba7c2cbd65a49e58f5f76eb3ea \
     --hash=sha256:eae3e939bd63ad0416a3e10b862fe8a925a2e02feff9ff7be29f593597c9c050
     # via jsonschema
-webencodings==0.6.1 \
-    --hash=sha256:565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910 \
-    --hash=sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b
-    # via bleach
 websocket-client==1.9.2 \
     --hash=sha256:0fcb57545848be86992e128218fd96dd87a6769ffdb1a968dff79632b85604d0 \
     --hash=sha256:e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce

@@ -24,7 +24,6 @@ jupyter
 nbconvert
 
 # Dependabot security floors for documentation transitive tooling.
-bleach>=6.4.0
 docutils>=0.23.1
 Pygments>=2.20.0
 jupyter-server>=2.21.0
