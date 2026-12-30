@@ -25,7 +25,8 @@ Layer hierarchy (8-layer default)
 
 Coupling physics
 ----------------
-K[i,j] encodes the coupling from layer j → layer i.
+K[n, m] encodes the coupling from source layer n to target layer m, as in ``knm``
+and in the UPDE step. The matrices built here are symmetric.
 
   Micro ↔ Zonal:     Drift-wave / zonal-flow predator–prey
                       Ref: Diamond et al., Plasma Phys. Control. Fusion 47, R35 (2005)

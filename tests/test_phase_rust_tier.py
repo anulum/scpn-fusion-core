@@ -185,6 +185,20 @@ def test_public_upde_step_preserves_contract_and_layer_shapes() -> None:
     assert multi.dispatch_tier("upde_tick") in ("rust", "numpy")
 
 
+def test_a_coupling_moves_its_target_layer_and_not_its_source() -> None:
+    """``K[n, m]`` acts from layer n on layer m, in every storage order of the matrix."""
+    phases = [np.array([0.9, 1.1]), np.array([-0.4, 0.2, 0.6])]
+    still = [np.zeros(2), np.zeros(3)]
+    coupling = np.array([[0.0, 0.7], [0.0, 0.0]])
+    for K in (coupling, np.asfortranarray(coupling)):
+        system = UPDESystem(spec=KnmSpec(K=K), dt=1e-2)
+        source, target = system.step(phases, still, psi_driver=0.0)["dtheta"]
+        np.testing.assert_array_equal(source, np.zeros(2))
+        mean = np.exp(1j * phases[0]).mean()
+        expected = 0.7 * np.abs(mean) * np.sin(np.angle(mean) - phases[1])
+        np.testing.assert_allclose(target, expected, rtol=0.0, atol=1e-15)
+
+
 def test_upde_system_synchronises_toward_external_driver() -> None:
     """Physics regression: strong global driver pulls V toward zero."""
     K = np.array([[1.0]])
