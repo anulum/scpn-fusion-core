@@ -26,11 +26,9 @@ from scpn_fusion.core.checkpoint import load_checkpoint, save_checkpoint
 from scpn_fusion.io.logging_config import FusionJSONFormatter
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "scpn_fusion"
-#: Writers that are not strict yet. Preprint 003 is bound to the bytes of the
-#: controller, so its step log follows with the next revision of the paper. The
-#: federation document holds text and whole numbers only; it follows when the
-#: tests with the optional studio package measure their coverage.
-NOT_STRICT_YET = {"controller.py": 2, "federation.py": 1}
+#: Preprint 003 is bound to the bytes of this module, so its two writers of the
+#: step log change with the next revision of the paper.
+BOUND_BY_A_PAPER = {"controller.py": 2}
 
 
 def _refuse(token: str) -> NoReturn:
@@ -67,7 +65,7 @@ def test_every_writer_of_the_package_refuses_a_number_that_json_does_not_know() 
             if stated.get("allow_nan") != "False":
                 waiting[path.name] = waiting.get(path.name, 0) + 1
     assert found >= 40
-    assert waiting == NOT_STRICT_YET
+    assert waiting == BOUND_BY_A_PAPER
 
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])

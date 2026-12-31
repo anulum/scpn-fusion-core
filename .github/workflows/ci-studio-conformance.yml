@@ -40,6 +40,9 @@ jobs:
         pip install --require-hashes -r requirements/studio.txt
         pip check
     - name: Studio manifest, evidence ingest and exactness contracts
-      run: pytest tests/test_studio_manifest.py tests/test_studio_ingest.py tests/test_studio_exactness.py -v
+      # The other lanes run without this optional package, so its coverage is measured here.
+      run: >-
+        pytest tests/test_studio_manifest.py tests/test_studio_ingest.py tests/test_studio_exactness.py -v
+        --cov=src/scpn_fusion/studio --cov-branch --cov-report=term-missing --cov-fail-under=100
     - name: Studio manifest drift guard
       run: scpn-emit-studio-manifest --check

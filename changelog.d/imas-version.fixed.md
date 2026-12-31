@@ -8,4 +8,4 @@ Contact: www.anulum.li | protoscience@anulum.li
 SCPN Fusion Core — change fragment
 -->
 
-The IMAS equilibrium export names the version of the package that wrote it; it said 2.0.0 whatever the version was. `schemas/imas_equilibrium_v3.json` and the schema of the controller artefact follow JSON Schema 2020-12, and the first one names every field that the export writes. The `studio` extra asks for the released scpn-studio-platform 0.11.4 and no longer admits a pre-release. Its tests run with that release and its lock, and no longer with a commit of the platform's repository.
+The IMAS equilibrium export names the version of the package that wrote it; it said 2.0.0 whatever the version was. `schemas/imas_equilibrium_v3.json` and the schema of the controller artefact follow JSON Schema 2020-12, and the first one names every field that the export writes. The `studio` extra asks for the released scpn-studio-platform 0.11.4 and no longer admits a pre-release. Its tests run with that release and its lock, and no longer with a commit of the platform's repository, and hold the package to complete coverage.
