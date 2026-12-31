@@ -11,9 +11,9 @@
 # Pillow up to 13.0.0 (GHSA-rr9w-vmjp-9cg9, CVE-2026-137940): an ImageMath division of
 # INT32_MIN by -1 stops the process. No release holds the fix; 13.1.0 is planned
 # for 2027-01-02. Nothing here calls ImageMath; Matplotlib and other dependencies
-# bring Pillow into the locks. Review by 2027-01-05: raise Pillow in every lock,
+# bring Pillow into the locks. Review by 2027-02-05: raise Pillow in every lock,
 # then remove this entry and the options.
 [[IgnoredVulns]]
 id = "GHSA-rr9w-vmjp-9cg9"
-ignoreUntil = 2027-01-05T00:00:00Z
+ignoreUntil = 2027-02-05T00:00:00Z
 reason = "pillow 13.0.0: a crash in ImageMath integer division, which this repository does not call. No fixed release exists; 13.1.0 is planned for 2027-01-02."

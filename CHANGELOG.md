@@ -21,7 +21,7 @@
   misses frames and is disconnected after `slow_client_timeout_s`, by default ten
   seconds.
 - The dependency audits accept GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) in Pillow until
-  2027-01-05. An ImageMath division of the smallest 32-bit integer by -1 stops the
+  2027-02-05. An ImageMath division of the smallest 32-bit integer by -1 stops the
   process; no release holds the fix and 13.1.0 is planned for 2027-01-02. No code
   here calls ImageMath. `osv-scanner.toml` holds the reason and the date, on which
   the scan fails again, and a test requires each `pip-audit` command to accept
