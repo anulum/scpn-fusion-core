@@ -14,6 +14,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from scpn_fusion import __version__
 from scpn_fusion.core.eqdsk import GEqdsk
 from scpn_fusion.io.imas_connector_common import (
     _coerce_finite_real_sequence,
@@ -156,7 +157,7 @@ def geqdsk_to_imas_equilibrium(
         ],
         "code": {
             "name": "SCPN-Fusion-Core",
-            "version": "2.0.0",
+            "version": __version__,
         },
     }
 

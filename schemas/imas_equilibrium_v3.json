@@ -1,5 +1,6 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "IMAS defines many more fields than the ones named here, so other fields are allowed. Every field that this package writes is named; tests/test_imas_conformance.py holds that.",
   "title": "IMAS Equilibrium IDS v3 (subset)",
   "description": "JSON Schema for the IMAS equilibrium IDS fields used by SCPN Fusion Core. Based on IMAS Data Dictionary v3. Only covers fields produced by our geqdsk_to_imas_equilibrium() converter.",
   "type": "object",
@@ -12,6 +13,19 @@
         "comment": {"type": "string"},
         "homogeneous_time": {"type": "integer", "enum": [1]},
         "creation_date": {"type": "string"}
+      }
+    },
+    "time": {
+      "type": "array",
+      "items": {"type": "number"},
+      "description": "Times of the slices [s]"
+    },
+    "code": {
+      "type": "object",
+      "description": "Program that made the file",
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string", "description": "Version of the package at the time of writing"}
       }
     },
     "time_slice": {
@@ -45,7 +59,15 @@
               "triangularity_upper": {"type": "number"},
               "triangularity_lower": {"type": "number"},
               "volume": {"type": "number", "description": "Plasma volume [m^3]"},
-              "area": {"type": "number", "description": "Plasma cross-section area [m^2]"}
+              "area": {"type": "number", "description": "Plasma cross-section area [m^2]"},
+              "vacuum_toroidal_field": {
+                "type": "object",
+                "properties": {
+                  "r0": {"type": "number", "description": "Reference major radius [m]"},
+                  "b0": {"type": "number", "description": "Vacuum toroidal field at r0 [T]"}
+                },
+                "required": ["r0", "b0"]
+              }
             }
           },
           "profiles_1d": {
@@ -55,6 +77,11 @@
                 "type": "array",
                 "items": {"type": "number"},
                 "description": "Poloidal flux [Wb]"
+              },
+              "psi_norm": {
+                "type": "array",
+                "items": {"type": "number"},
+                "description": "Poloidal flux from 0 on the axis to 1 at the boundary"
               },
               "rho_tor_norm": {
                 "type": "array",
@@ -96,6 +123,7 @@
                 "grid_type": {
                   "type": "object",
                   "properties": {
+                    "name": {"type": "string"},
                     "index": {"type": "integer", "description": "1 = rectangular"}
                   }
                 },
@@ -124,9 +152,31 @@
                 }
               }
             }
+          },
+          "boundary": {
+            "type": "object",
+            "properties": {
+              "outline": {
+                "type": "object",
+                "properties": {
+                  "r": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Major radius of the plasma boundary [m]"
+                  },
+                  "z": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Height of the plasma boundary [m]"
+                  }
+                },
+                "required": ["r", "z"]
+              }
+            }
           }
         }
       }
     }
-  }
+  },
+  "additionalProperties": true
 }

@@ -45,6 +45,7 @@ from typing import Any, Dict, Mapping, cast
 import numpy as np
 import pytest
 
+from scpn_fusion import __version__
 from scpn_fusion.core.eqdsk import GEqdsk
 from scpn_fusion.io.imas_connector import (
     geqdsk_to_imas_equilibrium,
@@ -79,7 +80,7 @@ def _has_jsonschema() -> bool:
 
 
 def _validate_against_schema(instance: Dict[str, Any], schema: Dict[str, Any]) -> None:
-    """Validate *instance* against a JSON Schema draft-07 dict."""
+    """Validate *instance* against a JSON Schema."""
     if _has_jsonschema():
         import jsonschema
 
@@ -354,15 +355,33 @@ class TestGeqdskToImasEquilibriumFields:
         """IDS should include a code block identifying the producer."""
         eq = _make_synthetic_geqdsk()
         ids = geqdsk_to_imas_equilibrium(eq)
-        assert "code" in ids
-        assert "name" in ids["code"]
-        assert "version" in ids["code"]
+        assert ids["code"] == {"name": "SCPN-Fusion-Core", "version": __version__}
 
     def test_synthetic_passes_schema(self, imas_eq_schema: Dict[str, Any]) -> None:
         """Synthetic GEqdsk -> IMAS equilibrium must pass the JSON schema."""
         eq = _make_synthetic_geqdsk()
         ids = geqdsk_to_imas_equilibrium(eq, time_s=1.0, shot=99999, run=0)
         _validate_against_schema(ids, imas_eq_schema)
+
+    def test_the_schema_names_every_field_that_the_export_writes(
+        self, imas_eq_schema: Dict[str, Any]
+    ) -> None:
+        """The schema is open for other programs, so it is closed for this check."""
+        import jsonschema
+
+        def closed(node: Any) -> Any:
+            if isinstance(node, dict):
+                made = {key: closed(value) for key, value in node.items()}
+                return {**made, "additionalProperties": False} if "properties" in node else made
+            return [closed(value) for value in node] if isinstance(node, list) else node
+
+        jsonschema.Draft202012Validator.check_schema(imas_eq_schema)
+        ids = geqdsk_to_imas_equilibrium(_make_synthetic_geqdsk())
+        strict = jsonschema.Draft202012Validator(closed(imas_eq_schema))
+        strict.validate(ids)
+        ids["time_slice"][0]["global_quantities"]["psi_axes"] = 0.0
+        with pytest.raises(jsonschema.ValidationError, match="psi_axes"):
+            strict.validate(ids)
 
 
 # =====================================================================

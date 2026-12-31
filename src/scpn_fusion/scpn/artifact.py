@@ -388,7 +388,7 @@ def load_artifact(path: Union[str, Path]) -> Artifact:
 def get_artifact_json_schema() -> Dict[str, Any]:
     """Return a formal JSON schema for ``.scpnctl.json`` artifacts."""
     return {
-        "$schema": "http://json-schema.org/draft-07/schema#",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "SCPN Controller Artifact",
         "type": "object",
         "required": ["meta", "topology", "weights", "readout", "initial_state"],
