@@ -3140,7 +3140,7 @@
     "python_capability_classes": 655,
     "python_capability_source_modules": 377,
     "rust_workspace_crates": 13,
-    "test_files": 735
+    "test_files": 736
   },
   "documentation": {
     "public_pages": [
@@ -3352,6 +3352,7 @@
       "tests/test_blob_transport.py",
       "tests/test_boris_pyo3_bridge.py",
       "tests/test_bounded_process.py",
+      "tests/test_brand_marks.py",
       "tests/test_burn_controller.py",
       "tests/test_c2u_public_frc_reference.py",
       "tests/test_cad_raytrace.py",

@@ -1,0 +1,3 @@
+Owner-supplied brand marks of the SCPN Reactor Systems group
+
+The PROTOSCIENCE logo, the ANULUM logo, and the SCPN Reactor Systems emblem and logo in docs/assets/brand/, the README display copies of the PROTOSCIENCE, ANULUM and Fortis Studio logos in docs/assets/, and the group emblem composited onto the README header image are supplied by the owner to identify the project in its README and documentation. The owner authorised this use on 4 December 2026. This identifier records that the marks are separately supplied assets. The repository licence does not grant a redistribution or trademark licence for them. Contact protoscience@anulum.li.

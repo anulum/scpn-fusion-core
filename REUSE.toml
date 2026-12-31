@@ -40,6 +40,18 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND BSD-3-Clause"
 
+# Owner-supplied brand marks, copied unchanged from the owner's brand kit.
+[[annotations]]
+path = [
+    "docs/assets/brand/**",
+    "docs/assets/protoscience_logo.png",
+    "docs/assets/anulum_logo.png",
+    "docs/assets/fortis_studio_logo.jpg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "1998-2026 Miroslav Šotek <protoscience@anulum.li>"
+SPDX-License-Identifier = "LicenseRef-Owner-Supplied-Emblem"
+
 # Project-generated synthetic reference data has its existing provenance-policy
 # terms represented as an explicit SPDX LicenseRef. Keep this list synchronized
 # with validation/reference_data/provenance_manifest.json.
