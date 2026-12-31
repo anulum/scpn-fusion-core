@@ -224,7 +224,8 @@ class MinimalPCA:
         """
         if self.mean_ is None or self.components_ is None:
             raise RuntimeError("PCA model not fitted before transform().")
-        return (X - self.mean_) @ self.components_.T
+        coefficients: FloatArray = (X - self.mean_) @ self.components_.T
+        return coefficients
 
     def inverse_transform(self, Z: FloatArray) -> FloatArray:
         """
@@ -237,7 +238,8 @@ class MinimalPCA:
         """
         if self.mean_ is None or self.components_ is None:
             raise RuntimeError("PCA model not fitted before inverse_transform().")
-        return Z @ self.components_ + self.mean_
+        fields: FloatArray = Z @ self.components_ + self.mean_
+        return fields
 
     def fit_transform(self, X: FloatArray) -> FloatArray:
         """
@@ -724,7 +726,7 @@ class NeuralEquilibriumAccelerator:
         if self._input_mean is None or self._input_std is None:
             raise RuntimeError("Input normalization statistics are unavailable.")
 
-        payload: dict[str, FloatArray] = {
+        payload: dict[str, FloatArray | NDArray[np.int64]] = {
             "n_components": np.array([self.cfg.n_components]),
             "grid_nh": np.array([self.cfg.grid_shape[0]]),
             "grid_nw": np.array([self.cfg.grid_shape[1]]),

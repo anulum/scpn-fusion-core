@@ -834,7 +834,10 @@ def _digital_twin_update(state: FloatArray, features: FloatArray) -> FloatArray:
         dtype=np.float64,
     )
     updated = coupling @ state + drive
-    return np.clip(updated, np.array([0.0, 0.2, 0.0, -2.0]), np.array([2.0, 2.0, 2.0, 2.0]))
+    limited: FloatArray = np.clip(
+        updated, np.array([0.0, 0.2, 0.0, -2.0]), np.array([2.0, 2.0, 2.0, 2.0])
+    )
+    return limited
 
 
 def _controller_decision(twin_state: FloatArray, features: FloatArray) -> FloatArray:

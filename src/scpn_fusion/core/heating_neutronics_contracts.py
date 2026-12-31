@@ -190,7 +190,7 @@ def mcnp_lite_transport_tbr(
             if weight <= 1e-3:
                 continue
             mfp_cm = 1.0 / max(sigma_tot, 1e-9)
-            s_cm = -mfp_cm * np.log(max(1e-12, 1.0 - rng.random()))
+            s_cm = float(-mfp_cm * np.log(max(1e-12, 1.0 - rng.random())))
             x_new = x_cm + direction * s_cm
             if x_new < 0.0:
                 x_new = 0.0

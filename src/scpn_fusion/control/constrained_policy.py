@@ -66,7 +66,8 @@ class LinearGaussianPolicy:
         s = np.asarray(obs, dtype=np.float64).ravel()
         if s.shape != (self.obs_dim,):
             raise ValueError(f"obs must have shape ({self.obs_dim},), got {s.shape}")
-        return self.w @ s + self.b
+        mean: FloatArray = self.w @ s + self.b
+        return mean
 
     def sample(self, obs: FloatArray, rng: np.random.Generator) -> FloatArray:
         """Draw a stochastic action ``a ~ N(mu, diag(sigma^2))``."""

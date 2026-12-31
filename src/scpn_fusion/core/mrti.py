@@ -85,7 +85,8 @@ def mrti_growth_rate(
     density = _require_positive("rho_kg_m3", rho_kg_m3)
 
     radicand = k_modes * acceleration - (k_modes * k_modes * b_perp * b_perp) / (MU_0 * density)
-    return cast(FloatArray, np.sqrt(np.maximum(radicand, 0.0)))
+    growth: FloatArray = np.sqrt(np.maximum(radicand, 0.0))
+    return growth
 
 
 def effective_acceleration_from_radius_rate(

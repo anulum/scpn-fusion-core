@@ -121,9 +121,10 @@ class NeuralSurrogate:
 
     def predict(self, current_state: FloatArray, action_delta: FloatArray) -> FloatArray:
         """Predict the next surrogate state after one coil-current delta vector."""
-        return np.asarray(current_state, dtype=np.float64) + (
+        predicted: FloatArray = np.asarray(current_state, dtype=np.float64) + (
             self.B @ np.asarray(action_delta, dtype=np.float64)
         )
+        return predicted
 
 
 class ModelPredictiveController:

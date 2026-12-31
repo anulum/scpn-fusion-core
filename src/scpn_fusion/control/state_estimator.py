@@ -88,13 +88,14 @@ class ExtendedKalmanFilter:
         F[0, 2] = dt
         F[1, 3] = dt
 
-        self.x = F @ self.x
+        predicted: FloatArray = F @ self.x
+        self.x = predicted
 
         # 2. Covariance propagation
         # Q is usually scaled by dt or dt^2
         self.P = F @ self.P @ F.T + self.Q * dt
 
-        return self.x
+        return predicted
 
     def update(self, z: FloatArray) -> FloatArray:
         """Correct the state estimate using a new measurement.
@@ -119,10 +120,11 @@ class ExtendedKalmanFilter:
         K = spd_solve(S, self.H @ self.P, name="innovation covariance").T
 
         # 4. Update state; Joseph-form covariance stays symmetric PSD.
-        self.x = self.x + K @ y
+        corrected: FloatArray = self.x + K @ y
+        self.x = corrected
         self.P = joseph_update(self.P, K, self.H, self.R)
 
-        return self.x
+        return corrected
 
     def estimate(self) -> FloatArray:
         """Return the current state estimate."""

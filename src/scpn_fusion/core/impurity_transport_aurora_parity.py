@@ -303,7 +303,8 @@ class AuroraParityImpuritySolver:
         else:
             coeff = self._parametric_coefficients(time_idx).line_radiation_w_m3[np.newaxis, :]
         ne = np.asarray(self.case.ne_t_r[time_idx], dtype=np.float64)
-        return ne[:, np.newaxis] * density * coeff
+        radiation: FloatArray = ne[:, np.newaxis] * density * coeff
+        return radiation
 
     def _line_power_total(self, line_density_r_z: FloatArray) -> float:
         if self.case.line_radiation_w_m3_t_r_z is not None:

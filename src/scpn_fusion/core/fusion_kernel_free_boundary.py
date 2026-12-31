@@ -95,7 +95,8 @@ def _green_function_vectorised(
     E_val = ellipe(k2)
     prefactor = _MU0 / (2.0 * np.pi) * np.sqrt(R_obs * R_src)
     flux = prefactor * ((2.0 - k2) * K_val - 2.0 * E_val) / k
-    return np.where(self_mask, 0.0, flux)
+    response: FloatArray = np.where(self_mask, 0.0, flux)
+    return response
 
 
 def compute_external_flux(kernel: Any, coils: "CoilSet") -> FloatArray:
@@ -260,7 +261,7 @@ def reconstruct_boundary_flux_from_coils(
     if x_points is not None:
         x_obs = _as_finite_points(x_points, name="x_points")
         x_response = build_mutual_inductance_matrix(kernel, coils, x_obs)
-        x_flux = x_response.T @ currents
+        x_flux: FloatArray = x_response.T @ currents
         x_flux_span = float(np.max(x_flux) - np.min(x_flux)) if x_flux.size else None
         x_pair_symmetry_error = None
         axis_for_symmetry = diagnostics.get("axis_point")

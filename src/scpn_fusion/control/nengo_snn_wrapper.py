@@ -125,7 +125,8 @@ class _LIFPopulation:
         self.ref_time[spiked] = self.tau_ref
         self.ref_time[:] = np.maximum(self.ref_time - self.dt, 0.0)
 
-        return spiked.astype(np.float64) / self.dt
+        rates: FloatArray = spiked.astype(np.float64) / self.dt
+        return rates
 
     def steady_rates(self, x_eval: FloatArray) -> FloatArray:
         """Analytic steady-state firing rates. Shape (n, len(x_eval))."""

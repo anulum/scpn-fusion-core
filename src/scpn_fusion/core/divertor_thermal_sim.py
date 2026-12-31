@@ -154,7 +154,7 @@ class DivertorLab:
             T_back = 300.0
 
             T_new = T_back + (q_surf * d) / k_eff
-            residual = abs(T_new - T_surf)
+            residual = float(abs(T_new - T_surf))
             if residual < best[0]:
                 best = (residual, T_new, q_surf, f_rad)
 

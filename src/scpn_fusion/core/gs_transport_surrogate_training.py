@@ -200,7 +200,8 @@ class MLPSurrogate:
         """Evaluate the MLP transport surrogate for one or more profiles."""
         h = _gelu(x @ self.W1 + self.b1)
         h = _gelu(h @ self.W2 + self.b2)
-        return h @ self.W3 + self.b3
+        coefficients: FloatArray = h @ self.W3 + self.b3
+        return coefficients
 
     def _params_dict(self) -> Dict[str, FloatArray]:
         return {

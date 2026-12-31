@@ -652,7 +652,7 @@ def _run_time_resolved_sourced_current_moment_evidence() -> dict[str, Any]:
         continuity_linf_residual_max = float(np.max(continuity_linf_residual_t))
         continuity_relative_residual_max = float(np.max(continuity_relative_residual_t))
         e_parallel_t = -np.gradient(a_parallel_t, time_t, axis=0)
-        field_particle_exchange_t = np.real(
+        field_particle_exchange_t: NDArray[np.float64] = np.real(
             np.sum(np.conj(j_parallel_t) * e_parallel_t, axis=(1, 2))
         )
         field_particle_exchange_ready = bool(

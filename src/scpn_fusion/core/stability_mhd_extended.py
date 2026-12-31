@@ -368,7 +368,7 @@ def peeling_ballooning_stability(
     Ip_approx = 2.0 * np.pi * r_minor * b_axis / (mu0 * q_edge * r_major)
     B_pol = mu0 * Ip_approx / B_pol_denom
 
-    j_crit = 2.0 * B_pol * f_shape / (mu0 * q_edge**2 * r_major)
+    j_crit = float(2.0 * B_pol * f_shape / (mu0 * q_edge**2 * r_major))
     j_crit = max(j_crit, 1e-6)
 
     s_edge = float(qp.shear[-1]) if len(qp.shear) > 0 else 2.0

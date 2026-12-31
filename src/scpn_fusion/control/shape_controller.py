@@ -367,12 +367,12 @@ class PlasmaShapeController:
 
 def iter_lower_single_null_target() -> ShapeTarget:
     """Return an ITER-like lower-single-null plasma boundary target."""
-    isoflux = []
+    isoflux: list[tuple[float, float]] = []
     theta = np.linspace(0, 2 * np.pi, 30)
     for t in theta:
         R = 6.2 + 2.0 * np.cos(t + 0.33 * np.sin(t))
         Z = 2.0 * 1.7 * np.sin(t)
-        isoflux.append((R, Z))
+        isoflux.append((float(R), float(Z)))
 
     gaps = [
         (8.2, 0.0, -1.0, 0.0),
