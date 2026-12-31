@@ -1605,7 +1605,7 @@
       "license_citation_required": false,
       "license_redistributable": true,
       "path": "rustbca.Cargo.lock",
-      "sha256": "a943792db5822e55e204a7d3200cb7f0025c22ebcb42c2b315c220193be2fa3d",
+      "sha256": "375586dfaea99e41452653d7ac11e16e4b69f4b3cdc9fd2e61b59850cff919e1",
       "size_bytes": 31596,
       "source": "Cargo-generated dependency resolution retained for the pinned optional RustBCA build. Records package versions and registry checksums, not vendored dependency source code.",
       "source_type": "repository_dependency_lock"
@@ -4903,7 +4903,7 @@
       "source_type": "derived_review_envelope"
     }
   ],
-  "generated_at_utc": "2026-12-24T20:39:23.799430+00:00",
+  "generated_at_utc": "2026-12-31T16:42:42.310169+00:00",
   "license_registry": [
     {
       "attribution_required": true,
