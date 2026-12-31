@@ -297,3 +297,24 @@ class TestEqdskSourceConvention:
         assert eq.source_convention_metadata["provenance"] == "public_sparc_named_adapter_no_match"
         np.testing.assert_allclose(eq.ffprime, scaled.ffprime, rtol=0, atol=0)
         np.testing.assert_allclose(eq.pprime, scaled.pprime, rtol=0, atol=0)
+
+
+class TestSizesOfAWrittenFile:
+    """A file announces its sizes once, so every array has to keep them."""
+
+    @pytest.mark.parametrize("name", ["fpol", "pres", "ffprime", "pprime", "qpsi"])
+    def test_a_short_profile_is_refused(self, tmp_path: Path, name: str) -> None:
+        """The reader would take the next values for the missing ones."""
+        eq = _make_synthetic()
+        setattr(eq, name, getattr(eq, name)[1:])
+        path = tmp_path / "short.geqdsk"
+        with pytest.raises(ValueError, match=f"{name} has 16 values, a grid of 17"):
+            write_geqdsk(eq, path)
+        assert not path.exists()
+
+    def test_a_turned_map_is_refused(self, tmp_path: Path) -> None:
+        """Rows are heights in this format."""
+        eq = _make_synthetic(nw=17, nh=21)
+        eq.psirz = eq.psirz.T
+        with pytest.raises(ValueError, match="psirz must have the shape"):
+            write_geqdsk(eq, tmp_path / "turned.geqdsk")

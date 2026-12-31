@@ -549,8 +549,20 @@ def write_geqdsk(eq: GEqdsk, path: Union[str, Path]) -> None:
         Equilibrium data.
     path : str or Path
         Output file path.
+
+    Raises
+    ------
+    ValueError
+        A profile or the flux map does not have the size that the file announces, so
+        every value after it would be read as another quantity.
     """
     path = Path(path)
+    for name in ("fpol", "pres", "ffprime", "pprime", "qpsi"):
+        size = int(getattr(eq, name).size)
+        if size != eq.nw:
+            raise ValueError(f"GEQDSK {name} has {size} values, a grid of {eq.nw} needs as many.")
+    if eq.psirz.shape != (eq.nh, eq.nw):
+        raise ValueError(f"GEQDSK psirz must have the shape ({eq.nh}, {eq.nw}).")
 
     def _fmt(val: float) -> str:
         return f"{float(val):24.17e}"
