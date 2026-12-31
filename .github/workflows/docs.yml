@@ -33,8 +33,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -333,9 +331,6 @@ jobs:
       - name: Refuse pages that miss WCAG 2.2 AA
         run: make accessibility SITE=site
 
-      - name: Setup Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
-
       - name: Upload to Pages
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:
@@ -348,6 +343,9 @@ jobs:
     needs: [assemble-site]
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    permissions:
+      pages: write  # the deployment
+      id-token: write  # its proof of origin
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

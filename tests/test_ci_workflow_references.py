@@ -184,6 +184,19 @@ def test_every_job_ends_before_the_six_hours_of_the_host() -> None:
     assert unlimited == []
 
 
+def test_no_workflow_gives_every_job_the_right_to_write() -> None:
+    """A right to write stands at the job that needs it, never at the head of a workflow."""
+    import yaml
+
+    broad = {}
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        granted = workflow.get("permissions", "none stated")
+        if granted != "read-all" and (not isinstance(granted, dict) or "write" in granted.values()):
+            broad[path.name] = granted
+    assert broad == {}
+
+
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
     """Portable custody tests use the exact upstream API, not host-local data."""
     workflow = _workflow_text()
