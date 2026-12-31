@@ -56,6 +56,20 @@ def test_jax_bessel_j0_matches_reference_and_has_regular_axis_derivative():
     assert axis_derivative == pytest.approx(0.0, abs=1.0e-12)
 
 
+@pytest.mark.parametrize("double", [False, True])
+def test_jax_bessel_j0_has_a_finite_derivative_in_both_precisions(double: bool) -> None:
+    """The derivative is -J1 on both sides of the change of the approximation at 8."""
+    import jax
+    import jax.numpy as jnp
+    from jax.experimental import enable_x64
+    from scipy.special import j1
+
+    with enable_x64(double):
+        x = jnp.array([0.0, 1.0e-20, 1.0e-3, 0.5, 7.9, 8.1, 20.0])
+        derivative = np.asarray(jax.vmap(jax.grad(_bessel_j0_jax))(x))
+    np.testing.assert_allclose(derivative, -j1(np.asarray(x)), atol=2.0e-6)
+
+
 def test_jax_solver_finite_gamma(cbc_params, small_grid_params):
     result = solve_linear_gk_jax(**cbc_params, **small_grid_params)
     assert isinstance(result, LinearGKResult)

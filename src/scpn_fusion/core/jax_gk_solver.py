@@ -81,7 +81,9 @@ def _bessel_j0_jax(x: Any) -> Any:
     )
     small = small_num / small_den
 
-    ax_safe = jnp.maximum(ax, 1.0e-30)
+    # Only |x| >= 8 takes this branch. Held at 8 below it, the branch and its derivative
+    # stay finite in single precision too, so that they cannot spoil the other one.
+    ax_safe = jnp.maximum(ax, 8.0)
     z = 8.0 / ax_safe
     y_large = z * z
     phase = ax_safe - 0.785398164
