@@ -335,16 +335,8 @@
       "permissions": {
         "contents": "read"
       },
-      "secrets": {
-        "SCPN_PLATFORM_TOKEN": "${{ secrets.SCPN_PLATFORM_TOKEN }}"
-      },
-      "workflow_call": {
-        "secrets": {
-          "SCPN_PLATFORM_TOKEN": {
-            "required": "true"
-          }
-        }
-      }
+      "secrets": {},
+      "workflow_call": {}
     },
     "reference-evidence": {
       "path": ".github/workflows/ci-reference-evidence.yml",

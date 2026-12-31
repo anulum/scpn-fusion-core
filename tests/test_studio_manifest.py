@@ -26,7 +26,7 @@ def test_manifest_builds_with_studio_identity() -> None:
     assert len(data["verbs"]) == len(verbs.FUSION_VERBS) == 8
     assert data["content_digest"].startswith("sha256:")
     assert data["contract_era"] == "v2"
-    assert data["platform_sdk"] == ">=0.11.3.dev0,<0.12"
+    assert data["platform_sdk"] == ">=0.11.4,<0.12"
     assert data["transport_profile"] == "local-first"
 
 

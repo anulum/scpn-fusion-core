@@ -5,26 +5,17 @@ Studio Federation Surface
 The Studio federation surface publishes a machine-readable description of the
 FUSION package for Hub ingestion. It is optional at install time and enabled by
 the ``studio`` extra. Like the core package, this extra requires Python 3.11
-or later; it also requires ``scpn-studio-platform>=0.11.3.dev0,<0.12``.
-The published SDK 0.11.2 does not implement the v2 contract; install the exact
-canonical source first:
+or later; it also requires ``scpn-studio-platform>=0.11.4,<0.12``, the first
+release with the v2 contract:
 
 .. code-block:: bash
 
-   # Set this to your authorised canonical Platform checkout.
-   PLATFORM_SDK_SOURCE=/path/to/SCPN-STUDIO-PLATFORM
-   test "$(git -C "$PLATFORM_SDK_SOURCE" rev-parse HEAD)" = 6488f45b49f74e6e1d1580db8563698787250913
-   python -m pip install --require-hashes -r requirements/studio.txt
-   python -m pip install --no-deps --no-build-isolation "$PLATFORM_SDK_SOURCE"
    python -m pip install -e '.[studio]'
    python -m pip check
 
-For a hash-locked review install on Python 3.11 or 3.12, install
-``requirements/studio.txt`` after the corresponding core/CI requirements.
-The Studio lock pins the SDK's runtime and build dependencies. The SDK source
-is pinned separately to the exact commit above; the lock does not substitute
-the older PyPI wheel. A standalone PyPI-only extra install remains gated until
-a compatible SDK release is authorised and available.
+For a hash-locked review install on Python 3.12, install
+``requirements/studio.txt`` after the corresponding core/CI requirements. The
+Studio lock pins the released SDK and its dependencies.
 
 The public package is ``scpn_fusion.studio``. It exposes three contracts:
 
@@ -95,10 +86,8 @@ explicit ``supported_eras`` API before using the following aggregation recipe:
 
    snapshot = aggregate_federation([document], supported_eras={"v2"})
 
-That API is implemented in Platform's canonical source commit
-``6488f45b49f74e6e1d1580db8563698787250913`` (0.11.3.dev0); it is absent from
-the published 0.11.2 wheel. Use a keeper containing that change and select its
-supported era explicitly. A v1-only keeper must continue to refuse the v2
+That API is part of the Platform release 0.11.4; it is absent from 0.11.2. Use a
+keeper containing it and select its supported era explicitly. A v1-only keeper must continue to refuse the v2
 manifest. The manifest declaration grants no authority to alter the evidence
 gate, create seals, or reclassify historical results.
 

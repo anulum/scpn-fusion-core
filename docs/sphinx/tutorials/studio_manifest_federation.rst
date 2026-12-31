@@ -5,15 +5,10 @@ Emit a Studio Federation Manifest
 This tutorial shows how to emit and check the Studio federation document from
 the canonical source installation.
 
-Prerequisite: use Python 3.11 or later and install this Fusion checkout with the
-canonical Platform SDK source. Follow the hash-locked source installation recipe
-in :doc:`../userguide/studio_federation` before continuing. That recipe pins
-Platform commit ``6488f45b49f74e6e1d1580db8563698787250913`` and installs its
-runtime and build dependencies before installing Fusion's ``studio`` extra.
-
-Published SDK 0.11.2 does not implement the required v2 contract. A standalone
-PyPI-only extra installation remains gated until a compatible SDK release is
-authorised and available.
+Prerequisite: use Python 3.11 or later and install this Fusion checkout with its
+``studio`` extra, as :doc:`../userguide/studio_federation` describes. The extra
+brings the Platform SDK 0.11.4 or later; the release 0.11.2 and older ones do
+not implement the required v2 contract.
 
 1. Inspect the manifest in Python
 =================================

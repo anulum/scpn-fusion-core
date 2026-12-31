@@ -20,7 +20,7 @@ Optional runtime stacks are exposed via extras:
 - ``[ui]``: Streamlit dashboard
 - ``[ml]``: JAX/JAXLIB ML lanes
 - ``[rl]``: Gymnasium RL environments
-- ``[studio]``: Studio federation (Python 3.11 or later; Platform >= 0.11.3.dev0, < 0.12)
+- ``[studio]``: Studio federation (Python 3.11 or later; Platform >= 0.11.4, < 0.12)
 - ``[full]``: all optional runtime stacks + physics extras
 
 From PyPI (Recommended)
