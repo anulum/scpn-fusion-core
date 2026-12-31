@@ -299,9 +299,9 @@ class AnalyticEquilibriumSolver:
             out_path = default_artifact_path("validation", "iter_analytic_config.json")
         else:
             out_path = Path(output_path)
+        text = json.dumps(self.kernel.cfg, indent=4, allow_nan=False)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        with out_path.open("w", encoding="utf-8") as f:
-            json.dump(self.kernel.cfg, f, indent=4)
+        out_path.write_text(text, encoding="utf-8")
         self._log(f"Saved analytic configuration: {out_path}")
         return str(out_path)
 

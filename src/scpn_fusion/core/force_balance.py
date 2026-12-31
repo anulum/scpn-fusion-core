@@ -164,7 +164,7 @@ class ForceBalanceSolver:
         )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(
-            json.dumps(self.analyzer.kernel.cfg, indent=4),
+            json.dumps(self.analyzer.kernel.cfg, indent=4, allow_nan=False),
             encoding="utf-8",
         )
         print(f"Balanced Config Saved: {out_path}")

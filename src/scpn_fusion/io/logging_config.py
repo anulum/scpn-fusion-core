@@ -11,9 +11,37 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import sys
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Any, Dict
+
+
+def named_non_finite(value: Any) -> Any:
+    """Return a log value in which JSON's missing numbers stand by their names.
+
+    A record has to reach the reader even when it reports a number that is not
+    finite, and JSON has no token for one.
+
+    Parameters
+    ----------
+    value
+        Value of a log record; mappings, lists and tuples are searched.
+
+    Returns
+    -------
+    Any
+        The same value with ``"nan"``, ``"inf"`` or ``"-inf"`` in place of
+        every such number.
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(float(value))
+    if isinstance(value, Mapping):
+        return {key: named_non_finite(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [named_non_finite(item) for item in value]
+    return value
 
 
 class FusionJSONFormatter(logging.Formatter):
@@ -51,7 +79,7 @@ class FusionJSONFormatter(logging.Formatter):
         if record.exc_info:
             log_data["exception"] = self.formatException(record.exc_info)
 
-        return json.dumps(log_data)
+        return json.dumps(named_non_finite(log_data), allow_nan=False)
 
 
 def setup_fusion_logging(

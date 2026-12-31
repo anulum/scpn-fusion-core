@@ -309,5 +309,5 @@ def bundle_pretrained_surrogates(
         "coverage": _default_surrogate_coverage(),
     }
     weights_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, allow_nan=False), encoding="utf-8")
     return manifest

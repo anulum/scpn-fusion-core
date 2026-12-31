@@ -139,6 +139,5 @@ def write_reference_data(output_dir: str | Path = TGLF_REF_DIR) -> None:
         fname = _reference_case_filename(name)
         path = output_dir / fname
         payload = {"case_name": name, "source": "TGLF v4 reference", **data}
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
+        path.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
         logger.info("Wrote TGLF reference: %s", path)

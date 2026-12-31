@@ -46,7 +46,9 @@ def _sha256_file(path: Path) -> str:
 
 def _canonical_json_sha256(payload: JsonObject) -> str:
     """Return a SHA-256 digest for a canonical JSON payload."""
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -225,6 +227,8 @@ def run_full_reproduction(
     report = build_reproduction_report()
     json_output.parent.mkdir(parents=True, exist_ok=True)
     markdown_output.parent.mkdir(parents=True, exist_ok=True)
-    json_output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    json_output.write_text(
+        json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8"
+    )
     markdown_output.write_text(render_reproduction_markdown(report), encoding="utf-8")
     return report

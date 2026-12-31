@@ -304,8 +304,9 @@ class IntegratedScenarioSimulator:
                 "relaxation_factor": 0.1,
             },
         }
+        text = json.dumps(cfg_dict, allow_nan=False)
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".json") as f:
-            json.dump(cfg_dict, f)
+            f.write(text)
             temp_path = f.name
 
         solver = TransportSolver(temp_path)
@@ -727,4 +728,4 @@ class IntegratedScenarioSimulator:
             ],
         }
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        path.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")

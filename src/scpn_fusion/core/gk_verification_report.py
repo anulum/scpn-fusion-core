@@ -92,7 +92,7 @@ class VerificationReport:
 
     def to_json(self, path: str | Path | None = None) -> str:
         """Serialise the verification summary and optionally write it to disk."""
-        text = json.dumps(self.to_dict(), indent=2)
+        text = json.dumps(self.to_dict(), indent=2, allow_nan=False)
         if path is not None:
             Path(path).write_text(text)
         return text

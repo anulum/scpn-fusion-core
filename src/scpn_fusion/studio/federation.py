@@ -338,7 +338,7 @@ def build_federation_document() -> dict[str, Any]:
 
 def _serialised_document() -> str:
     """Return the canonical serialised federation document (the on-disk form)."""
-    return json.dumps(build_federation_document(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(build_federation_document(), indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 def write_federation_document(repo_root: Path | None = None) -> Path:

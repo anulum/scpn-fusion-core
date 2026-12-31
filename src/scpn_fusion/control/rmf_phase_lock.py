@@ -294,7 +294,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         config=cfg,
     )
     if args.json:
-        sys.stdout.write(json.dumps(summary, sort_keys=True) + "\n")
+        sys.stdout.write(json.dumps(summary, sort_keys=True, allow_nan=False) + "\n")
     else:
         sys.stdout.write(
             "RMF software horizon evaluated: "

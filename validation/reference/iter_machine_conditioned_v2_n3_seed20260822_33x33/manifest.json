@@ -18,7 +18,7 @@
       "file": "diagnostics.npy",
       "logical_bytes": 240,
       "role": "diagnostics",
-      "sha256": "53ac8a5afdc6022046c282fd2a6385c1fc23df0c4018c3d646a32b9e5bcd482d",
+      "sha256": "aa64b3d6972ebca9ce9a886db7e78130ebce9571dee6ce09d8633c5be45f5415",
       "shape": [
         3,
         10
@@ -76,7 +76,7 @@
       "file": "plasma_support_weights.npy",
       "logical_bytes": 8712,
       "role": "plasma_support_weights",
-      "sha256": "a836bf3a392498fe874f61ef69bd51e3603a04f804d3e6e3ff0f544a3d5925de",
+      "sha256": "82f912cc37107c73fb873a3a1a59e662ec82c26376641b5bcab7a2af97aba542",
       "shape": [
         33,
         33
@@ -88,7 +88,7 @@
       "file": "psi_total.npy",
       "logical_bytes": 26136,
       "role": "psi_total",
-      "sha256": "137b3a40b85d622cec6dafec4139a2fcf76805db245d91accf53a65dab95ae1b",
+      "sha256": "d421ce899c07afa7309b9a7709a5de7c7a6acddd6fd93c0982772191ebe91ae1",
       "shape": [
         3,
         33,
@@ -491,11 +491,11 @@
       },
       "recovery_store": {
         "path": "src/scpn_fusion/io/recoverable_npy_dataset.py",
-        "sha256": "5c32a8edbd7547ad7cc2b59aa976094b1bb6b3d8c491807e587ae0cc6e897b5a"
+        "sha256": "2bf074eff9d7ba477d4f97f7eb6a6bab8d070cb622454e753442fec9b85abe41"
       }
     },
     "repository": "https://github.com/anulum/scpn-fusion-core",
-    "repository_head_context": "e55649d2e8fabc048e156876e60ed4bee0da654f"
+    "repository_head_context": "0f3e26ef85ac1c213b4765d2a66f9f7fca9515f4"
   },
   "tolerances": {
     "diagnostic_replay_max_abs": 1e-12,

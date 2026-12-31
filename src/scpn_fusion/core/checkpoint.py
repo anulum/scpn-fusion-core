@@ -61,8 +61,9 @@ def save_checkpoint(
         "timestamp": float(np.datetime64("now").astype(float)),  # Simple epoch
     }
 
+    text = json.dumps(data, indent=2, allow_nan=False)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        f.write(text)
 
 
 def load_checkpoint(path: Path | str) -> tuple[dict[str, Any], int, dict[str, Any]]:

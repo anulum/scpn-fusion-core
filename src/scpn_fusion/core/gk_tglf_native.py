@@ -345,10 +345,11 @@ class TGLFNativeSolver(GKSolverBase):
                 "alpha_cs": float(self.config.alpha_cs),
             },
         }
+        text = json.dumps(payload, allow_nan=False)
         with tempfile.NamedTemporaryFile(
             mode="w", encoding="utf-8", prefix="tglf_native_", suffix=".json", delete=False
         ) as handle:
-            json.dump(payload, handle)
+            handle.write(text)
             return Path(handle.name)
 
     def run(self, input_path: Path, *, timeout_s: float = 30.0) -> GKOutput:

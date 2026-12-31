@@ -187,7 +187,7 @@ class TGLFSolver(GKSolverBase):
         input_file = base / "input.tglf"
         input_file.write_text(render_tglf_input(deck), encoding="utf-8")
         (base / _DECK_METADATA_NAME).write_text(
-            json.dumps(asdict(deck), indent=2, sort_keys=True) + "\n",
+            json.dumps(asdict(deck), indent=2, sort_keys=True, allow_nan=False) + "\n",
             encoding="utf-8",
         )
         return base

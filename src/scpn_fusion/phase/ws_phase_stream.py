@@ -256,7 +256,7 @@ class PhaseStreamServer:
             if not self._clients:
                 await asyncio.sleep(0.05)
                 continue
-            broadcast(self._up_to_date(), json.dumps(self.monitor.tick()))
+            broadcast(self._up_to_date(), json.dumps(self.monitor.tick(), allow_nan=False))
             await asyncio.sleep(self.tick_interval_s)
 
     async def serve(

@@ -104,13 +104,14 @@ def _generate_gs_transport_pairs(
             }
             config["target"] = {"kappa": kappa}
 
+            text = json.dumps(config, allow_nan=False)
             with tempfile.NamedTemporaryFile(
                 mode="w",
                 suffix=".json",
                 delete=False,
                 encoding="utf-8",
             ) as f:
-                json.dump(config, f)
+                f.write(text)
                 tmp_path = f.name
 
             try:

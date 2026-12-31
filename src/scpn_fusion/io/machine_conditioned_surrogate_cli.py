@@ -76,7 +76,7 @@ def run_training_cli(
         early_stopping_patience=args.early_stopping_patience,
         resume=args.resume,
     )
-    LOGGER.info("%s", json.dumps(result, indent=2, sort_keys=True))
+    LOGGER.info("%s", json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 
 
 __all__ = ["run_training_cli"]

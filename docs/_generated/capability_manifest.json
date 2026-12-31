@@ -3131,7 +3131,7 @@
     "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 730
+    "test_files": 731
   },
   "documentation": {
     "public_pages": [
@@ -3929,6 +3929,7 @@
       "tests/test_stress_campaign_policies.py",
       "tests/test_stress_campaign_recovery.py",
       "tests/test_strict_array_contract.py",
+      "tests/test_strict_json_writers.py",
       "tests/test_structure.py",
       "tests/test_studio_exactness.py",
       "tests/test_studio_ingest.py",

@@ -233,7 +233,7 @@ def atomic_json(path: Path, payload: Mapping[str, Any]) -> None:
         temporary = Path(handle.name)
     try:
         with temporary.open("w", encoding="utf-8") as handle:
-            json.dump(payload, handle, indent=2, sort_keys=True)
+            json.dump(payload, handle, indent=2, sort_keys=True, allow_nan=False)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())

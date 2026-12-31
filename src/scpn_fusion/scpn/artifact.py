@@ -615,6 +615,6 @@ def save_artifact(
     if packed_dict is not None:
         obj["weights"]["packed"] = packed_dict
 
+    text = json.dumps(obj, indent=2, allow_nan=False)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2)
-        f.write("\n")
+        f.write(text + "\n")

@@ -74,9 +74,8 @@ def write_ids(ids_dict: Mapping[str, Any], path: str | Path) -> None:
     _validate_json_shape(ids_dict)
     _validate_minimal_ids_schema(ids_dict)
 
-    path_obj = Path(path)
-    with path_obj.open("w", encoding="utf-8") as f:
-        json.dump(dict(ids_dict), f, indent=2, default=_numpy_serializer)
+    text = json.dumps(dict(ids_dict), indent=2, default=_numpy_serializer, allow_nan=False)
+    Path(path).write_text(text, encoding="utf-8")
 
 
 def read_ids(path: str | Path) -> dict[str, Any]:

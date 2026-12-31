@@ -76,12 +76,18 @@ def declared_surface() -> dict[str, bytes]:
     """
     surface: dict[str, bytes] = {
         f"verb/{verb.name}": json.dumps(
-            verb.to_dict(), sort_keys=True, separators=(",", ":")
+            verb.to_dict(),
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
         ).encode("utf-8")
         for verb in FUSION_VERBS
     }
     surface["evidence/schemas"] = json.dumps(
-        list(evidence_schemas()), sort_keys=True, separators=(",", ":")
+        list(evidence_schemas()),
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
     ).encode("utf-8")
     return surface
 
