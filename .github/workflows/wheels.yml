@@ -20,7 +20,7 @@ on:
 
 concurrency:
   group: wheels-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false  # an upload that has begun is never cut off
 
 permissions:
   contents: read

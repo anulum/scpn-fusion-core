@@ -197,6 +197,18 @@ def test_no_workflow_gives_every_job_the_right_to_write() -> None:
     assert broad == {}
 
 
+def test_a_later_run_never_cuts_off_an_upload() -> None:
+    """Workflows that upload to a package index wait for the run before them."""
+    import yaml
+
+    uploading = {
+        path.name: yaml.load(text, Loader=yaml.BaseLoader)["concurrency"]["cancel-in-progress"]
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        if "pypa/gh-action-pypi-publish@" in (text := path.read_text(encoding="utf-8"))
+    }
+    assert uploading == {"publish.yml": "false", "wheels.yml": "false"}
+
+
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
     """Portable custody tests use the exact upstream API, not host-local data."""
     workflow = _workflow_text()
