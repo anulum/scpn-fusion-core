@@ -5,17 +5,44 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — Genetic Optimizer
+import contextlib
+import json
+import os
+import sys
+import time
+
 import numpy as np
 from scipy.optimize import differential_evolution
-import sys
-import os
-import json
-import time
 
 # Add src to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
 
 from scpn_fusion.core.fusion_kernel import FusionKernel
+
+DIVERGED_COST = 1.0e6
+"""Cost of currents without an equilibrium, far above that of any solved case."""
+
+
+def solve_quietly(kernel: FusionKernel) -> bool:
+    """Solve the equilibrium without its printed progress.
+
+    Parameters
+    ----------
+    kernel
+        Solver with the currents to try.
+
+    Returns
+    -------
+    bool
+        Whether the solver ended without an error. An interrupt by the user is no
+        such error and ends the calibration.
+    """
+    with open(os.devnull, "w") as devnull, contextlib.redirect_stdout(devnull):
+        try:
+            kernel.solve_equilibrium()
+        except Exception:
+            return False
+    return True
 
 
 def genetic_calibration():
@@ -58,14 +85,8 @@ def genetic_calibration():
             kernel.cfg["coils"][i]["current"] = I
 
         # Run Simulation
-        # Mute output for speed
-        original_stdout = sys.stdout
-        sys.stdout = open(os.devnull, "w")
-        try:
-            kernel.solve_equilibrium()
-        except:
-            pass  # Ignore divergences
-        sys.stdout = original_stdout
+        if not solve_quietly(kernel):
+            return DIVERGED_COST  # the field is a leftover and says nothing about them
 
         # Analyze Result
         idx_max = np.argmax(kernel.Psi)
@@ -120,7 +141,7 @@ def genetic_calibration():
         disp=True,  # Show progress
     )
 
-    print(f"\n--- EVOLUTION COMPLETE in {time.time()-t0:.1f}s ---")
+    print(f"\n--- EVOLUTION COMPLETE in {time.time() - t0:.1f}s ---")
     print(f"Best Fitness: {result.fun:.4f}")
     print("Optimal DNA (Currents):")
 
