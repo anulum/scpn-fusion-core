@@ -17,6 +17,7 @@ jobs:
   python-research-gate:
     name: Python Research Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

@@ -158,6 +158,7 @@ jobs:
     - validation-regression
     if: ${{ always() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions: {}
     steps:
     - name: Harden the runner (audit egress)

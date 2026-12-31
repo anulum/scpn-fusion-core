@@ -31,6 +31,7 @@ jobs:
   python-dependency-audit:
     name: Python Dependency Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -90,6 +91,7 @@ jobs:
   rust-dependency-audit:
     name: Rust Dependency Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     defaults:
       run:
         working-directory: scpn-fusion-rs
@@ -119,6 +121,7 @@ jobs:
   snyk-audit:
     name: Snyk Dependency Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     env:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
     steps:

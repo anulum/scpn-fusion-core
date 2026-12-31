@@ -17,6 +17,7 @@ jobs:
   github-token-format-guard:
     name: GitHub Token Format Guard
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
@@ -30,6 +31,7 @@ jobs:
   rust-audit:
     name: Rust Security Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     defaults:

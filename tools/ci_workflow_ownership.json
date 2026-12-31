@@ -28,6 +28,7 @@
       ],
       "if": "${{ always() }}",
       "runs-on": "ubuntu-latest",
+      "timeout-minutes": "180",
       "permissions": {},
       "steps": [
         {

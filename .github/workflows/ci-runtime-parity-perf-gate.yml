@@ -17,6 +17,7 @@ jobs:
   runtime-parity-perf-gate:
     name: Runtime Parity + Perf Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     env:
       JAX_ENABLE_X64: 'true'
     permissions:

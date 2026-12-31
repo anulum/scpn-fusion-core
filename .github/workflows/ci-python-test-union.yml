@@ -27,6 +27,7 @@ jobs:
   python-test-union:
     name: Python test union and coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

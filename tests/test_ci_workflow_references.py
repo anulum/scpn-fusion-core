@@ -169,6 +169,21 @@ def test_inventory_and_preflight_share_the_shards_environment() -> None:
     )
 
 
+def test_every_job_ends_before_the_six_hours_of_the_host() -> None:
+    """A hanging job is ended by its own limit; a caller leaves that to the called jobs."""
+    import yaml
+
+    unlimited = [
+        f"{path.name}: {name}"
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        for name, job in yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)[
+            "jobs"
+        ].items()
+        if "uses" not in job and not 0 < int(job.get("timeout-minutes", "0")) < 360
+    ]
+    assert unlimited == []
+
+
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
     """Portable custody tests use the exact upstream API, not host-local data."""
     workflow = _workflow_text()

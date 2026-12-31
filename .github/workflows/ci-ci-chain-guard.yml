@@ -17,6 +17,7 @@ jobs:
   ci-chain-guard:
     name: CI Chain Guard
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       actions: read
       contents: read

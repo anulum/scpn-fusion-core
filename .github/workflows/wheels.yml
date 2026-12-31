@@ -34,6 +34,7 @@ jobs:
   build-wheels:
     name: Build wheels (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +63,7 @@ jobs:
   build-sdist:
     name: Build native sdist
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -84,6 +86,7 @@ jobs:
     name: Publish Rust wheels to PyPI
     needs: [build-wheels, build-sdist]
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     if: >
       (startsWith(github.ref, 'refs/tags/v') && vars.WHEELS_PUBLISH_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main')

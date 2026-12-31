@@ -17,6 +17,7 @@ jobs:
   rust-benchmarks:
     name: Rust Benchmarks
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     defaults:

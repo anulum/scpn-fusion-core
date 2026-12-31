@@ -17,6 +17,7 @@ jobs:
   geometry-3d-smoke:
     name: Geometry 3D Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

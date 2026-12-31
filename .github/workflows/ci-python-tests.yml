@@ -26,6 +26,7 @@ jobs:
   python-tests:
     name: Python ${{ matrix.python-version }} shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     strategy:
@@ -138,6 +139,7 @@ jobs:
   python-test-inventory:
     name: Python ${{ matrix.python-version }} test inventory and CI contracts
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     strategy:
@@ -244,6 +246,7 @@ jobs:
   python-release-gate:
     name: Python ${{ matrix.python-version }} release preflight
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     strategy:

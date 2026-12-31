@@ -17,6 +17,7 @@ jobs:
   smoke-install:
     name: Install Smoke (${{ matrix.os }} / ${{ matrix.profile }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
     permissions:
       contents: read
     continue-on-error: ${{ matrix.allow_failure }}

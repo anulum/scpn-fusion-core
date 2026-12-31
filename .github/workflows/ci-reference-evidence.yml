@@ -17,6 +17,7 @@ jobs:
   rmse-dashboard-smoke:
     name: RMSE Dashboard Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
@@ -67,6 +68,7 @@ jobs:
   real-shot-validation:
     name: Real-Shot Validation Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
@@ -123,6 +125,7 @@ jobs:
   benchmark-provenance-smoke:
     name: Benchmark Provenance Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
