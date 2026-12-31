@@ -6,7 +6,7 @@
     "packages": {
       "omas": "0.95.2",
       "freeqdsk": "0.5.2",
-      "numpy": "2.5.5",
+      "numpy": "2.6.0",
       "scipy": "1.18.1",
       "jax": "0.7.2"
     },
@@ -21,7 +21,7 @@
     ],
     "logic_sources_sha256": "4bce69425358cdab41df3dc82b48d6c560d72577e87f015ddba491b1e3f44371",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "088c0d19050a785e98eec6d2a67d5e1c67c2ec2a0e8a2213c4bd078a1e8ea921"
+    "pinned_requirements_sha256": "cabec39454852bdb6cdc0588885cd9f0a76e9defafae3557f64e5894230253be"
   },
   "disclosure": "reproduction lanes are warm-started from the EFIT psi and use reference-derived normalisation anchors (psi_axis, psi_bnd, plasma-region Ip) - they are consistency/reproduction checks, not blind prediction or independent branch selection; the cold-start lane demonstrates that limitation explicitly",
   "operator": {
