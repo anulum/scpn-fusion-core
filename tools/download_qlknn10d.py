@@ -55,6 +55,10 @@ CITATION = (
     "Phys. Plasmas 27, 022310. doi:10.1063/1.5134126"
 )
 
+#: Seconds one read may wait for the server; a server that falls silent ends the run.
+QUERY_TIMEOUT_S = 30.0
+TRANSFER_TIMEOUT_S = 60.0
+
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "data" / "qlknn10d"
 
 
@@ -79,7 +83,9 @@ def _human_size(n: int) -> str:
     return f"{size:.1f} TB"
 
 
-def _download_with_progress(url: str, dest: Path, expected_size: int = 0) -> None:
+def _download_with_progress(
+    url: str, dest: Path, expected_size: int = 0, timeout_s: float = TRANSFER_TIMEOUT_S
+) -> None:
     """Download a URL to *dest* with a progress indicator."""
     dest.parent.mkdir(parents=True, exist_ok=True)
 
@@ -99,7 +105,7 @@ def _download_with_progress(url: str, dest: Path, expected_size: int = 0) -> Non
         print(f"  Resuming {dest.name} from {_human_size(start_byte)}...")
 
     try:
-        with urllib.request.urlopen(req) as resp, open(dest, mode) as f:
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp, open(dest, mode) as f:
             total = expected_size or int(resp.headers.get("Content-Length", 0))
             downloaded = start_byte
             t0 = time.monotonic()
@@ -133,10 +139,25 @@ def _download_with_progress(url: str, dest: Path, expected_size: int = 0) -> Non
             raise
 
 
-def fetch_zenodo_files() -> list[dict[str, Any]]:
-    """Query the Zenodo API for the file listing of this record."""
+def fetch_zenodo_files(
+    api_url: str = ZENODO_API_URL, timeout_s: float = QUERY_TIMEOUT_S
+) -> list[dict[str, Any]]:
+    """Query the Zenodo API for the file listing of this record.
+
+    Parameters
+    ----------
+    api_url
+        Address of the record.
+    timeout_s
+        Seconds one read may wait for the server.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Name, size, checksum and address of every file.
+    """
     print(f"Querying Zenodo record {ZENODO_RECORD_ID}...")
-    with urllib.request.urlopen(ZENODO_API_URL) as resp:
+    with urllib.request.urlopen(api_url, timeout=timeout_s) as resp:
         meta = json.loads(resp.read().decode())
 
     files: list[dict[str, Any]] = []
@@ -156,15 +177,27 @@ def fetch_zenodo_files() -> list[dict[str, Any]]:
 # ── Main operations ──────────────────────────────────────────────────
 
 
-def download(output_dir: Path) -> None:
-    """Download all dataset files from Zenodo."""
+def download(
+    output_dir: Path, api_url: str = ZENODO_API_URL, timeout_s: float = TRANSFER_TIMEOUT_S
+) -> None:
+    """Download all dataset files from Zenodo.
+
+    Parameters
+    ----------
+    output_dir
+        Folder for the files and the note on their origin.
+    api_url
+        Address of the record.
+    timeout_s
+        Seconds one read of a file may wait for the server.
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
-    files = fetch_zenodo_files()
+    files = fetch_zenodo_files(api_url)
 
     for finfo in files:
         dest = output_dir / finfo["filename"]
         print(f"\nDownloading {finfo['filename']} ({_human_size(finfo['size'])})...")
-        _download_with_progress(finfo["url"], dest, finfo["size"])
+        _download_with_progress(finfo["url"], dest, finfo["size"], timeout_s)
 
         # Verify checksum if available (Zenodo provides md5:...)
         checksum_str = finfo.get("checksum", "")
@@ -206,14 +239,27 @@ def download(output_dir: Path) -> None:
     print("Download complete.")
 
 
-def check(output_dir: Path) -> bool:
-    """Verify integrity of an existing download."""
+def check(output_dir: Path, api_url: str = ZENODO_API_URL) -> bool:
+    """Verify integrity of an existing download.
+
+    Parameters
+    ----------
+    output_dir
+        Folder of the files.
+    api_url
+        Address of the record.
+
+    Returns
+    -------
+    bool
+        Whether every file is there with its size and checksum.
+    """
     print(f"Checking {output_dir}...")
     if not output_dir.exists():
         print("  Directory does not exist. Run without --check first.")
         return False
 
-    files = fetch_zenodo_files()
+    files = fetch_zenodo_files(api_url)
     all_ok = True
 
     for finfo in files:

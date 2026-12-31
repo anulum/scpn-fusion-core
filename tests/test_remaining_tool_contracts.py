@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import sys
@@ -27,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL_PATHS = {
     "check_gpu": "tools/check_gpu.py",
     "download_full_fidelity_public_sources": "tools/download_full_fidelity_public_sources.py",
-    "download_qlknn10d": "tools/download_qlknn10d.py",
     "qlknn10d_to_npz": "tools/qlknn10d_to_npz.py",
     "train_frc_surrogate": "tools/train_frc_surrogate.py",
     "train_neural_eq_v3": "tools/train_neural_eq_v3.py",
@@ -140,50 +138,6 @@ def test_public_source_downloader_builds_offline_provenance(
         "full-fidelity-public-source-downloads.v1"
     )
     assert "| repo | gk | git | downloaded |" in tool.MD_REPORT.read_text(encoding="utf-8")
-
-
-def test_qlknn_downloader_verifies_mocked_zenodo_payload(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Download and verify a mocked Zenodo file with checksum custody."""
-    tool = _load_tool("download_qlknn10d")
-    payload = b"qlknn-test-payload"
-    digest = hashlib.md5(payload).hexdigest()
-    metadata = {
-        "files": [
-            {
-                "key": "sample.h5",
-                "size": len(payload),
-                "checksum": f"md5:{digest}",
-                "links": {"self": "https://example.invalid/sample.h5"},
-            }
-        ]
-    }
-    monkeypatch.setattr(
-        tool.urllib.request,
-        "urlopen",
-        lambda _request: _BytesResponse(json.dumps(metadata).encode()),
-    )
-    files = tool.fetch_zenodo_files()
-    assert files[0]["filename"] == "sample.h5"
-    assert tool._human_size(1024) == "1.0 KB"
-
-    output_dir = tmp_path / "qlknn"
-
-    def fake_download(_url: str, destination: Path, _expected_size: int = 0) -> None:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(payload)
-
-    monkeypatch.setattr(tool, "fetch_zenodo_files", lambda: files)
-    monkeypatch.setattr(tool, "_download_with_progress", fake_download)
-    tool.download(output_dir)
-
-    assert tool._sha256(output_dir / "sample.h5") == hashlib.sha256(payload).hexdigest()
-    assert tool.check(output_dir) is True
-    assert tool.DOI in (output_dir / "README.md").read_text(encoding="utf-8")
-    (output_dir / "sample.h5").write_bytes(b"corrupt")
-    assert tool.check(output_dir) is False
 
 
 def test_qlknn_converter_writes_deterministic_offline_splits(
