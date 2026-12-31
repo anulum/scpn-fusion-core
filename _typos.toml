@@ -36,6 +36,7 @@ precess = "precess"     # motion of trapped particles
 sart = "sart"           # simultaneous algebraic reconstruction
 setp = "setp"           # matplotlib
 thi = "thi"             # thermal ion speed
+thm = "thm"             # thmInfo, a constructor of the Lean compiler
 thr = "thr"             # threshold
 vai = "vai"             # validation indices
 writeable = "writeable" # numpy flag

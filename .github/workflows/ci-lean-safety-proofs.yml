@@ -37,7 +37,7 @@ jobs:
     - name: Build Lean safety + compiler-contract proof surface
       run: |
         cd scpn-fusion-lean
-        lake build
+        lake build --wfail
     - name: Exercise public physical-case and finite CSV contracts
       run: |
         cd scpn-fusion-lean

@@ -37,8 +37,13 @@ with:
 
 ```bash
 cd scpn-fusion-lean
-lake build
+lake build --wfail
 ```
+
+A warning ends the build, because Lean only warns about an unfinished proof. Two
+reports in the build (`AxiomReport.lean`, `InterlockAxiomReport.lean`) ask every
+theorem of the package for its axioms and refuse one that rests on anything but
+the three axioms of Lean itself.
 
 **Status**: MACHINE-CHECKED for the stated fail-closed solver boundary. This is
 not a full formal verification claim for nonlinear plasma physics, controller

@@ -3131,7 +3131,7 @@
     "python_capability_classes": 653,
     "python_capability_source_modules": 376,
     "rust_workspace_crates": 13,
-    "test_files": 731
+    "test_files": 732
   },
   "documentation": {
     "public_pages": [
@@ -3705,6 +3705,7 @@
       "tests/test_kuramoto.py",
       "tests/test_kuramoto_edge_paths.py",
       "tests/test_lazy_imports_all.py",
+      "tests/test_lean_axiom_report.py",
       "tests/test_lh_transition.py",
       "tests/test_licence_metadata.py",
       "tests/test_linear_mhd_1d.py",

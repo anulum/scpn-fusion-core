@@ -12,6 +12,8 @@ open Lake DSL
 
 package «scpn-fusion-lean» where
   version := v!"0.1.0"
+  -- A warning ends the build: Lean only warns about an unfinished proof.
+  leanOptions := #[⟨`warningAsError, true⟩]
 
 -- Every proof library is a default target so a bare `lake build` (the CI gate)
 -- type-checks the entire contract surface, not only the modules imported by the
@@ -45,3 +47,11 @@ lean_exe case_contract where
 /-- Native finite binary64 CSV serialization and round-trip regression runner. -/
 lean_exe csv_contract where
   root := `CSVContract
+-- The two reports ask every theorem for its axioms while they are built.
+lean_lib AxiomCheck where
+
+@[default_target]
+lean_lib AxiomReport where
+
+@[default_target]
+lean_lib InterlockAxiomReport where
