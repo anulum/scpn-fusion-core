@@ -38,9 +38,13 @@ from scpn_fusion.io.imas_connector_digital_twin import (
     validate_ids_payload,
 )
 from scpn_fusion.io.imas_connector_equilibrium import (
+    IMAS_DD_COCOS,
     IMAS_DD_EQUILIBRIUM_KEYS,
+    IMAS_DD_VERSION,
     geqdsk_to_imas_equilibrium,
+    imas_equilibrium_layout,
     imas_equilibrium_to_geqdsk,
+    legacy_imas_equilibrium_to_geqdsk,
 )
 from scpn_fusion.io.imas_connector_omas import (
     HAS_OMAS,
@@ -107,9 +111,13 @@ __all__ = [
     "validate_ids_payload_sequence",
     "validate_ids_pulse_payload",
     # Equilibrium adapters
+    "IMAS_DD_COCOS",
     "IMAS_DD_EQUILIBRIUM_KEYS",
+    "IMAS_DD_VERSION",
     "geqdsk_to_imas_equilibrium",
+    "imas_equilibrium_layout",
     "imas_equilibrium_to_geqdsk",
+    "legacy_imas_equilibrium_to_geqdsk",
     # Transport/summary adapters
     "IMAS_DD_CORE_PROFILES_KEYS",
     "IMAS_DD_SUMMARY_KEYS",

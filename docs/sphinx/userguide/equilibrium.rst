@@ -343,6 +343,51 @@ closure.  The ``geometry_3d`` module generates 3D flux-surface meshes
 (OBJ format) from Fourier boundary parametrisations for visualisation and CAD
 integration.
 
+Exchange with IMAS
+------------------
+
+A G-EQDSK equilibrium goes into an ``equilibrium`` IDS of IMAS Data Dictionary 3
+and back. The dictionary fixes what the file leaves open: the flux is the whole one
+in Wb with the signs of COCOS 11, the flux map is stored as ``[R, Z]``, and every
+profile stands on the flux from the axis to the boundary. A G-EQDSK file does not
+name its convention, so you state it:
+
+.. code-block:: python
+
+   from scpn_fusion.core.eqdsk import read_geqdsk
+   from scpn_fusion.io.imas_connector import (
+       geqdsk_to_imas_equilibrium,
+       imas_equilibrium_to_geqdsk,
+       write_ids,
+   )
+
+   eq = read_geqdsk("shot.geqdsk")
+   ids = geqdsk_to_imas_equilibrium(eq, source_cocos=3, time_s=1.5)
+   write_ids(ids, "shot.ids.json")
+   back = imas_equilibrium_to_geqdsk(ids, target_cocos=3)
+
+The export compares the stated convention with the equilibrium and refuses it when
+they disagree:
+
+* the flux has to grow from the axis to the boundary in the direction that the
+  convention gives for this plasma current;
+* q has to have the sign that follows from the current and the toroidal field. Many
+  files hold only its magnitude;
+* the line integral of the poloidal field along the boundary has to give the stated
+  current. A flux per radian that is taken for the whole flux misses it by 2 pi;
+* the integrals of p' and F F' over the flux have to give the change of the
+  pressure and of F squared over two.
+
+These checks do not tell the two directions of the toroidal angle apart: COCOS 1
+and 2, 3 and 4, 5 and 6, and 7 and 8 differ only in it, and an equilibrium that is
+the same all around the torus does not show it.
+
+Versions up to 4.1.0 wrote the flux map as ``[Z, R]``, the flux in the convention of
+the source and a horizontal cut through the map as the grid of the profiles, and
+they did not name the data dictionary. ``imas_equilibrium_to_geqdsk`` refuses such a
+file. ``legacy_imas_equilibrium_to_geqdsk`` reads it when you ask for it; the result
+is in the convention of the source, which the file does not name.
+
 Related Modules
 ----------------
 
@@ -352,3 +397,5 @@ Related Modules
 - :mod:`scpn_fusion.core.force_balance` -- force-balance verification
 - :mod:`scpn_fusion.core.geometry_3d` -- 3D mesh generation
 - :mod:`scpn_fusion.core.equilibrium_3d` -- Fourier-mode 3D equilibrium
+- :mod:`scpn_fusion.io.imas_connector` -- exchange with IMAS and OMAS
+- :mod:`scpn_fusion.io.cocos` -- coordinate conventions

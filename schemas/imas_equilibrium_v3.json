@@ -8,10 +8,21 @@
   "properties": {
     "ids_properties": {
       "type": "object",
-      "required": ["comment", "homogeneous_time"],
+      "required": ["comment", "homogeneous_time", "version_put"],
       "properties": {
         "comment": {"type": "string"},
         "homogeneous_time": {"type": "integer", "enum": [1]},
+        "version_put": {
+          "type": "object",
+          "required": ["data_dictionary"],
+          "properties": {
+            "data_dictionary": {
+              "type": "string",
+              "pattern": "^3\\.",
+              "description": "Release of the data dictionary; the major version 3 stands for COCOS 11"
+            }
+          }
+        },
         "creation_date": {"type": "string"}
       }
     },
@@ -19,6 +30,18 @@
       "type": "array",
       "items": {"type": "number"},
       "description": "Times of the slices [s]"
+    },
+    "vacuum_toroidal_field": {
+      "type": "object",
+      "properties": {
+        "r0": {"type": "number", "description": "Reference major radius [m]"},
+        "b0": {
+          "type": "array",
+          "items": {"type": "number"},
+          "description": "Vacuum toroidal field at r0 for each time [T], positive anti-clockwise seen from above"
+        }
+      },
+      "required": ["r0", "b0"]
     },
     "code": {
       "type": "object",
@@ -59,15 +82,7 @@
               "triangularity_upper": {"type": "number"},
               "triangularity_lower": {"type": "number"},
               "volume": {"type": "number", "description": "Plasma volume [m^3]"},
-              "area": {"type": "number", "description": "Plasma cross-section area [m^2]"},
-              "vacuum_toroidal_field": {
-                "type": "object",
-                "properties": {
-                  "r0": {"type": "number", "description": "Reference major radius [m]"},
-                  "b0": {"type": "number", "description": "Vacuum toroidal field at r0 [T]"}
-                },
-                "required": ["r0", "b0"]
-              }
+              "area": {"type": "number", "description": "Plasma cross-section area [m^2]"}
             }
           },
           "profiles_1d": {
@@ -76,7 +91,7 @@
               "psi": {
                 "type": "array",
                 "items": {"type": "number"},
-                "description": "Poloidal flux [Wb]"
+                "description": "Poloidal flux from the axis to the boundary [Wb]; every profile stands on this grid"
               },
               "psi_norm": {
                 "type": "array",
@@ -148,7 +163,7 @@
                     "type": "array",
                     "items": {"type": "number"}
                   },
-                  "description": "Poloidal flux on 2D grid [Wb]"
+                  "description": "Poloidal flux on the grid [Wb], one row for each value of dim1 (R)"
                 }
               }
             }

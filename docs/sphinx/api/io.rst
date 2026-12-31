@@ -55,6 +55,13 @@ IMAS Connector
    :undoc-members:
    :show-inheritance:
 
+Coordinate Conventions
+----------------------
+
+.. automodule:: scpn_fusion.io.cocos
+   :members:
+   :show-inheritance:
+
 Equilibrium DeepONet Training Data
 ----------------------------------
 

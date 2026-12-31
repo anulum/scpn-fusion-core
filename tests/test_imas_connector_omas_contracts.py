@@ -18,7 +18,13 @@ from scpn_fusion.io import imas_connector_omas as omas_bridge
 
 
 class FakeODS(dict[str, Any]):
-    """Dictionary-backed stand-in for ``omas.ODS`` dotted-key storage."""
+    """Dictionary-backed stand-in for ``omas.ODS`` dotted-key storage.
+
+    ``tests/test_omas_tglf_coupling.py`` holds the same functions against OMAS itself.
+    """
+
+    cocos = 11
+    imas_version = "3.41.0"
 
 
 class FakeOmasModule:
@@ -40,8 +46,13 @@ def fake_omas(monkeypatch: pytest.MonkeyPatch) -> None:
 def _equilibrium_ids() -> dict[str, Any]:
     """Build a representative equilibrium IDS payload."""
     return {
-        "ids_properties": {"homogeneous_time": 0, "comment": "contract"},
+        "ids_properties": {
+            "homogeneous_time": 0,
+            "comment": "contract",
+            "version_put": {"data_dictionary": "3.41.0"},
+        },
         "time": [0.0, 1.0],
+        "vacuum_toroidal_field": {"r0": 6.2, "b0": [5.3, 5.2]},
         "time_slice": [
             {
                 "time": 0.0,
@@ -50,7 +61,6 @@ def _equilibrium_ids() -> dict[str, Any]:
                     "magnetic_axis": {"r": 6.2, "z": 0.1},
                     "psi_axis": -1.0,
                     "psi_boundary": 0.0,
-                    "vacuum_toroidal_field": {"r0": 6.2, "b0": 5.3},
                 },
                 "profiles_1d": {
                     "psi": [0.0, 0.5, 1.0],
@@ -58,6 +68,13 @@ def _equilibrium_ids() -> dict[str, Any]:
                     "pressure": [10.0, 5.0, 1.0],
                     "f": [5.0, 4.0, 3.0],
                 },
+                "profiles_2d": [
+                    {
+                        "psi": [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]],
+                        "grid": {"dim1": [5.0, 6.0], "dim2": [-1.0, 0.0, 1.0]},
+                        "grid_type": {"index": 1},
+                    }
+                ],
                 "boundary": {"outline": {"r": [5.0, 6.0], "z": [-1.0, 1.0]}},
             }
         ],
@@ -93,9 +110,43 @@ def test_equilibrium_bridge_roundtrips_full_payload(fake_omas: None) -> None:
     assert roundtrip["time"] == [0.0, 1.0]
     time_slice = roundtrip["time_slice"][0]
     assert time_slice["global_quantities"]["ip"] == pytest.approx(15.0)
-    assert time_slice["global_quantities"]["vacuum_toroidal_field"]["b0"] == pytest.approx(5.3)
+    assert roundtrip["vacuum_toroidal_field"] == {"r0": 6.2, "b0": [5.3, 5.2]}
+    assert time_slice["profiles_2d"] == ids["time_slice"][0]["profiles_2d"]
     assert time_slice["profiles_1d"]["pressure"] == [10.0, 5.0, 1.0]
     assert time_slice["boundary"]["outline"]["z"] == [-1.0, 1.0]
+
+
+def test_absent_parts_stay_absent_on_both_ways(fake_omas: None) -> None:
+    """A slice of scalars only gives no field, profile, map or outline."""
+    ids = _equilibrium_ids()
+    del ids["vacuum_toroidal_field"]
+    piece = ids["time_slice"][0]
+    ids["time_slice"] = [{"time": piece["time"], "global_quantities": piece["global_quantities"]}]
+    ods = omas_bridge.ids_to_omas_equilibrium(ids)
+    assert not [path for path in ods if "vacuum" in path or "profiles" in path or "outline" in path]
+    assert omas_bridge.omas_equilibrium_to_ids(ods) == ids
+
+
+def test_a_payload_without_the_release_of_the_dictionary_is_refused(fake_omas: None) -> None:
+    """An ODS could not say that its flux is in another unit."""
+    ids = _equilibrium_ids()
+    del ids["ids_properties"]["version_put"]
+    with pytest.raises(ValueError, match="names no release of Data Dictionary 3"):
+        omas_bridge.ids_to_omas_equilibrium(ids)
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "message"),
+    [("cocos", 1, "COCOS 11"), ("imas_version", "4.0.0", "no release of Data Dictionary 3")],
+)
+def test_an_ods_in_another_convention_is_refused(
+    fake_omas: None, name: str, value: object, message: str
+) -> None:
+    """Its values would be taken for those of COCOS 11."""
+    ods = omas_bridge.ids_to_omas_equilibrium(_equilibrium_ids())
+    setattr(ods, name, value)
+    with pytest.raises(ValueError, match=message):
+        omas_bridge.omas_equilibrium_to_ids(ods)
 
 
 def test_equilibrium_to_ids_accepts_scalar_and_plain_list_values(fake_omas: None) -> None:

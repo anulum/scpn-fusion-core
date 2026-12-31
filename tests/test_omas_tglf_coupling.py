@@ -48,24 +48,25 @@ class TestOMASConnector:
 
     @pytest.mark.skipif(not HAS_OMAS, reason="omas not installed")
     def test_ids_to_omas_roundtrip(self) -> None:
-        """If omas is installed, test full roundtrip."""
+        """OMAS knows every path that is written, and gives every value back."""
         eq = _make_test_geqdsk()
-        ids_dict = geqdsk_to_imas_equilibrium(eq, time_s=0.0, shot=1, run=0)
-        try:
-            ods = ids_to_omas_equilibrium(ids_dict)
-        except LookupError as exc:
-            pytest.skip(f"IMAS schema incompatibility: {exc}")
+        ids_dict = geqdsk_to_imas_equilibrium(eq, source_cocos=7, time_s=0.0, shot=1, run=0)
+        ods = ids_to_omas_equilibrium(ids_dict)
         ids_back = omas_equilibrium_to_ids(ods)
-        assert len(ids_back["time_slice"]) == 1
-        gq = ids_back["time_slice"][0]["global_quantities"]
-        assert abs(gq["ip"] - eq.current) < 1e-6
+        assert ids_back["time"] == ids_dict["time"]
+        assert ids_back["vacuum_toroidal_field"] == ids_dict["vacuum_toroidal_field"]
+        there, back = ids_dict["time_slice"][0], ids_back["time_slice"][0]
+        for part in ("global_quantities", "profiles_1d", "boundary"):
+            assert back[part] == there[part]
+        assert back["profiles_2d"][0]["psi"] == there["profiles_2d"][0]["psi"]
+        assert back["profiles_2d"][0]["grid"] == there["profiles_2d"][0]["grid"]
 
     def test_ids_to_omas_raises_without_omas(self) -> None:
         """When omas is not installed, should raise ImportError."""
         if HAS_OMAS:
             pytest.skip("omas is installed, can't test missing import")
         eq = _make_test_geqdsk()
-        ids_dict = geqdsk_to_imas_equilibrium(eq, time_s=0.0, shot=1, run=0)
+        ids_dict = geqdsk_to_imas_equilibrium(eq, source_cocos=7, time_s=0.0, shot=1, run=0)
         with pytest.raises(ImportError, match="omas"):
             ids_to_omas_equilibrium(ids_dict)
 
@@ -304,7 +305,7 @@ def _make_test_geqdsk() -> GEqdsk:
         fpol=np.ones(nw),
         pres=np.linspace(1e4, 0, nw),
         ffprime=np.zeros(nw),
-        pprime=np.zeros(nw),
+        pprime=np.full(nw, 1e5),
         qpsi=np.linspace(1.0, 3.0, nw),
         psirz=np.random.default_rng(42).random((nh, nw)),
         rbdry=np.array([6.2, 7.0, 6.2, 5.4]),

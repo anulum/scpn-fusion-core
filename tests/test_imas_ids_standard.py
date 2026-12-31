@@ -47,8 +47,8 @@ def _sample_geqdsk(nw: int = 33, nh: int = 33) -> GEqdsk:
         current=15e6,
         fpol=np.linspace(4.0, 5.0, nw),
         pres=np.linspace(3e4, 0.0, nw),
-        ffprime=np.zeros(nw, dtype=np.float64),
-        pprime=np.zeros(nw, dtype=np.float64),
+        ffprime=np.linspace(4.0, 5.0, nw) * (5.0 - 4.0) / (-0.2 + 1.5),
+        pprime=np.full(nw, -3e4 / (-0.2 + 1.5)),
         qpsi=np.linspace(1.0, 6.0, nw),
         psirz=np.random.default_rng(42).standard_normal((nh, nw)),
         rbdry=np.array([1.2, 1.8, 2.5, 2.8, 2.5, 1.8, 1.2], dtype=np.float64),
@@ -74,8 +74,8 @@ def _sample_state() -> dict[str, list[float]]:
 
 def test_geqdsk_to_imas_roundtrip() -> None:
     eq = _sample_geqdsk()
-    ids = geqdsk_to_imas_equilibrium(eq, time_s=1.5, shot=12345, run=1)
-    eq2 = imas_equilibrium_to_geqdsk(ids)
+    ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=1.5, shot=12345, run=1)
+    eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
 
     assert eq2.nw == eq.nw
     assert eq2.nh == eq.nh
@@ -95,7 +95,7 @@ def test_geqdsk_to_imas_roundtrip() -> None:
 
 def test_imas_equilibrium_has_ids_properties() -> None:
     eq = _sample_geqdsk()
-    ids = geqdsk_to_imas_equilibrium(eq, time_s=0.5)
+    ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=0.5)
     assert "ids_properties" in ids
     assert ids["ids_properties"]["homogeneous_time"] == 1
     assert "comment" in ids["ids_properties"]
@@ -103,24 +103,24 @@ def test_imas_equilibrium_has_ids_properties() -> None:
 
 def test_imas_equilibrium_profiles_2d_shape() -> None:
     eq = _sample_geqdsk(nw=17, nh=21)
-    ids = geqdsk_to_imas_equilibrium(eq)
+    ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
     ts = ids["time_slice"][0]
     p2d = ts["profiles_2d"][0]
     psi = np.asarray(p2d["psi"])
-    assert psi.shape == (21, 17)
+    assert psi.shape == (17, 21)
     assert len(p2d["grid"]["dim1"]) == 17
     assert len(p2d["grid"]["dim2"]) == 21
 
 
 def test_imas_equilibrium_global_quantities() -> None:
     eq = _sample_geqdsk()
-    ids = geqdsk_to_imas_equilibrium(eq)
+    ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
     gq = ids["time_slice"][0]["global_quantities"]
     assert abs(gq["ip"] - eq.current) < 1e-6
     assert abs(gq["magnetic_axis"]["r"] - eq.rmaxis) < 1e-6
     assert abs(gq["magnetic_axis"]["z"] - eq.zmaxis) < 1e-6
-    assert abs(gq["psi_axis"] - eq.simag) < 1e-6
-    assert abs(gq["psi_boundary"] - eq.sibry) < 1e-6
+    assert abs(gq["psi_axis"] - 2.0 * np.pi * eq.simag) < 1e-6
+    assert abs(gq["psi_boundary"] - 2.0 * np.pi * eq.sibry) < 1e-6
 
 
 # ── Core profiles ────────────────────────────────────────────────────
@@ -189,7 +189,7 @@ def test_imas_summary_has_required_fields() -> None:
 
 def test_write_ids_read_ids_roundtrip(tmp_path: Path) -> None:
     eq = _sample_geqdsk()
-    ids = geqdsk_to_imas_equilibrium(eq, time_s=1.0)
+    ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=1.0)
     out_path = tmp_path / "eq.ids.json"
     write_ids(ids, out_path)
     loaded = read_ids(out_path)
@@ -197,7 +197,7 @@ def test_write_ids_read_ids_roundtrip(tmp_path: Path) -> None:
     ts = loaded["time_slice"][0]
     assert abs(ts["global_quantities"]["ip"] - eq.current) < 1e-6
     psi = np.asarray(ts["profiles_2d"][0]["psi"])
-    np.testing.assert_allclose(psi, eq.psirz, atol=1e-10)
+    np.testing.assert_allclose(psi, 2.0 * np.pi * eq.psirz.T, atol=1e-10)
 
 
 def test_write_ids_validates_schema(tmp_path: Path) -> None:
@@ -216,4 +216,4 @@ def test_read_ids_rejects_corrupt(tmp_path: Path) -> None:
 def test_geqdsk_to_imas_rejects_degenerate() -> None:
     eq = GEqdsk(nw=0, nh=0)
     with pytest.raises(ValueError, match="nw >= 2"):
-        geqdsk_to_imas_equilibrium(eq)
+        geqdsk_to_imas_equilibrium(eq, source_cocos=1)

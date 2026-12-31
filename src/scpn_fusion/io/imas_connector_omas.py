@@ -13,6 +13,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from scpn_fusion.io.imas_connector_equilibrium import IMAS_DD_COCOS, imas_equilibrium_layout
+
 try:
     import omas
 
@@ -22,21 +24,56 @@ except ImportError:
     HAS_OMAS = False
 
 
+_FLUX_PROFILES = ("psi", "psi_norm", "q", "pressure", "f", "dpressure_dpsi", "f_df_dpsi")
+"""Profiles of ``profiles_1d`` that both forms hold."""
+
+
 def ids_to_omas_equilibrium(ids_dict: Mapping[str, Any]) -> Any:
-    """Convert an IMAS equilibrium IDS dict to an OMAS ODS."""
+    """Convert an ``equilibrium`` IDS of Data Dictionary 3 to an OMAS ODS.
+
+    An ODS keeps the paths, the units and the convention of the data dictionary, so
+    the values pass unchanged.
+
+    Parameters
+    ----------
+    ids_dict
+        Payload that names a release of Data Dictionary 3.
+
+    Returns
+    -------
+    omas.ODS
+        The same equilibrium.
+
+    Raises
+    ------
+    ImportError
+        OMAS is not installed.
+    ValueError
+        The payload does not name a release of Data Dictionary 3.
+    """
     if not HAS_OMAS or omas is None:
         raise ImportError(
             "The 'omas' package is required for OMAS conversion. Install with: pip install omas"
         )
+    if imas_equilibrium_layout(ids_dict) != "dd3":
+        raise ValueError(
+            "The payload names no release of Data Dictionary 3 in "
+            "ids_properties.version_put.data_dictionary, so its flux and signs are unknown."
+        )
 
     ods = omas.ODS()
 
-    props = ids_dict.get("ids_properties", {})
+    props = ids_dict["ids_properties"]
     ods["equilibrium.ids_properties.homogeneous_time"] = props.get("homogeneous_time", 1)
     ods["equilibrium.ids_properties.comment"] = props.get("comment", "")
-
-    time_arr = ids_dict.get("time", [0.0])
-    ods["equilibrium.time"] = np.asarray(time_arr, dtype=np.float64)
+    ods["equilibrium.ids_properties.version_put.data_dictionary"] = props["version_put"][
+        "data_dictionary"
+    ]
+    ods["equilibrium.time"] = np.asarray(ids_dict.get("time", [0.0]), dtype=np.float64)
+    vacuum = ids_dict.get("vacuum_toroidal_field", {})
+    if vacuum:
+        ods["equilibrium.vacuum_toroidal_field.r0"] = vacuum["r0"]
+        ods["equilibrium.vacuum_toroidal_field.b0"] = np.asarray(vacuum["b0"], dtype=np.float64)
 
     for i, ts in enumerate(ids_dict.get("time_slice", [])):
         prefix = f"equilibrium.time_slice.{i}"
@@ -50,18 +87,17 @@ def ids_to_omas_equilibrium(ids_dict: Mapping[str, Any]) -> Any:
         ods[f"{prefix}.global_quantities.psi_axis"] = gq.get("psi_axis", 0.0)
         ods[f"{prefix}.global_quantities.psi_boundary"] = gq.get("psi_boundary", 0.0)
 
-        vtf = gq.get("vacuum_toroidal_field", {})
-        ods[f"{prefix}.global_quantities.vacuum_toroidal_field.r0"] = vtf.get("r0", 0.0)
-        ods[f"{prefix}.global_quantities.vacuum_toroidal_field.b0"] = vtf.get("b0", 0.0)
-
         p1d = ts.get("profiles_1d", {})
-        if p1d:
-            ods[f"{prefix}.profiles_1d.psi"] = np.asarray(p1d.get("psi", []), dtype=np.float64)
-            ods[f"{prefix}.profiles_1d.q"] = np.asarray(p1d.get("q", []), dtype=np.float64)
-            ods[f"{prefix}.profiles_1d.pressure"] = np.asarray(
-                p1d.get("pressure", []), dtype=np.float64
-            )
-            ods[f"{prefix}.profiles_1d.f"] = np.asarray(p1d.get("f", []), dtype=np.float64)
+        for name in _FLUX_PROFILES:
+            if p1d.get(name):
+                ods[f"{prefix}.profiles_1d.{name}"] = np.asarray(p1d[name], dtype=np.float64)
+
+        for k, p2d in enumerate(ts.get("profiles_2d", [])):
+            path = f"{prefix}.profiles_2d.{k}"
+            ods[f"{path}.grid_type.index"] = p2d["grid_type"]["index"]
+            ods[f"{path}.grid.dim1"] = np.asarray(p2d["grid"]["dim1"], dtype=np.float64)
+            ods[f"{path}.grid.dim2"] = np.asarray(p2d["grid"]["dim2"], dtype=np.float64)
+            ods[f"{path}.psi"] = np.asarray(p2d["psi"], dtype=np.float64)
 
         bdry = ts.get("boundary", {})
         outline = bdry.get("outline", {})
@@ -73,14 +109,39 @@ def ids_to_omas_equilibrium(ids_dict: Mapping[str, Any]) -> Any:
 
 
 def omas_equilibrium_to_ids(ods: Any) -> dict[str, Any]:
-    """Convert OMAS ODS equilibrium data back to an IDS dict."""
+    """Convert OMAS ODS equilibrium data back to an IDS dict.
+
+    Parameters
+    ----------
+    ods
+        ODS that keeps its values in COCOS 11, as OMAS does unless told otherwise.
+
+    Returns
+    -------
+    dict[str, Any]
+        Payload that names the release of the data dictionary of the ODS.
+
+    Raises
+    ------
+    ImportError
+        OMAS is not installed.
+    ValueError
+        The ODS keeps its values in another convention, or follows no release of
+        Data Dictionary 3.
+    """
     if not HAS_OMAS:
         raise ImportError("The 'omas' package is required for OMAS conversion.")
+    if getattr(ods, "cocos", None) != IMAS_DD_COCOS:
+        raise ValueError(f"The ODS must keep its values in COCOS {IMAS_DD_COCOS}.")
+    release = str(getattr(ods, "imas_version", ""))
+    if not release.startswith("3."):
+        raise ValueError("The ODS follows no release of Data Dictionary 3.")
 
     ids_dict: dict[str, Any] = {}
     ids_dict["ids_properties"] = {
         "homogeneous_time": int(ods.get("equilibrium.ids_properties.homogeneous_time", 1)),
         "comment": str(ods.get("equilibrium.ids_properties.comment", "")),
+        "version_put": {"data_dictionary": release},
     }
 
     time_val = ods.get("equilibrium.time", np.array([0.0]))
@@ -88,6 +149,10 @@ def omas_equilibrium_to_ids(ods: Any) -> dict[str, Any]:
         ids_dict["time"] = time_val.tolist()
     else:
         ids_dict["time"] = [float(time_val)]
+    r0 = ods.get("equilibrium.vacuum_toroidal_field.r0", None)
+    b0 = ods.get("equilibrium.vacuum_toroidal_field.b0", None)
+    if r0 is not None and b0 is not None:
+        ids_dict["vacuum_toroidal_field"] = {"r0": float(r0), "b0": np.atleast_1d(b0).tolist()}
 
     time_slices = []
     i = 0
@@ -95,7 +160,7 @@ def omas_equilibrium_to_ids(ods: Any) -> dict[str, Any]:
         prefix = f"equilibrium.time_slice.{i}"
         try:
             t = float(ods[f"{prefix}.time"])
-        except (KeyError, IndexError, TypeError):
+        except (KeyError, IndexError, TypeError, ValueError):
             break
 
         ts: dict[str, Any] = {"time": t}
@@ -107,28 +172,40 @@ def omas_equilibrium_to_ids(ods: Any) -> dict[str, Any]:
             },
             "psi_axis": float(ods.get(f"{prefix}.global_quantities.psi_axis", 0.0)),
             "psi_boundary": float(ods.get(f"{prefix}.global_quantities.psi_boundary", 0.0)),
-            "vacuum_toroidal_field": {
-                "r0": float(ods.get(f"{prefix}.global_quantities.vacuum_toroidal_field.r0", 0.0)),
-                "b0": float(ods.get(f"{prefix}.global_quantities.vacuum_toroidal_field.b0", 0.0)),
-            },
         }
         ts["global_quantities"] = gq
 
         p1d: dict[str, Any] = {}
-        for key in ("psi", "q", "pressure", "f"):
+        for key in _FLUX_PROFILES:
             val = ods.get(f"{prefix}.profiles_1d.{key}", None)
             if val is not None:
-                p1d[key] = np.asarray(val).tolist() if hasattr(val, "tolist") else val
+                p1d[key] = np.asarray(val, dtype=np.float64).tolist()
         if p1d:
             ts["profiles_1d"] = p1d
+
+        maps: list[dict[str, Any]] = []
+        while (psi := ods.get(f"{prefix}.profiles_2d.{len(maps)}.psi", None)) is not None:
+            path = f"{prefix}.profiles_2d.{len(maps)}"
+            maps.append(
+                {
+                    "psi": np.asarray(psi, dtype=np.float64).tolist(),
+                    "grid": {
+                        name: np.asarray(ods[f"{path}.grid.{name}"], dtype=np.float64).tolist()
+                        for name in ("dim1", "dim2")
+                    },
+                    "grid_type": {"index": int(ods[f"{path}.grid_type.index"])},
+                }
+            )
+        if maps:
+            ts["profiles_2d"] = maps
 
         bdry_r = ods.get(f"{prefix}.boundary.outline.r", None)
         bdry_z = ods.get(f"{prefix}.boundary.outline.z", None)
         if bdry_r is not None and bdry_z is not None:
             ts["boundary"] = {
                 "outline": {
-                    "r": np.asarray(bdry_r).tolist() if hasattr(bdry_r, "tolist") else bdry_r,
-                    "z": np.asarray(bdry_z).tolist() if hasattr(bdry_z, "tolist") else bdry_z,
+                    "r": np.asarray(bdry_r, dtype=np.float64).tolist(),
+                    "z": np.asarray(bdry_z, dtype=np.float64).tolist(),
                 }
             }
 

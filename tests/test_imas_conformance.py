@@ -196,8 +196,8 @@ def _make_synthetic_geqdsk(nw: int = 33, nh: int = 33) -> GEqdsk:
         current=8.7e6,
         fpol=np.linspace(10.0, 9.5, nw),
         pres=np.linspace(1.5e5, 0.0, nw),
-        ffprime=np.linspace(-0.5, 0.0, nw),
-        pprime=np.linspace(-2e4, 0.0, nw),
+        ffprime=np.linspace(10.0, 9.5, nw) * (9.5 - 10.0) / (-0.1 + 1.2),
+        pprime=np.full(nw, -1.5e5 / (-0.1 + 1.2)),
         qpsi=np.linspace(1.0, 5.0, nw),
         psirz=psi,
         rbdry=np.array([1.3, 2.0, 2.7, 2.7, 2.0, 1.3], dtype=np.float64),
@@ -243,7 +243,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_has_time_slice(self) -> None:
         """Equilibrium IDS must contain a time_slice array."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         assert "time_slice" in ids
         assert isinstance(ids["time_slice"], list)
         assert len(ids["time_slice"]) >= 1
@@ -251,7 +251,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_has_ids_properties(self) -> None:
         """ids_properties must have homogeneous_time=1 and a comment."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         assert "ids_properties" in ids
         props = ids["ids_properties"]
         assert props["homogeneous_time"] == 1
@@ -260,7 +260,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_profiles_1d_has_psi(self) -> None:
         """profiles_1d must contain psi array."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         p1d = ids["time_slice"][0]["profiles_1d"]
         assert "psi" in p1d
         assert len(p1d["psi"]) == eq.nw
@@ -268,7 +268,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_profiles_1d_has_q(self) -> None:
         """profiles_1d must contain q (safety factor) array."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         p1d = ids["time_slice"][0]["profiles_1d"]
         assert "q" in p1d
         assert len(p1d["q"]) == eq.nw
@@ -276,7 +276,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_profiles_1d_has_pressure(self) -> None:
         """profiles_1d must contain pressure array."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         p1d = ids["time_slice"][0]["profiles_1d"]
         assert "pressure" in p1d
         assert len(p1d["pressure"]) == eq.nw
@@ -284,7 +284,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_boundary_outline_r_and_z(self) -> None:
         """boundary must contain outline with r and z arrays."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         ts = ids["time_slice"][0]
         assert "boundary" in ts
         outline = ts["boundary"]["outline"]
@@ -296,7 +296,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_global_quantities_ip(self) -> None:
         """global_quantities must contain ip (plasma current)."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         gq = ids["time_slice"][0]["global_quantities"]
         assert "ip" in gq
         assert abs(gq["ip"] - eq.current) < 1e-6
@@ -304,7 +304,7 @@ class TestGeqdskToImasEquilibriumFields:
     def test_global_quantities_magnetic_axis_r_z(self) -> None:
         """global_quantities.magnetic_axis must have r and z."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         gq = ids["time_slice"][0]["global_quantities"]
         assert "magnetic_axis" in gq
         axis = gq["magnetic_axis"]
@@ -318,29 +318,28 @@ class TestGeqdskToImasEquilibriumFields:
     def test_global_quantities_psi_axis_and_boundary(self) -> None:
         """psi_axis and psi_boundary must be present and match GEqdsk values."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         gq = ids["time_slice"][0]["global_quantities"]
         assert "psi_axis" in gq
         assert "psi_boundary" in gq
-        assert abs(gq["psi_axis"] - eq.simag) < 1e-12
-        assert abs(gq["psi_boundary"] - eq.sibry) < 1e-12
+        assert abs(gq["psi_axis"] - 2.0 * np.pi * eq.simag) < 1e-12
+        assert abs(gq["psi_boundary"] - 2.0 * np.pi * eq.sibry) < 1e-12
 
     def test_global_quantities_vacuum_toroidal_field(self) -> None:
-        """vacuum_toroidal_field must have r0 and b0."""
+        """The IDS has one r0 and one b0 for each time, beside the time slices."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        gq = ids["time_slice"][0]["global_quantities"]
-        assert "vacuum_toroidal_field" in gq
-        vtf = gq["vacuum_toroidal_field"]
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        assert "vacuum_toroidal_field" not in ids["time_slice"][0]["global_quantities"]
+        vtf = ids["vacuum_toroidal_field"]
         assert "r0" in vtf
         assert "b0" in vtf
         assert abs(vtf["r0"] - eq.rcentr) < 1e-12
-        assert abs(vtf["b0"] - eq.bcentr) < 1e-12
+        assert vtf["b0"] == [pytest.approx(eq.bcentr, abs=1e-12)]
 
     def test_profiles_2d_grid_and_psi(self) -> None:
-        """profiles_2d must have grid (dim1, dim2) and psi matching (nh, nw)."""
+        """profiles_2d must have grid (dim1, dim2) and psi matching (nw, nh)."""
         eq = _make_synthetic_geqdsk(nw=17, nh=21)
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         p2d_list = ids["time_slice"][0]["profiles_2d"]
         assert isinstance(p2d_list, list)
         assert len(p2d_list) >= 1
@@ -349,18 +348,18 @@ class TestGeqdskToImasEquilibriumFields:
         assert len(p2d["grid"]["dim1"]) == 17
         assert len(p2d["grid"]["dim2"]) == 21
         psi_2d = np.asarray(p2d["psi"])
-        assert psi_2d.shape == (21, 17)
+        assert psi_2d.shape == (17, 21)
 
     def test_code_block_present(self) -> None:
         """IDS should include a code block identifying the producer."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
         assert ids["code"] == {"name": "SCPN-Fusion-Core", "version": __version__}
 
     def test_synthetic_passes_schema(self, imas_eq_schema: Dict[str, Any]) -> None:
         """Synthetic GEqdsk -> IMAS equilibrium must pass the JSON schema."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq, time_s=1.0, shot=99999, run=0)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=1.0, shot=99999, run=0)
         _validate_against_schema(ids, imas_eq_schema)
 
     def test_the_schema_names_every_field_that_the_export_writes(
@@ -376,7 +375,7 @@ class TestGeqdskToImasEquilibriumFields:
             return [closed(value) for value in node] if isinstance(node, list) else node
 
         jsonschema.Draft202012Validator.check_schema(imas_eq_schema)
-        ids = geqdsk_to_imas_equilibrium(_make_synthetic_geqdsk())
+        ids = geqdsk_to_imas_equilibrium(_make_synthetic_geqdsk(), source_cocos=1)
         strict = jsonschema.Draft202012Validator(closed(imas_eq_schema))
         strict.validate(ids)
         ids["time_slice"][0]["global_quantities"]["psi_axes"] = 0.0
@@ -542,7 +541,7 @@ class TestRoundTripWriteReadIds:
     def test_equilibrium_write_read_roundtrip(self, tmp_path: Path) -> None:
         """Equilibrium IDS round-trip through JSON file must preserve all fields."""
         eq = _make_synthetic_geqdsk(nw=33, nh=33)
-        ids_orig = geqdsk_to_imas_equilibrium(eq, time_s=1.0, shot=12345, run=0)
+        ids_orig = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=1.0, shot=12345, run=0)
 
         out_file = tmp_path / "eq_roundtrip.json"
         write_ids(ids_orig, out_file)
@@ -617,67 +616,67 @@ class TestGeqdskRoundTrip:
     def test_psi_2d_preserved(self) -> None:
         """psirz must survive the GEqdsk -> IMAS -> GEqdsk round-trip."""
         eq = _make_synthetic_geqdsk(nw=33, nh=33)
-        ids = geqdsk_to_imas_equilibrium(eq, time_s=0.0)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1, time_s=0.0)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         np.testing.assert_allclose(eq2.psirz, eq.psirz, atol=1e-12)
 
     def test_q_profile_preserved(self) -> None:
         """q-profile must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         np.testing.assert_allclose(eq2.qpsi, eq.qpsi, atol=1e-12)
 
     def test_pressure_preserved(self) -> None:
         """Pressure profile must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         np.testing.assert_allclose(eq2.pres, eq.pres, atol=1e-12)
 
     def test_fpol_preserved(self) -> None:
         """F(psi) (poloidal current function) must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         np.testing.assert_allclose(eq2.fpol, eq.fpol, atol=1e-12)
 
     def test_axis_location_preserved(self) -> None:
         """Magnetic axis R,Z must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         assert abs(eq2.rmaxis - eq.rmaxis) < 1e-12
         assert abs(eq2.zmaxis - eq.zmaxis) < 1e-12
 
     def test_plasma_current_preserved(self) -> None:
         """Plasma current Ip must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         assert abs(eq2.current - eq.current) < 1e-6
 
     def test_psi_axis_boundary_preserved(self) -> None:
         """Psi at axis and boundary must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         assert abs(eq2.simag - eq.simag) < 1e-12
         assert abs(eq2.sibry - eq.sibry) < 1e-12
 
     def test_boundary_preserved(self) -> None:
         """Boundary contour (rbdry, zbdry) must survive the round-trip."""
         eq = _make_synthetic_geqdsk()
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         np.testing.assert_allclose(eq2.rbdry, eq.rbdry, atol=1e-12)
         np.testing.assert_allclose(eq2.zbdry, eq.zbdry, atol=1e-12)
 
     def test_grid_dimensions_preserved(self) -> None:
         """nw, nh, rdim, zdim, rleft, zmid must survive the round-trip."""
         eq = _make_synthetic_geqdsk(nw=25, nh=31)
-        ids = geqdsk_to_imas_equilibrium(eq)
-        eq2 = imas_equilibrium_to_geqdsk(ids)
+        ids = geqdsk_to_imas_equilibrium(eq, source_cocos=1)
+        eq2 = imas_equilibrium_to_geqdsk(ids, target_cocos=1)
         assert eq2.nw == eq.nw
         assert eq2.nh == eq.nh
         assert abs(eq2.rdim - eq.rdim) < 1e-10
