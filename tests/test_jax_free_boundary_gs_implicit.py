@@ -35,6 +35,9 @@ from scpn_fusion.core.jax_free_boundary_gs_implicit import (
     solve_free_boundary_gs_implicit,
 )
 
+# The comparisons need double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 
 def _case(n: int = 33):
     R = jnp.linspace(0.9, 2.5, n)

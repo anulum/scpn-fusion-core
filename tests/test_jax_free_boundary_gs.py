@@ -34,6 +34,9 @@ from scpn_fusion.core.jax_free_boundary_gs import (
     vacuum_field_si,
 )
 
+# The comparisons need double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 
 # ── Shared DIII-D-like case (SI units) ────────────────────────────
 

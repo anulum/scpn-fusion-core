@@ -20,6 +20,9 @@ import pytest
 import validation.diagnose_ida_fixed_reference_source_mechanism as diagnostic
 import validation.ida_fixed_reference_source_mechanism_contract as contract
 
+# The comparisons need double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 
 def _vector(relative_l2: float, digest: str) -> dict[str, Any]:
     return {

@@ -27,6 +27,9 @@ from scpn_fusion.core.jax_equilibrium_solver import (
     axis_sensitivity,
 )
 
+# The comparisons need double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 
 # ── Elliptic integral accuracy ────────────────────────────────────
 

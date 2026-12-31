@@ -28,6 +28,9 @@ from scpn_fusion.core.jax_neural_equilibrium import (
     numpy_weights_to_jax,
 )
 
+# The comparison with NumPy needs double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 # ── Fixtures ──────────────────────────────────────────────────────────
 
 

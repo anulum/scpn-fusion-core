@@ -30,6 +30,9 @@ from scpn_fusion.core.jax_o_point import (
     smooth_axis_flux,
 )
 
+# The comparisons need double precision, whatever another module has set.
+pytestmark = pytest.mark.usefixtures("float64_jax")
+
 
 def _domed(n=65, r0=1.6, z0=0.1, amp=1.0, wall=0.1, sign=1.0):
     """A smooth paraboloid-ish flux hump on a grid: peak ``wall + sign*amp`` at (r0, z0)."""
