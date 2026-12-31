@@ -22,7 +22,7 @@ python-discovery>=1.5.0
 jax[cpu]>=0.7.1,<0.8
 gymnasium
 jsonschema>=4.26.0
-types-jsonschema==4.26.0.20261224
+types-jsonschema==4.26.0.20261230
 tornado>=6.6.1,<6.7
 
 # Light optional backends exercised in CI; keep torch soft.

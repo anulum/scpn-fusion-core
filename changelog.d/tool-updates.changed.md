@@ -9,6 +9,6 @@ SCPN Fusion Core — change fragment
 -->
 
 The checks and builds use the newest releases of their tools of 28 December 2026:
-ruff 0.17.8, mypy 2.5.0, uv 0.14.0, maturin 1.17.1, hadolint 2.18.0, OSV-Scanner
+ruff 0.17.8, mypy 2.5.0, uv 0.14.0, maturin 1.17.3, hadolint 2.20.0, OSV-Scanner
 2.8.1, Semgrep 1.190.0 and Go 1.27.5, with CPython 3.12.16 where one interpreter is
 fixed. The locks are generated anew; JAX stays below 0.8, as the package declares.

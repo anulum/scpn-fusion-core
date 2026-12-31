@@ -2605,9 +2605,9 @@ tqdm==4.70.2 \
     --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e \
     --hash=sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c
     # via optuna
-types-jsonschema==4.26.0.20261224 \
-    --hash=sha256:321740e318035b9321dd2eeff88e4314c1c8ccedcc7f339f6012394eefe5462f \
-    --hash=sha256:faaa88682c9d07540199c5b20f1ebeab11e826e3aa4448c8963c3b386929947a
+types-jsonschema==4.26.0.20261230 \
+    --hash=sha256:7e2ba816c3fea7a131ba818d7768c75c6bd347969a1acba9e4d9d81ac15d6eb1 \
+    --hash=sha256:d0ad70345499692a1a427645e64616dd83af1c44ea4a7b51ba92f71b35ca1ae8
     # via -r requirements/ci.in
 types-psutil==7.2.2.20261223 \
     --hash=sha256:99eff2e9c019e7ccf82d2b16bbc23f756ce5401f1c9f7dec8bed0041fe498cef \

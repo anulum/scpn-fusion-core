@@ -46,8 +46,8 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
             --output "$RUNNER_TEMP/hadolint" \
-            https://github.com/hadolint/hadolint/releases/download/v2.18.0/hadolint-linux-x86_64
-          echo "5b4c1223c8490760ac79cc6993233a265c6f939ebd76c6abe86b4780b4753c68  $RUNNER_TEMP/hadolint" | sha256sum --check --strict
+            https://github.com/hadolint/hadolint/releases/download/v2.20.0/hadolint-linux-x86_64
+          echo "dd80566ef40c34262073b2a01cef83e1d7c7aabafcc389723cc8e2d8a1688c3a  $RUNNER_TEMP/hadolint" | sha256sum --check --strict
           chmod +x "$RUNNER_TEMP/hadolint"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 

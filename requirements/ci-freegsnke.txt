@@ -1814,9 +1814,9 @@ tzdata==2026.6 \
     --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec \
     --hash=sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d
     # via python-dateutil
-uncertainties==3.2.3 \
-    --hash=sha256:313353900d8f88b283c9bad81e7d2b2d3d4bcc330cbace35403faaed7e78890a \
-    --hash=sha256:76a5653e686f617a42922d546a239e9efce72e6b35411b7750a1d12dcba03031
+uncertainties==3.3.0 \
+    --hash=sha256:0154ad9f442892e56a29574413a7019f1ea28cc888b4d4f28993a1e9dd2c740e \
+    --hash=sha256:e945399e9ccbaea1280f5f361d68d49dba4518630135cbf5d2430139e0c9618e
     # via omas
 urllib3==2.8.1 \
     --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435 \
