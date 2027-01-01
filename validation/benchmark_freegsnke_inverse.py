@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — pinned FreeGSNKE inverse-equilibrium comparison
@@ -527,7 +527,7 @@ def _profile_source_bridge(eq: Any, profiles: Any) -> dict[str, Any]:
             dtype=np.float64,
         )
         raw_jtor_rz = -rhs_zr.T / (float(MU0_SI) * np.asarray(eq.R, dtype=np.float64))
-        return np.where(support_rz, raw_jtor_rz, 0.0)
+        return np.asarray(np.where(support_rz, raw_jtor_rz, 0.0), dtype=np.float64)
 
     scpn_jtor = translated_jtor(psi_rz, axis, boundary)
     gauge_jtor = translated_jtor(

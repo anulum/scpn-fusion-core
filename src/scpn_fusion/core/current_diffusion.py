@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — Current Diffusion Equation
@@ -175,7 +175,9 @@ def neoclassical_resistivity(
     eta_Spitzer = 1.65e-9 * Z_eff * ln_Lambda / (Te_keV**1.5)
 
     # Trapped fraction — Sauter 2002 Eq. 14
-    f_t = 1.0 - (1.0 - epsilon) ** 2 / (np.sqrt(1.0 - epsilon**2) * (1.0 + 1.46 * np.sqrt(epsilon)))
+    f_t = float(
+        1.0 - (1.0 - epsilon) ** 2 / (np.sqrt(1.0 - epsilon**2) * (1.0 + 1.46 * np.sqrt(epsilon)))
+    )
     f_t = max(0.0, min(f_t, 1.0))
 
     e_charge = 1.602e-19

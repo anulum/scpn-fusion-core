@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — Integrated Transport Solver Model Mixins
@@ -483,7 +483,7 @@ class TransportSolverModelMixin(TransportSolverBackendMixin, TransportSolverPede
         chi_gb = c_gB * rho_s**2 * c_s / denom
         chi_gb = np.where(np.isfinite(chi_gb), np.maximum(chi_gb, 0.01), 0.01)
 
-        return chi_gb
+        return np.asarray(chi_gb, dtype=np.float64)
 
     def _evaluate_transport_coefficients(
         self, P_aux: float
