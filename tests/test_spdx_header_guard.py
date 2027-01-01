@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core SPDX header guard tests
@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -80,3 +81,18 @@ def test_a_new_year_is_accepted_from_its_first_day() -> None:
     assert not has_ownership(new, date(2026, 12, 31))
     mixed = new.replace("2020–2027", "2020–2026")
     assert not has_ownership(mixed, date(2027, 1, 1))
+
+
+def test_a_licence_line_holds_the_licence_expression_only() -> None:
+    """Licence readers take the whole line, so the commercial offer has its own line."""
+    listed = subprocess.run(
+        ["git", "grep", "-nI", "-E", "^(#|//|<!--|/\\*|;|--) *SPDX-License-Identifier:"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=600.0,
+    ).stdout.splitlines()
+    plain = re.compile(r"SPDX-License-Identifier: [A-Za-z0-9.+() -]+?( -->| \*/)?$")
+    assert len(listed) > 1000
+    assert [line for line in listed if plain.search(line) is None] == []
