@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — tests of the link check of the assembled documentation site
@@ -9,7 +9,9 @@
 
 from __future__ import annotations
 
+import html
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -161,3 +163,21 @@ def test_the_notebook_pages_use_the_accessible_template() -> None:
     }
     page = (template / "index.html.j2").read_text(encoding="utf-8")
     assert "{%- extends 'classic/index.html.j2' -%}" in page
+
+
+def test_the_notebooks_link_to_nothing_that_the_site_lacks(tmp_path: Path) -> None:
+    """A link that works beside the notebook in the repository can be dead on the site."""
+    notebooks = sorted((ROOT / "examples").glob("*.ipynb"))
+    assert notebooks
+    pages = {}
+    for notebook in notebooks:
+        cells = json.loads(notebook.read_text(encoding="utf-8"))["cells"]
+        text = "\n".join(
+            "".join(cell["source"]) for cell in cells if cell["cell_type"] == "markdown"
+        )
+        targets = re.findall(r"\]\(([^)\s]+)\)", text)
+        pages[f"notebooks/{notebook.stem}.html"] = "".join(
+            f'<a href="{html.escape(target)}">link</a>' for target in targets
+        )
+    assert any("https://" in page for page in pages.values())
+    assert dead_links(_site(tmp_path, pages)) == []
