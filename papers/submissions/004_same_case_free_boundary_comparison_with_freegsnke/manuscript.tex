@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: AGPL-3.0-or-later
 % Commercial license available
-% © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-% © Code 2020–2026 Miroslav Šotek. All rights reserved.
+% © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+% © Code 2020–2027 Miroslav Šotek. All rights reserved.
 % ORCID: 0009-0009-3560-0851
 % Contact: www.anulum.li | protoscience@anulum.li
 % SCPN-FUSION-CORE — same-case free-boundary comparison with FreeGSNKE.
@@ -24,7 +24,7 @@ Forward Parity and Inverse Coil-Current Fits}
 \small ANULUM CH\&LI, Marbach SG, Switzerland, \url{https://www.anulum.li}\\
 \small ORCID: \href{https://orcid.org/0009-0009-3560-0851}{0009-0009-3560-0851}\\
 \small \href{mailto:protoscience@anulum.li}{protoscience@anulum.li}}
-\date{Preprint --- 19 November 2026}
+\date{Preprint --- 1 January 2027}
 
 \begin{document}
 \maketitle
@@ -48,7 +48,7 @@ cases but finds no magnetic axis on the MAST-U-like case.
 In the inverse direction SCPN fits its coil currents to FreeGSNKE's isoflux and
 null-point targets, and each code's currents are scored by both codes.  On
 FreeGSNKE's flux the two evaluators agree to 0.3\%.  Started from FreeGSNKE's
-currents, SCPN meets the MAST-U- and SPARC-like targets to below $5 \times 10^{-8}$ with current changes of 1.4\% and
+currents, SCPN meets the MAST-U- and SPARC-like targets to below $8 \times 10^{-8}$ with current changes of 1.4\% and
 1.0\%.  FreeGSNKE scores those currents above its own solution on the
 MAST-U-like case and 4.5 times below it on the SPARC-like case.  From a
 perturbed start SCPN stops early on the MAST-U-like case, and FreeGSNKE does
@@ -296,10 +296,10 @@ Case & Start & FreeGSNKE & SCPN eval. & SCPN & SCPN & FreeGSNKE & Change & Stop 
 \midrule
 MAST-U-like & FreeGSNKE & $1.54 \times 10^{-3}$ & $1.55 \times 10^{-3}$ & $2.24 \times 10^{-3}$ & $1.92 \times 10^{-8}$ & $2.11 \times 10^{-3}$ & 1.40\% & n \\
  & perturbed & & & & $1.96 \times 10^{-2}$ & withheld & 64.2\% & j \\
-SPARC-like & FreeGSNKE & $3.49 \times 10^{-2}$ & $3.48 \times 10^{-2}$ & $3.11 \times 10^{-2}$ & $4.92 \times 10^{-8}$ & $7.78 \times 10^{-3}$ & 0.97\% & n \\
+SPARC-like & FreeGSNKE & $3.49 \times 10^{-2}$ & $3.48 \times 10^{-2}$ & $3.11 \times 10^{-2}$ & $7.04 \times 10^{-8}$ & $7.78 \times 10^{-3}$ & 0.97\% & n \\
  & perturbed & & & & $1.21 \times 10^{-6}$ & $7.75 \times 10^{-3}$ & 12.7\% & n \\
-ITER-like & FreeGSNKE & 1.71 & 1.71 & 1.81 & 1.39 & 1.39 & 1.26\% & m \\
- & perturbed & & & & 1.41 & 1.41 & 1.21\% & m \\
+ITER-like & FreeGSNKE & 1.71 & 1.71 & 1.81 & 1.39 & 1.39 & 1.25\% & m \\
+ & perturbed & & & & 1.41 & 1.42 & 2.01\% & m \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -310,7 +310,7 @@ loss on the SPARC- and ITER-like cases.  This is the model difference between
 the codes, measured in target residuals.
 
 Started from FreeGSNKE's currents, SCPN meets the MAST-U-like and SPARC-like
-targets to $1.9 \times 10^{-8}$ and $4.9 \times 10^{-8}$ by moving the currents by
+targets to $1.9 \times 10^{-8}$ and $7.0 \times 10^{-8}$ by moving the currents by
 1.40\% and 0.97\%.  FreeGSNKE scores those currents at $2.11 \times 10^{-3}$ on
 MAST-U-like, above its own $1.54 \times 10^{-3}$, and at $7.78 \times 10^{-3}$ on
 SPARC-like, 4.5 times below its own $3.49 \times 10^{-2}$.  SCPN's currents stay inside the current limits, so on the
@@ -323,24 +323,27 @@ the 1.71 of its own solution.
 The singular values of SCPN's Jacobian show why currents are a poor basis for
 comparison.  On the SPARC-like case six singular values lie between
 $2.5 \times 10^{-4}$ and $6.9 \times 10^{-7}$ and the remaining five between
-$1.2 \times 10^{-10}$ and $2.2 \times 10^{-21}$ (start from FreeGSNKE's currents);
+$1.4 \times 10^{-10}$ and $2.2 \times 10^{-21}$ (start from FreeGSNKE's currents);
 two of them are zero to rounding, as the nine independent conditions require.  The perturbed start meets the
 targets to $1.2 \times 10^{-6}$ with currents 12.7\% away from FreeGSNKE's, and
 FreeGSNKE scores both SCPN solutions alike ($7.78$ and
 $7.75 \times 10^{-3}$).  On the MAST-U-like case seven singular values lie above
 $2 \times 10^{-6}$ and four below $10^{-10}$.  The ITER-like spectrum decays from
-$2.2 \times 10^{-4}$ to $1.9 \times 10^{-9}$ without a gap of several orders.
+$2.2 \times 10^{-4}$ to $2.0 \times 10^{-9}$ without a gap of several orders.
 Where the spectrum has such a gap, the targets leave several current
 combinations nearly free: on the SPARC-like case two current sets 12.7\% apart
 both meet the targets to $1.2 \times 10^{-6}$ or better.  We therefore compare the codes by their target
-residuals under both evaluators, not by their currents.
+residuals under both evaluators, not by their currents.  A repeat shows the same:
+an earlier run of these fits on the same host, with another patch release of
+Python, ended the perturbed ITER-like start at the same loss of 1.41 with
+currents 1.21\% away from FreeGSNKE's instead of 2.01\%.
 
 From the perturbed start the MAST-U-like fit fails.  SCPN reaches the
 perturbed currents by 387 continuation steps and lowers its loss over seven
 iterations to $1.96 \times 10^{-2}$.  It then stops because a forward solve
 inside the Jacobian does not converge.  Its currents then differ from
 FreeGSNKE's by 64.2\%, and FreeGSNKE's refinement at those currents does not
-converge either: its relative change stays at $2.6 \times 10^{-5}$ against the
+converge either: its relative change stays at $1.7 \times 10^{-5}$ against the
 required $10^{-9}$.  The benchmark withholds that loss.  Its completeness gate,
 which requires every FreeGSNKE refinement at SCPN's currents to converge,
 fails the case, so the inverse report's status is fail.  The gate was declared
@@ -370,16 +373,18 @@ reports how its solutions score under a second code, not a defect of it.
 
 \section*{Software version and date}
 
-This preprint describes \texttt{scpn-fusion} at commit \texttt{3a0c3f1451b0}
-of 19 November 2026, on the main line after release 4.1.0; the comparison code
+This preprint describes \texttt{scpn-fusion} at commit \texttt{acfee190c749}
+of 1 January 2027, on the main line after release 4.1.0; the comparison code
 is not part of that release.  The forward report was produced at commit
-\texttt{422e4c0b3d15}.  The six inverse runs ran at commit
-\texttt{f20ec514a066}; commit \texttt{770da145f879} merged them and tracks the
-report.  The grid study ran at commit \texttt{0ea6d5d3a5ff}.  The solver and benchmark sources named in the
-evidence manifest are byte-identical between the inverse run and the commit
-above.  Between the two runs no solver source changed; the shared benchmark
-helper changed only by naming two constant tables, with the same values.  All runs used one host (Intel Xeon E5-2640, 24 logical CPUs, Python
-3.12.3, NumPy 1.26.4, SciPy 1.15.3, JAX 0.7.1).
+\texttt{422e4c0b3d15}.  The six inverse runs and the grid study ran at commit
+\texttt{81164774eb41}; the commit above tracks their reports.  The solver and
+benchmark sources named in the evidence manifest are byte-identical between
+these runs and the commit above.  Since the forward report no solver source
+changed; the shared benchmark helper changed only by naming two constant tables,
+with the same values, and by stating the type of one array.  The earlier run of
+the fits is the report at commit \texttt{3a0c3f1451b0}.  All runs used one host
+(Intel Xeon E5-2640, 24 logical CPUs, NumPy 1.26.4, SciPy 1.15.3, JAX 0.7.1),
+the forward report with Python 3.12.3 and the others with Python 3.12.16.
 
 \section*{Data and code availability}
 

@@ -1,13 +1,13 @@
 {
   "SPDX-License-Identifier": "AGPL-3.0-or-later",
   "commercialLicense": "available",
-  "conceptsCopyright": "1996-2026 Miroslav Sotek. All rights reserved.",
-  "codeCopyright": "2020-2026 Miroslav Sotek. All rights reserved.",
+  "conceptsCopyright": "1996-2027 Miroslav Sotek. All rights reserved.",
+  "codeCopyright": "2020-2027 Miroslav Sotek. All rights reserved.",
   "orcid": "0009-0009-3560-0851",
   "contact": "www.anulum.li | protoscience@anulum.li",
   "projectDescription": "SCPN-FUSION-CORE same-case FreeGSNKE evidence manifest.",
   "schema_version": "2.0",
-  "repository_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
+  "repository_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
   "claim_boundary": {
     "forward": "same-case parity on three synthetic public machine descriptions shipped with FreeGSNKE 3.0.1; warm-started fixed points; no experimental comparison",
     "inverse": "coil-current fits to FreeGSNKE's isoflux and null-point targets; each solution scored by both codes; agreement is reported, not gated",
@@ -23,16 +23,16 @@
     },
     "freegsnke_inverse_fit.json": {
       "source_path": "validation/reports/freegsnke_inverse_fit.json",
-      "source_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
-      "git_blob_oid_sha1": "a11d40a77b10ab3aa206993c204676ddb1947aa9",
-      "source_sha256": "d7cfe0df0532722a41c659fe5a5ce706d8c9f9e7ac9ab3d26bc0063039d87241",
+      "source_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
+      "git_blob_oid_sha1": "616f5c05578cb4d383e3e086391855b86d0c2060",
+      "source_sha256": "7892cd34b30652978b347f6ad147dc7c70c3739fd1105c66c6c3fd564d250089",
       "packaging_transform": "seven structured Tier-0 fields added first; scientific payload unchanged"
     },
     "freegsnke_grid_convergence.json": {
       "source_path": "validation/reports/freegsnke_grid_convergence.json",
-      "source_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
-      "git_blob_oid_sha1": "366b833507ff49e38bf7c4c2cb60626af70d271a",
-      "source_sha256": "adf11f9842e238e326df03010e710179628674247eaef0820fab7e81953fef72",
+      "source_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
+      "git_blob_oid_sha1": "4843e388ea67a3d97fc4edbb110ca62dc43db221",
+      "source_sha256": "cd43931fb5ccce1da21dec97124772529123216b7be01b3f11ce3453e0b1f501",
       "packaging_transform": "seven structured Tier-0 fields added first; scientific payload unchanged"
     }
   },
@@ -48,8 +48,8 @@
       "role": "Levenberg-Marquardt coil-current fit to isoflux and null-point targets"
     },
     "validation/benchmark_freegsnke_inverse.py": {
-      "git_blob_oid_sha1": "6d813e88fa7f7d3cb599f0c63b34a620308f5cb6",
-      "sha256": "35c1046f8570dd81dd76f72ba2d2b6ab71e30a6be5742516d3fd44fe310ca208",
+      "git_blob_oid_sha1": "2cad3854d1ce9baa3be5aecb03a426deeb7f8b9a",
+      "sha256": "1b12b6ea78c3f8f757f2b4177fa4ac86de35de43c7be30f00b5ae6cb9cb151c2",
       "role": "bridge audits shared by both benchmarks"
     },
     "validation/benchmark_freegsnke_multimachine.py": {
@@ -70,20 +70,20 @@
   },
   "generators": {
     "papers/submissions/004_same_case_free_boundary_comparison_with_freegsnke/generate_evidence_manifest.py": {
-      "sha256": "cce2572db693f115c37ed6639056513d5d94af614b0774ac22217ff0304fafa4"
+      "sha256": "f2d2a71652b2af82d2cb976d164e4c7d8a782695353a285a737f42341beedb5d"
     }
   },
   "files": {
     "freegsnke_multimachine_parity.json": {
-      "sha256": "7f50877b0f404e9244c191ec3518c66cefbb9ae696279f5167989d726bed58ba",
+      "sha256": "95dd194c9b29931e57a2783b94ebaff8d5c2530f75119916c4a4bbd90f835dbc",
       "role": "forward same-case parity: vacuum flux, profile source, warm and frozen-support equilibria, cold-start outcome"
     },
     "freegsnke_inverse_fit.json": {
-      "sha256": "826d0fe4b9ca1913f5f9c59923df2740ddf65f85ae1db51423a305d3092bbbe9",
+      "sha256": "de9cbb88056ab5741eb3a3985e3ee989f492b3cbb2ae761b83596c393a8a65cf",
       "role": "inverse coil-current fits to FreeGSNKE's targets, each solution scored by both codes"
     },
     "freegsnke_grid_convergence.json": {
-      "sha256": "ec0099db729b326618ae4dff05c1e346131a01f6188708c16f89b029803e9d81",
+      "sha256": "1167d8a6539469133cd22f401f775fdc5098fbdcbd35d42bb8b1f3b8bb665e89",
       "role": "MAST-U-like forward comparison at 65x129 and 129x257"
     }
   }

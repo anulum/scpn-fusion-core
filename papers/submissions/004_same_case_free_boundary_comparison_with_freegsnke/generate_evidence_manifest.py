@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN-FUSION-CORE — same-case FreeGSNKE comparison evidence custody generator.
@@ -23,13 +23,13 @@ from pathlib import Path
 from typing import Any
 
 
-PACKAGE_REVISION = "3a0c3f1451b0cb144364191710d057e7547bd9b1"
+PACKAGE_REVISION = "acfee190c7491bb2a213067679662f22ac8a22c3"
 PACKAGING_TRANSFORM = "seven structured Tier-0 fields added first; scientific payload unchanged"
 TIER0_HEADER: dict[str, str] = {
     "SPDX-License-Identifier": "AGPL-3.0-or-later",
     "commercialLicense": "available",
-    "conceptsCopyright": "1996-2026 Miroslav Sotek. All rights reserved.",
-    "codeCopyright": "2020-2026 Miroslav Sotek. All rights reserved.",
+    "conceptsCopyright": "1996-2027 Miroslav Sotek. All rights reserved.",
+    "codeCopyright": "2020-2027 Miroslav Sotek. All rights reserved.",
     "orcid": "0009-0009-3560-0851",
     "contact": "www.anulum.li | protoscience@anulum.li",
     "projectDescription": "SCPN-FUSION-CORE same-case FreeGSNKE comparison evidence.",
@@ -44,16 +44,16 @@ SOURCE_CUSTODY: dict[str, dict[str, str]] = {
     },
     "freegsnke_inverse_fit.json": {
         "source_path": "validation/reports/freegsnke_inverse_fit.json",
-        "source_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
-        "git_blob_oid_sha1": "a11d40a77b10ab3aa206993c204676ddb1947aa9",
-        "source_sha256": "d7cfe0df0532722a41c659fe5a5ce706d8c9f9e7ac9ab3d26bc0063039d87241",
+        "source_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
+        "git_blob_oid_sha1": "616f5c05578cb4d383e3e086391855b86d0c2060",
+        "source_sha256": "7892cd34b30652978b347f6ad147dc7c70c3739fd1105c66c6c3fd564d250089",
         "packaging_transform": PACKAGING_TRANSFORM,
     },
     "freegsnke_grid_convergence.json": {
         "source_path": "validation/reports/freegsnke_grid_convergence.json",
-        "source_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
-        "git_blob_oid_sha1": "366b833507ff49e38bf7c4c2cb60626af70d271a",
-        "source_sha256": "adf11f9842e238e326df03010e710179628674247eaef0820fab7e81953fef72",
+        "source_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
+        "git_blob_oid_sha1": "4843e388ea67a3d97fc4edbb110ca62dc43db221",
+        "source_sha256": "cd43931fb5ccce1da21dec97124772529123216b7be01b3f11ce3453e0b1f501",
         "packaging_transform": PACKAGING_TRANSFORM,
     },
 }
@@ -69,8 +69,8 @@ IMPLEMENTATION_SOURCES: dict[str, dict[str, str]] = {
         "role": "Levenberg-Marquardt coil-current fit to isoflux and null-point targets",
     },
     "validation/benchmark_freegsnke_inverse.py": {
-        "git_blob_oid_sha1": "6d813e88fa7f7d3cb599f0c63b34a620308f5cb6",
-        "sha256": "35c1046f8570dd81dd76f72ba2d2b6ab71e30a6be5742516d3fd44fe310ca208",
+        "git_blob_oid_sha1": "2cad3854d1ce9baa3be5aecb03a426deeb7f8b9a",
+        "sha256": "1b12b6ea78c3f8f757f2b4177fa4ac86de35de43c7be30f00b5ae6cb9cb151c2",
         "role": "bridge audits shared by both benchmarks",
     },
     "validation/benchmark_freegsnke_multimachine.py": {
@@ -166,12 +166,12 @@ INVERSE_QUOTED: tuple[tuple[str, str, str, str], ...] = (
         "mastu_like",
         "starts.perturbed.freegsnke_at_scpn_currents.relative_change",
         "{:.1e}",
-        "2.6e-05",
+        "1.7e-05",
     ),
     ("sparc_like", "freegsnke_loss.total_l2", "{:.2e}", "3.49e-02"),
     ("sparc_like", "scpn_evaluator_on_freegsnke_flux.total_l2", "{:.2e}", "3.48e-02"),
     ("sparc_like", "scpn_at_freegsnke_currents.loss.total_l2", "{:.2e}", "3.11e-02"),
-    ("sparc_like", "starts.freegsnke.loss.total_l2", "{:.2e}", "4.92e-08"),
+    ("sparc_like", "starts.freegsnke.loss.total_l2", "{:.2e}", "7.04e-08"),
     (
         "sparc_like",
         "starts.freegsnke.freegsnke_at_scpn_currents.loss.total_l2",
@@ -193,10 +193,10 @@ INVERSE_QUOTED: tuple[tuple[str, str, str, str], ...] = (
     ("iter_like", "scpn_at_freegsnke_currents.loss.total_l2", "{:.2f}", "1.81"),
     ("iter_like", "starts.freegsnke.loss.total_l2", "{:.2f}", "1.39"),
     ("iter_like", "starts.freegsnke.freegsnke_at_scpn_currents.loss.total_l2", "{:.2f}", "1.39"),
-    ("iter_like", "starts.freegsnke.relative_l2_change_from_freegsnke", "{:.4f}", "0.0126"),
+    ("iter_like", "starts.freegsnke.relative_l2_change_from_freegsnke", "{:.4f}", "0.0125"),
     ("iter_like", "starts.perturbed.loss.total_l2", "{:.2f}", "1.41"),
-    ("iter_like", "starts.perturbed.freegsnke_at_scpn_currents.loss.total_l2", "{:.2f}", "1.41"),
-    ("iter_like", "starts.perturbed.relative_l2_change_from_freegsnke", "{:.4f}", "0.0121"),
+    ("iter_like", "starts.perturbed.freegsnke_at_scpn_currents.loss.total_l2", "{:.2f}", "1.42"),
+    ("iter_like", "starts.perturbed.relative_l2_change_from_freegsnke", "{:.4f}", "0.0201"),
     ("iter_like", "starts.perturbed.continuation_steps", "{:d}", "17"),
     ("iter_like", "targets.isoflux_points", "{:d}", "24"),
     ("mastu_like", "targets.isoflux_points", "{:d}", "8"),

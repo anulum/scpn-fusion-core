@@ -1,8 +1,8 @@
 {
   "SPDX-License-Identifier": "AGPL-3.0-or-later",
   "commercialLicense": "available",
-  "conceptsCopyright": "1996-2026 Miroslav Sotek. All rights reserved.",
-  "codeCopyright": "2020-2026 Miroslav Sotek. All rights reserved.",
+  "conceptsCopyright": "1996-2027 Miroslav Sotek. All rights reserved.",
+  "codeCopyright": "2020-2027 Miroslav Sotek. All rights reserved.",
   "orcid": "0009-0009-3560-0851",
   "contact": "www.anulum.li | protoscience@anulum.li",
   "projectDescription": "SCPN-FUSION-CORE same-case FreeGSNKE comparison review metadata.",
@@ -15,7 +15,7 @@
     "orcid": "0009-0009-3560-0851",
     "affiliation": "ANULUM CH&LI, Marbach SG, Switzerland"
   },
-  "repository_revision": "3a0c3f1451b0cb144364191710d057e7547bd9b1",
+  "repository_revision": "acfee190c7491bb2a213067679662f22ac8a22c3",
   "companion_catalogue_ids": [],
   "evidence_files": [
     "evidence/evidence_manifest.json",
@@ -33,7 +33,7 @@
   "doi": null,
   "manuscript_content_license": null,
   "preprint": {
-    "date": "2026-11-19",
-    "software_described": "scpn-fusion main at 3a0c3f14 (2026-11-19), after release 4.1.0; the comparison code is not in that release"
+    "date": "2027-01-01",
+    "software_described": "scpn-fusion main at acfee190 (2027-01-01), after release 4.1.0; the comparison code is not in that release"
   }
 }

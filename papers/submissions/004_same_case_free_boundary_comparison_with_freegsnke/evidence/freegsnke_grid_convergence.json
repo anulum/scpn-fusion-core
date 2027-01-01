@@ -1,17 +1,17 @@
 {
   "SPDX-License-Identifier": "AGPL-3.0-or-later",
   "commercialLicense": "available",
-  "conceptsCopyright": "1996-2026 Miroslav Sotek. All rights reserved.",
-  "codeCopyright": "2020-2026 Miroslav Sotek. All rights reserved.",
+  "conceptsCopyright": "1996-2027 Miroslav Sotek. All rights reserved.",
+  "codeCopyright": "2020-2027 Miroslav Sotek. All rights reserved.",
   "orcid": "0009-0009-3560-0851",
   "contact": "www.anulum.li | protoscience@anulum.li",
   "projectDescription": "SCPN-FUSION-CORE same-case FreeGSNKE comparison evidence.",
   "benchmark_id": "freegsnke-mastu-like-grid-convergence",
   "changes_against_base_grid": [
     {
-      "freegsnke_current_relative_l2": 0.0004861782009448245,
-      "frozen_rmse_ratio": 0.249778352387961,
-      "warm_rmse_ratio": 0.8197741338629378
+      "freegsnke_current_relative_l2": 0.00048617285771277157,
+      "frozen_rmse_ratio": 0.2497793146689397,
+      "warm_rmse_ratio": 0.8197741343422235
     }
   ],
   "checks": {
@@ -46,7 +46,7 @@
         "forward_refinement_relative_change": 1.4301211042541097e-10,
         "forward_refinement_tolerance": 1e-09,
         "inverse_relative_change": 7.783983575185629e-07,
-        "seconds_orientation_only": 10.024736211984418
+        "seconds_orientation_only": 11.368981283158064
       },
       "frozen": {
         "converged": true,
@@ -69,57 +69,57 @@
     {
       "freegsnke_currents_a": [
         5000.0,
-        3693.9812088966933,
-        6945.497808056634,
-        4389.068621622826,
-        2924.765813880095,
-        -2488.1264255442193,
-        249.65048529843747,
-        -314.9447726804761,
-        510.7913202966974,
-        -3566.5559478334812,
-        -3953.3379277741865,
-        5.254604897233737e-05
+        3693.9812235081345,
+        6945.4978176405275,
+        4389.068600861049,
+        2924.7658070689913,
+        -2488.126377770052,
+        249.64967100101697,
+        -314.9447134452432,
+        510.7913663994906,
+        -3566.555861282896,
+        -3953.3377803412654,
+        5.646331198303624e-05
       ],
       "freegsnke_run": {
-        "forward_refinement_relative_change": 5.912241015060887e-10,
+        "forward_refinement_relative_change": 5.640010192069459e-10,
         "forward_refinement_tolerance": 1e-09,
-        "inverse_relative_change": 1.1350016318130583e-07,
-        "seconds_orientation_only": 33.21722035203129
+        "inverse_relative_change": 1.1359111810775418e-07,
+        "seconds_orientation_only": 36.86223402060568
       },
       "frozen": {
         "converged": true,
-        "psi_n_rmse_inside_limiter": 9.433658782637422e-05
+        "psi_n_rmse_inside_limiter": 9.433695126180885e-05
       },
       "grid_shape_r_z": [
         129,
         257
       ],
-      "source_relative_l2": 5.2738621279612486e-08,
-      "vacuum_max_abs_error_wb": 1.6653345369377348e-16,
+      "source_relative_l2": 5.2739156278618025e-08,
+      "vacuum_max_abs_error_wb": 1.3877787807814457e-16,
       "warm": {
-        "axis_position_error_m": 0.0010599469243991056,
+        "axis_position_error_m": 0.0010599468801352665,
         "converged": true,
-        "psi_n_rmse_inside_limiter": 0.0029043725190766342,
-        "support_current_relative_l2": 0.005100544764102074,
-        "worst_xpoint_error_m": 0.0006588499485724465
+        "psi_n_rmse_inside_limiter": 0.002904372520774692,
+        "support_current_relative_l2": 0.0051005447578955304,
+        "worst_xpoint_error_m": 0.0006588499465984008
       }
     }
   ],
-  "payload_sha256": "7867292cfc24f6594888ee8365c8f22f384a2ed7c97a6d7daa94a9646a302680",
+  "payload_sha256": "3120ad8889723db365bfbeab312098358408d05cd361e4d07e24034aee50f768",
   "provenance": {
     "freegsnke_source_commit": "00b79a08fbb6e642ac5ed2e440383cc5962e0358",
     "host": {
       "cpu_model": "Intel(R) Xeon(R) CPU E5-2640 0 @ 2.50GHz",
       "logical_cpus": 24,
       "machine": "x86_64",
-      "python": "3.12.3",
+      "python": "3.12.16",
       "system": "Linux"
     },
-    "scpn_source_revision": "0ea6d5d3a5ffe4dcf0e351208cbb0d23e94e29af",
+    "scpn_source_revision": "81164774eb410b48f5eb5558e10d68d4a00e2629",
     "scpn_source_sha256": {
       "src/scpn_fusion/core/jax_free_boundary_predictive.py": "6864163d4c4ccd43ee7b3bf289262400400d12587f35ce3858067d0dbfa600d9",
-      "validation/benchmark_freegsnke_inverse.py": "35c1046f8570dd81dd76f72ba2d2b6ab71e30a6be5742516d3fd44fe310ca208",
+      "validation/benchmark_freegsnke_inverse.py": "1b12b6ea78c3f8f757f2b4177fa4ac86de35de43c7be30f00b5ae6cb9cb151c2",
       "validation/benchmark_freegsnke_multimachine.py": "c6b1ae377b36eea618276d483e8a6174c414879c5474ca3c856559a772fd5b0f",
       "validation/freegsnke_grid_convergence.py": "2d2b26efb0747426d265035f6b932856e8a9b17307e2d7af427867d982a773ce"
     },
