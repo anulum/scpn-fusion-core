@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — program runs with a time limit, tests
@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from validation.benchmark_production_decomposition_contract import MPI_LAUNCHER_ENVIRONMENT
 from validation.bounded_process import TimeLimitReached, run_bounded
 
 pytestmark = pytest.mark.skipif(not Path("/proc/self").exists(), reason="needs /proc")
@@ -128,8 +129,10 @@ def test_a_program_may_end_in_order(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(shutil.which("mpiexec") is None, reason="no MPI launcher is installed")
 def test_the_limit_leaves_no_rank_behind(tmp_path: Path) -> None:
-    """The ranks of a real launcher end with it."""
-    environment = {**os.environ, "OMPI_MCA_rmaps_base_oversubscribe": "1"}
+    """The ranks of a real launcher end with it, also where it has fewer places than ranks."""
+    # Open MPI up to version 4 reads the first name, version 5 the second one.
+    places = {"OMPI_MCA_orte_set_default_slots": "2", "PRTE_MCA_prte_set_default_slots": "2"}
+    environment = {**os.environ, **places, **MPI_LAUNCHER_ENVIRONMENT}
     command = ["mpiexec", "-n", "4", sys.executable, "-c", HELPER, str(tmp_path)]
     with pytest.raises(TimeLimitReached):
         run_bounded(command, timeout=15, env=environment)

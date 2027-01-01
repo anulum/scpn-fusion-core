@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
@@ -486,8 +486,14 @@ def test_production_decomposition_contract_is_fail_closed() -> None:
 def test_a_failed_mpi_run_shows_its_error_without_directories(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Ranks whose Python finds no library stop at once and name no directory."""
+    """Ranks whose Python finds no library stop at once and name no directory.
+
+    The launcher has two places for the four ranks, as on a small machine, and starts
+    them all the same.
+    """
     monkeypatch.setenv("PYTHONHOME", str(tmp_path / "absent"))
+    monkeypatch.setenv("OMPI_MCA_orte_set_default_slots", "2")  # Open MPI up to version 4
+    monkeypatch.setenv("PRTE_MCA_prte_set_default_slots", "2")  # Open MPI 5
 
     mpi_runtime = run_benchmark()["mpi_runtime_evidence"]
 

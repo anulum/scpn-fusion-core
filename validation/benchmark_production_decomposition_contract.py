@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
@@ -66,6 +66,15 @@ REQUIRED_DISTRIBUTED_RUN_FIELDS = [
     "artifact_sha256",
 ]
 MPI_RUNTIME_RANK_COUNT = 4
+MPI_LAUNCHER_ENVIRONMENT = {
+    "OMPI_MCA_rmaps_base_oversubscribe": "1",
+    "PRTE_MCA_rmaps_default_mapping_policy": ":oversubscribe",
+}
+"""Lets a launcher start more ranks than the machine has cores.
+
+Open MPI up to version 4 reads the first name. Version 5 starts its ranks with PRRTE,
+which reads the second one. Another launcher ignores both.
+"""
 MPI_RUNTIME_LIMIT_S = 30.0
 OPTIONAL_RUNTIME_DEPENDENCIES = {
     "cupy": "cupy-cuda12x>=13.6,<14.0",
@@ -425,7 +434,7 @@ def _mpi_runtime_evidence(limit_s: float) -> dict[str, Any]:
             completed = run_bounded(
                 command,
                 timeout=limit_s,
-                env={**os.environ, "OMPI_MCA_rmaps_base_oversubscribe": "1"},
+                env={**os.environ, **MPI_LAUNCHER_ENVIRONMENT},
             )
         except TimeLimitReached as exc:
             elapsed = max(time.perf_counter() - started, 1.0e-12)
