@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Commercial license available -->
-<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->
-<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->
+<!-- © Concepts 1996–2027 Miroslav Šotek. All rights reserved. -->
+<!-- © Code 2020–2027 Miroslav Šotek. All rights reserved. -->
 <!-- ORCID: 0009-0009-3560-0851 -->
 <!-- Contact: www.anulum.li | protoscience@anulum.li -->
 <!-- SCPN Fusion Core — Benchmark Comparison -->
@@ -2474,7 +2474,7 @@ until public same-case outputs with provenance and licence terms are available.
 There is no single reference machine. A timing number comes from the host
 named next to it, or recorded in the report it cites, and that record is
 authoritative (for example the local run of the Rust full-order equilibrium
-benchmarks above). CI benchmarks run on GitHub Actions `ubuntu-latest` shared
+benchmarks above). CI benchmarks run on GitHub Actions `ubuntu-26.04` shared
 runners; their timings are not comparable with local runs.
 
 If you publish results from this code, please include your hardware specs

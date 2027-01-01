@@ -16,7 +16,7 @@ env:
 jobs:
   runtime-parity-perf-gate:
     name: Runtime Parity + Perf Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
       JAX_ENABLE_X64: 'true'

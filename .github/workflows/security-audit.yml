@@ -30,7 +30,7 @@ env:
 jobs:
   python-dependency-audit:
     name: Python Dependency Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -92,7 +92,7 @@ jobs:
 
   rust-dependency-audit:
     name: Rust Dependency Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     defaults:
       run:
@@ -124,7 +124,7 @@ jobs:
 
   snyk-audit:
     name: Snyk Dependency Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -159,7 +159,7 @@ jobs:
 
   supply-chain-scan:
     name: Known vulnerabilities (OSV) and Semgrep policy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Harden the runner (audit egress)

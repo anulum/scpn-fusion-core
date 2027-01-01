@@ -25,22 +25,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - os: ubuntu-latest
+        - os: ubuntu-26.04
           profile: minimal
           allow_failure: false
-        - os: ubuntu-latest
+        - os: ubuntu-26.04
           profile: dev
           allow_failure: false
-        - os: ubuntu-latest
+        - os: ubuntu-26.04
           profile: full
           allow_failure: false
-        - os: macos-latest
+        - os: macos-26
           profile: minimal
           allow_failure: false
-        - os: macos-latest
+        - os: macos-26
           profile: dev
           allow_failure: false
-        - os: macos-latest
+        - os: macos-26
           profile: full
           allow_failure: false
     steps:
@@ -100,7 +100,7 @@ jobs:
         PY
   container:
     name: Container (build, start, headers)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: read

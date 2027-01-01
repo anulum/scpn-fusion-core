@@ -67,7 +67,7 @@ env:
 jobs:
   inverse-comparison:
     name: Pinned MAST-U inverse comparison
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # The live suite runs the pinned MAST-U case and the SPARC-like multi-machine case end to end.
     timeout-minutes: 45
     steps:

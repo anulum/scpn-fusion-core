@@ -30,7 +30,7 @@ env:
 jobs:
   cyclonedx-sbom:
     name: CycloneDX SBOM (Python + Rust)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)

@@ -16,7 +16,7 @@ env:
 jobs:
   rust-tests:
     name: Rust (stable)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read

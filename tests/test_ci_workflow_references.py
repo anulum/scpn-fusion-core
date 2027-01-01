@@ -226,6 +226,17 @@ def test_no_checkout_leaves_its_credentials_in_the_working_copy() -> None:
     assert [place for place, stored in checkouts if stored != "false"] == []
 
 
+def test_every_job_names_the_release_of_its_machine() -> None:
+    """No job follows a moving label, whose new system would change a result unasked."""
+    moving = [
+        f"{path.name}:{number}"
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if re.search(r"\b(?:ubuntu|macos|windows)-latest\b", line)
+    ]
+    assert moving == []
+
+
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
     """Portable custody tests use the exact upstream API, not host-local data."""
     workflow = _workflow_text()

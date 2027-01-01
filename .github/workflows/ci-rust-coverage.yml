@@ -19,7 +19,7 @@ env:
 jobs:
   rust-coverage:
     name: Rust Coverage (tarpaulin)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read

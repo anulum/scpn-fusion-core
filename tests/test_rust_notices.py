@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — licence notices of the native wheel
@@ -124,7 +124,7 @@ def test_the_platforms_are_the_ones_of_the_wheel_workflow() -> None:
     workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     systems = re.search(r"(?m)^ +os: \[(.*)\]$", workflow)
     assert systems is not None
-    assert systems[1].split(", ") == ["ubuntu-latest", "macos-latest", "windows-latest"]
+    assert systems[1].split(", ") == ["ubuntu-26.04", "macos-26", "windows-2025"]
     assert [platform.split("-")[2] for platform in rust_notices.PLATFORMS] == [
         "darwin",
         "windows",

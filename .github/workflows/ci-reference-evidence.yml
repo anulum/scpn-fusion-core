@@ -16,7 +16,7 @@ env:
 jobs:
   rmse-dashboard-smoke:
     name: RMSE Dashboard Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read
@@ -68,7 +68,7 @@ jobs:
           artifacts/rmse_dashboard_ci.md
   real-shot-validation:
     name: Real-Shot Validation Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read
@@ -126,7 +126,7 @@ jobs:
           artifacts/real_data_roadmap_non_regression_summary.json
   benchmark-provenance-smoke:
     name: Benchmark Provenance Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read

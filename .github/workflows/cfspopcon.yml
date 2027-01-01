@@ -20,7 +20,7 @@ env:
   GIT_CONFIG_VALUE_0: main
 jobs:
   operating-map:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Harden the runner (audit egress)

@@ -46,7 +46,7 @@ env:
 jobs:
   build-python-docs:
     name: Build Python API docs (Sphinx)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -82,7 +82,7 @@ jobs:
 
   build-rust-docs:
     name: Build Rust API docs (rustdoc)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -120,7 +120,7 @@ jobs:
 
   build-go-docs:
     name: Verify native Go API docs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -139,7 +139,7 @@ jobs:
 
   build-julia-docs:
     name: Build Julia API docs (Documenter)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -163,7 +163,7 @@ jobs:
 
   build-cpp-docs:
     name: Build C and C++ API docs (Doxygen)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -188,7 +188,7 @@ jobs:
 
   build-lean-docs:
     name: Build Lean API docs (doc-gen4)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -218,7 +218,7 @@ jobs:
 
   build-notebook-html:
     name: Build tutorial notebook HTML exports
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: Harden the runner (audit egress)
@@ -260,7 +260,7 @@ jobs:
     # actions/deploy-pages issue 451).
     name: Assemble GitHub Pages site
     needs: [build-python-docs, build-rust-docs, build-go-docs, build-julia-docs, build-cpp-docs, build-lean-docs, build-notebook-html]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
       PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
@@ -356,7 +356,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: [assemble-site]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       pages: write  # the deployment

@@ -16,7 +16,7 @@ env:
 jobs:
   rust-fuzz:
     name: Rust Fuzz Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: read

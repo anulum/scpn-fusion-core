@@ -16,7 +16,7 @@ env:
 jobs:
   github-token-format-guard:
     name: GitHub Token Format Guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read
@@ -32,7 +32,7 @@ jobs:
       run: python tools/github_token_format_guard.py
   rust-audit:
     name: Rust Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
       contents: read
@@ -60,7 +60,7 @@ jobs:
         - ../validation/reference_data/rustbca.Cargo.lock
   python-lock-audit:
     name: Python lock advisory check (${{ matrix.lock }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
