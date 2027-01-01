@@ -156,7 +156,6 @@ version = "0.1.0"
 dependencies = [
  "fusion-math",
  "fusion-types",
- "log",
  "nalgebra",
  "ndarray",
  "rayon",
@@ -170,7 +169,6 @@ dependencies = [
  "ndarray",
  "ndarray-npy",
  "num-complex",
- "rayon",
  "rustfft",
  "zip",
 ]

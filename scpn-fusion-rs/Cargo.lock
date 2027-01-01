@@ -499,7 +499,6 @@ dependencies = [
  "criterion",
  "fusion-math",
  "fusion-types",
- "log",
  "nalgebra",
  "ndarray",
  "rayon",
@@ -530,7 +529,6 @@ dependencies = [
  "criterion",
  "fusion-math",
  "fusion-types",
- "log",
  "ndarray",
  "pollster",
  "wgpu",
@@ -546,7 +544,6 @@ dependencies = [
  "ndarray-npy",
  "num-complex",
  "proptest",
- "rayon",
  "rustfft",
  "zip",
 ]
@@ -597,7 +594,6 @@ dependencies = [
  "num-complex",
  "rand",
  "rand_distr",
- "rayon",
  "serde_json",
 ]
 

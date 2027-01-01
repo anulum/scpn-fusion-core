@@ -50,6 +50,8 @@ jobs:
     - name: Check formatting
       run: cargo fmt --all -- --check
     - name: Clippy
+      env:
+        CARGO_BUILD_WARNINGS: deny  # for what Cargo itself finds, such as a crate nobody uses
       run: cargo clippy --all-targets --all-features -- -D warnings
     - name: Run tests (including proptest)
       run: cargo test --all-features -- --test-threads=1

@@ -237,6 +237,21 @@ def test_every_job_names_the_release_of_its_machine() -> None:
     assert moving == []
 
 
+def test_the_strict_rust_step_ends_at_a_warning_of_cargo_too() -> None:
+    """Cargo warns of a crate that nobody uses, and the compiler's own option misses it."""
+    import yaml
+
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/ci-rust-tests.yml").read_text(encoding="utf-8"),
+        Loader=yaml.BaseLoader,
+    )
+    (strict,) = [
+        step for step in workflow["jobs"]["rust-tests"]["steps"] if step.get("name") == "Clippy"
+    ]
+    assert strict["env"] == {"CARGO_BUILD_WARNINGS": "deny"}
+    assert strict["run"].endswith("-- -D warnings")
+
+
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
     """Portable custody tests use the exact upstream API, not host-local data."""
     workflow = _workflow_text()
