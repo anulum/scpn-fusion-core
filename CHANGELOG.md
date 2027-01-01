@@ -115,6 +115,8 @@
   triple-slash paths) and dnspython to 2.9.2 (GHSA-vvf4-9x63-8xvv, high:
   excessive memory and CPU use) in every lock that pins them. dnspython is
   transitive, so `full.in` and `ci-freegsnke.in` carry a security floor.
+- A release reaches PyPI only through the trusted publisher. The workflow no longer
+  falls back to a stored token, and no job leaves its own token in the working copy.
 
 ### Added
 

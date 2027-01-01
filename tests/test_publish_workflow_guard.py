@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — PyPI publish workflow guard tests
@@ -61,3 +61,22 @@ def test_tag_push_trigger_and_dependent_jobs_follow_the_guard() -> None:
     assert _normalised(testpypi["if"]) == (
         "${{ github.event_name == 'workflow_dispatch' && inputs.publish_testpypi }}"
     )
+
+
+def test_every_upload_goes_through_the_trusted_publisher() -> None:
+    """No upload takes a stored token, and a refused upload ends its job."""
+    uploads = {
+        f"{path.name}: {name}": (
+            job.get("permissions", {}).get("id-token"),
+            "password" in step.get("with", {}) or "user" in step.get("with", {}),
+            step.get("continue-on-error", "false"),
+        )
+        for path in sorted(PUBLISH_WORKFLOW.parent.glob("*.yml"))
+        for name, job in yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)[
+            "jobs"
+        ].items()
+        for step in job.get("steps", [])
+        if step.get("uses", "").startswith("pypa/gh-action-pypi-publish@")
+    }
+    assert {"publish.yml: publish-pypi", "publish.yml: publish-testpypi"} <= set(uploads)
+    assert set(uploads.values()) == {("write", False, "false")}
