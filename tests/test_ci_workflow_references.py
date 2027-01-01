@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — CI Workflow Reference Tests
@@ -207,6 +207,23 @@ def test_a_later_run_never_cuts_off_an_upload() -> None:
         if "pypa/gh-action-pypi-publish@" in (text := path.read_text(encoding="utf-8"))
     }
     assert uploading == {"publish.yml": "false", "wheels.yml": "false"}
+
+
+def test_no_checkout_leaves_its_credentials_in_the_working_copy() -> None:
+    """The token of a job stays out of .git/config, where every later step could read it."""
+    import yaml
+
+    checkouts = [
+        (f"{path.name}: {name}", step.get("with", {}).get("persist-credentials"))
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        for name, job in yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)[
+            "jobs"
+        ].items()
+        for step in job.get("steps", [])
+        if step.get("uses", "").startswith("actions/checkout@")
+    ]
+    assert len(checkouts) > 60
+    assert [place for place, stored in checkouts if stored != "false"] == []
 
 
 def test_ci_materializes_the_pinned_dream_api_for_custody_tests() -> None:
