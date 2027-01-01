@@ -3,7 +3,7 @@
     "max_element_equivalence_span_rel": 5.5585942826740344e-15,
     "note": "each compared element's single solve converged (k < n_iter); a -1% coil perturbation warm case does NOT converge at 33\u00b2 within 300 iterations (residual plateau near the softmax X-point extraction) while +1% converges in 11 \u2014 comparisons are made only where the single solve converges, and the batched API inherits exactly the single solver's convergence envelope."
   },
-  "generated_utc": "2026-12-31T14:07:15+00:00",
+  "generated_utc": "2027-01-01T00:33:18+00:00",
   "jax_version": "0.7.2",
   "provenance": {
     "generator": "validation/measure_batched_forward.py",
@@ -22,7 +22,7 @@
     ],
     "logic_sources_sha256": "f8b1cc6e1dc3f83f07dcde14a4e010fe4060d15dc667a2fae6e40062dbcad7ab",
     "pinned_environment": "requirements/full.txt (hash-pinned) for exact reproduction",
-    "pinned_requirements_sha256": "cabec39454852bdb6cdc0588885cd9f0a76e9defafae3557f64e5894230253be"
+    "pinned_requirements_sha256": "4994cc99fe51f0969126d94857107c8b93230d32d86a71bff66318923169aa99"
   },
   "root_cause_note": "the previously measured 'batch cliff' (~10 s/solve effective at 129\u00b2 on a GTX 1060, batch-size-independent total) was per-call re-jitting of jax.vmap \u2014 a full recompile of the batched while-loop graph on EVERY wrapper call; component probes measured the vmapped physics (coupled RHS, MG V-cycle, Anderson step) at ~7x LOWER per-element cost than single solves. The lru_cache runner factory removes the recompile; measured warm cost on the same card: 13.5 ms/solve (B=16) and 17.5 ms/solve (B=64) at 129\u00b2 FP64 vs 34 ms single.",
   "settings": {
@@ -35,28 +35,28 @@
       {
         "batch_size": 4,
         "cache_hits_gained_after_first_call": 3,
-        "compile_plus_first_call_ms": 29093.403222039342,
+        "compile_plus_first_call_ms": 18359.122124500573,
         "element_equivalence_span_rel": 5.5585942826740344e-15,
-        "warm_median_ms": 132.7240001410246,
+        "warm_median_ms": 75.24336874485016,
         "warm_ms": [
-          131.6425697878003,
-          132.7240001410246,
-          141.84301439672709
+          77.85393856465816,
+          75.24336874485016,
+          75.23271255195141
         ],
-        "warm_per_solve_ms": 33.18100003525615
+        "warm_per_solve_ms": 18.81084218621254
       },
       {
         "batch_size": 16,
         "cache_hits_gained_after_first_call": 4,
-        "compile_plus_first_call_ms": 25366.75506643951,
+        "compile_plus_first_call_ms": 17240.958757698536,
         "element_equivalence_span_rel": 2.2712535778668098e-15,
-        "warm_median_ms": 435.17421558499336,
+        "warm_median_ms": 383.1327557563782,
         "warm_ms": [
-          427.7819683775306,
-          455.55107947438955,
-          435.17421558499336
+          315.5564768239856,
+          383.1327557563782,
+          513.0520639941096
         ],
-        "warm_per_solve_ms": 27.198388474062085
+        "warm_per_solve_ms": 23.945797234773636
       }
     ],
     "device": "cpu (cpu)",
