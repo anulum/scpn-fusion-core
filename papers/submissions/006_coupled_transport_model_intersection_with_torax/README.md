@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Commercial license available -->
-<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->
-<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->
+<!-- © Concepts 1996–2027 Miroslav Šotek. All rights reserved. -->
+<!-- © Code 2020–2027 Miroslav Šotek. All rights reserved. -->
 <!-- ORCID: 0009-0009-3560-0851 -->
 <!-- Contact: www.anulum.li | protoscience@anulum.li -->
 <!-- SCPN-FUSION-CORE — TORAX model-intersection review package. -->
 
 # Coupled transport model intersection with TORAX
 
-Status: dated preprint of 16 November 2026, describing commit 33110ebb on main
+Status: dated preprint of 1 January 2027, describing commit 73957036 on main
 after release 4.1.0. The preprint has not been deposited or submitted.
 
 The manuscript checks SCPN-Fusion-Core's four-state coupled transport step
@@ -38,9 +38,9 @@ submitted to any specific venue.
 
 ## Custody
 
-The parity report (849b9b2c) and the gradient report (d84af539) record source
+The parity report (73957036) and the gradient report (d84af539) record source
 digests. Every one of them matches the package commit, so the manifest binds
-those eleven sources at 33110ebb.
+those eleven sources at 73957036.
 
 ## Statements still open before any deposit
 

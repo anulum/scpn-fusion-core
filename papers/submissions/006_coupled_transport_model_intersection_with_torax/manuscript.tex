@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: AGPL-3.0-or-later
 % Commercial license available
-% © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-% © Code 2020–2026 Miroslav Šotek. All rights reserved.
+% © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+% © Code 2020–2027 Miroslav Šotek. All rights reserved.
 % ORCID: 0009-0009-3560-0851
 % Contact: www.anulum.li | protoscience@anulum.li
 % SCPN-FUSION-CORE — coupled transport model intersection with TORAX.
@@ -23,7 +23,7 @@ Model Intersection, with End-to-End Gradients}
 \small ANULUM CH\&LI, Marbach SG, Switzerland, \url{https://www.anulum.li}\\
 \small ORCID: \href{https://orcid.org/0009-0009-3560-0851}{0009-0009-3560-0851}\\
 \small \href{mailto:protoscience@anulum.li}{protoscience@anulum.li}}
-\date{Preprint --- 16 November 2026}
+\date{Preprint --- 1 January 2027}
 
 \begin{document}
 \maketitle
@@ -142,7 +142,7 @@ closes to $1.6 \times 10^{-17}$ and the largest linear residual is $7.1 \times
 TORAX replays.
 
 The warm wall time of TORAX is the minimum of five replays, 0.0934\,s (the
-replays range from 0.0934 to 0.110\,s); SCPN's is 1.50\,ms, and the declared
+replays range from 0.0934 to 0.110\,s); SCPN's is 1.34\,ms, and the declared
 limit on their ratio is 100.  This gate only checks that the comparison is
 complete at a bounded cost.  The two codes differ in language, compilation
 and work per step, and the timings come from one loaded workstation, so they
@@ -187,10 +187,11 @@ and support no speed comparison.
 
 \section*{Software version and date}
 
-This preprint describes \texttt{scpn-fusion} at commit \texttt{33110ebbb12f}
-of 16 November 2026, on the main line after release 4.1.0.  The parity report
-was produced at commit \texttt{849b9b2cfd1f} and the gradient report at
-commit \texttt{d84af5398f4a}.  Every solver, benchmark and deck source those
+This preprint describes \texttt{scpn-fusion} at commit \texttt{73957036ffb5}
+of 1 January 2027, on the main line after release 4.1.0.  The parity report was
+produced at that commit.  The TORAX reference run was produced at commit
+\texttt{849b9b2cfd1f} and the gradient report at commit
+\texttt{d84af5398f4a}.  Every solver, benchmark and deck source those
 reports record is byte-identical at the commit above.  TORAX 1.4.3 ran on the
 CPU in float64 with Python 3.12.3.
 

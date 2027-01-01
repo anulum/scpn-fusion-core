@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN-FUSION-CORE — TORAX model-intersection paper evidence custody generator.
@@ -23,13 +23,13 @@ from pathlib import Path
 from typing import Any
 
 
-PACKAGE_REVISION = "33110ebbb12fd5d36c5d69b8275d594917f4442b"
+PACKAGE_REVISION = "73957036ffb5d30e8c76b7127f3af42692444e4c"
 PACKAGING_TRANSFORM = "seven structured Tier-0 fields added first; scientific payload unchanged"
 TIER0_HEADER: dict[str, str] = {
     "SPDX-License-Identifier": "AGPL-3.0-or-later",
     "commercialLicense": "available",
-    "conceptsCopyright": "1996-2026 Miroslav Sotek. All rights reserved.",
-    "codeCopyright": "2020-2026 Miroslav Sotek. All rights reserved.",
+    "conceptsCopyright": "1996-2027 Miroslav Sotek. All rights reserved.",
+    "codeCopyright": "2020-2027 Miroslav Sotek. All rights reserved.",
     "orcid": "0009-0009-3560-0851",
     "contact": "www.anulum.li | protoscience@anulum.li",
     "projectDescription": "SCPN-FUSION-CORE TORAX model-intersection paper evidence.",
@@ -37,9 +37,9 @@ TIER0_HEADER: dict[str, str] = {
 SOURCE_CUSTODY: dict[str, dict[str, str]] = {
     "torax_coupled_transport_parity.json": {
         "source_path": "validation/reports/torax_coupled_transport_parity.json",
-        "source_revision": "849b9b2cfd1f8a41b898ddbc539734ad279e17dc",
-        "git_blob_oid_sha1": "2288693f3bdd9480ce722f63cf2849dca1fcd1e0",
-        "source_sha256": "846b19bef532db19ba232ccf216ffd4d720d132de2e968baf62591d9ef41b7c4",
+        "source_revision": "73957036ffb5d30e8c76b7127f3af42692444e4c",
+        "git_blob_oid_sha1": "5f3f7e247f97788a8a2c094bc80c73a4dec6f1f6",
+        "source_sha256": "a793532b0b0b894158d7346b10c6858c16e8a0b8eee23c4df6f2651d9c2e1ccd",
         "packaging_transform": PACKAGING_TRANSFORM,
     },
     "torax_differentiable_transport.json": {
@@ -94,8 +94,8 @@ IMPLEMENTATION_SOURCES: dict[str, dict[str, str]] = {
         "role": "coupled step numerics",
     },
     "src/scpn_fusion/core/current_diffusion.py": {
-        "git_blob_oid_sha1": "944d8c65685d5d80cc9413cdc55b962c05d1ec73",
-        "sha256": "7d4251347a961397b549cfcd46cdaffe607a6332f86f22ed9e9dc5351da1c82a",
+        "git_blob_oid_sha1": "b73dcc0968b54bc6d44d9acdfc61fb2d4a477902",
+        "sha256": "d5da20747e3e158ca6281203f703447cf83cd3d031fc11f8aa1132ade5b79994",
         "role": "current diffusion",
     },
     "src/scpn_fusion/core/integrated_transport_solver_differentiable.py": {
@@ -191,7 +191,7 @@ def quoted() -> list[tuple[str, str, str, str]]:
         ("conservation_metrics.native_max_exchange_relative_closure", "{:.1e}", "1.6e-17"),
         ("conservation_metrics.native_max_linear_residual_linf", "{:.1e}", "7.1e-15"),
         ("runtime_seconds.torax_warm", "{:.4f}", "0.0934"),
-        ("runtime_seconds.native_warm", "{:.2e}", "1.50e-03"),
+        ("runtime_seconds.native_warm", "{:.2e}", "1.34e-03"),
         ("determinism.native_byte_identical", "{}", "True"),
         ("determinism.torax_byte_identical", "{}", "True"),
         ("passes_thresholds", "{}", "True"),
