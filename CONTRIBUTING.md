@@ -71,14 +71,15 @@ Python bindings.
 - **Evidence for claims.** A number in the documentation names the file or the run
   that it comes from.
 - **Ownership header.** Every new source file starts with the header below, in the
-  comment style of its language, followed by one line that says what the file is.
+  comment style of its language, followed by one line that says what the file is. A
+  file that you create or change carries the present year as its last one.
 - **Plain British English** in documentation, comments and messages.
 
 ```python
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 ```

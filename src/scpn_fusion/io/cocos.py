@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — COCOS conventions
@@ -39,7 +39,7 @@ _SIGNS: dict[int, tuple[int, int, int]] = {
 class CocosConvention:
     """One row of the table of conventions.
 
-    Attributes
+    Parameters
     ----------
     index
         Number of the convention, 1 to 8 or 11 to 18.
@@ -65,7 +65,7 @@ class CocosConvention:
 class CocosFactors:
     """Factors that carry the quantities of an equilibrium into another convention.
 
-    Attributes
+    Parameters
     ----------
     psi
         Factor of the poloidal flux.
