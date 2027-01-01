@@ -26,8 +26,8 @@ The report admits parity only for the frozen circular, prescribed-coefficient mo
 Each warm wall time is the minimum over repeated warm replays; the samples are in the JSON report.
 
 - TORAX warm: `0.0934272` s
-- Native warm: `0.00150031` s
-- Maximum over minimum: `62.2721` (limit `100`)
+- Native warm: `0.00134229` s
+- Maximum over minimum: `69.603` (limit `100`)
 
 ## Pareto gates
 

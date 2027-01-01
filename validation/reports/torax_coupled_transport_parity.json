@@ -408,11 +408,11 @@
   },
   "runtime_samples_seconds": {
     "native_warm": [
-      0.0017122139688581228,
-      0.0019023549975827336,
-      0.0017011909512802958,
-      0.001662163995206356,
-      0.0015003050211817026
+      0.0013728782068938017,
+      0.0013422868214547634,
+      0.0015619359910488129,
+      0.0019627301953732967,
+      0.0016412688419222832
     ],
     "torax_warm": [
       0.11033022997435182,
@@ -423,15 +423,15 @@
     ]
   },
   "runtime_seconds": {
-    "native_cold": 0.0021372209885157645,
-    "native_refined": 0.003123817965388298,
-    "native_warm": 0.0015003050211817026,
+    "native_cold": 0.007429363904520869,
+    "native_refined": 0.002583361929282546,
+    "native_warm": 0.0013422868214547634,
     "torax_cold": 8.453033199999481,
     "torax_warm": 0.09342718799598515,
-    "warm_max_over_min_ratio": 62.272129118382885
+    "warm_max_over_min_ratio": 69.60299877989509
   },
   "schema": "scpn-fusion-core.torax-coupled-transport-parity.v2",
-  "scientific_projection_sha256": "43ba0c44d06eb4e89035d333a897b97d2362ee74c35b5c0485c5a49697691f3d",
+  "scientific_projection_sha256": "d8908786276329facc25239e63ee550eb198079218df321a6ea471d1fca05576",
   "source_budget_metrics": {
     "native_max_relative_error": 1.4551915228366853e-16,
     "torax_max_relative_error": 4.3655745685100557e-16
@@ -441,7 +441,7 @@
     "coupled_contracts_sha256": "d201cb72133e7f8e52e296e39b7e864255d78e4c8068f81729d1c0af6eb6898e",
     "coupled_numerics_sha256": "bb2e4be040d7c3d07966ba78038cc3bf5cadbdfb2e541e1cb05aeb7544ffb4ea",
     "coupled_runtime_sha256": "8563f89a62a00a7bdce1b312aadfda8189f9ab7c6da32f54c86d7772f7d524b4",
-    "current_diffusion_sha256": "7d4251347a961397b549cfcd46cdaffe607a6332f86f22ed9e9dc5351da1c82a",
+    "current_diffusion_sha256": "d5da20747e3e158ca6281203f703447cf83cd3d031fc11f8aa1132ade5b79994",
     "deck_sha256": "c10662a201afbeb996746d6a71360e5b6c32a83eea71cb9a05732cbdb3894340",
     "reference_artifact_sha256": "c0e91c58f7bdb217832840af72bcbced21484275dd99d0e026dddc8ccdf07fbf",
     "reference_runner_sha256": "92926d291a0740932b9ab1f38eee343afdd4e6691638493c97a34f8fecb0a392"
