@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — source/config header compliance
@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECK_TIMEOUT_SECONDS = 1800.0
+DEFAULT_CHECK_TIMEOUT_SECONDS = 7200.0
 _PREFLIGHT_LATENCY_OUTPUT_JSON = "artifacts/_local_scpn_end_to_end_latency.json"
 _PREFLIGHT_LATENCY_OUTPUT_MD = "artifacts/_local_scpn_end_to_end_latency.md"
 _PREFLIGHT_VERTICAL_CONTROL_OUTPUT_JSON = "artifacts/_local_vertical_control_replay_profiles.json"

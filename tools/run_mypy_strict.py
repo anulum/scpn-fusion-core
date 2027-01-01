@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 """Run mypy with CI-parity settings for deterministic local type-gate checks."""
@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 
-DEFAULT_MYPY_TIMEOUT_SECONDS = 1200.0
+DEFAULT_MYPY_TIMEOUT_SECONDS = 5400.0
+"""Ends a check that hangs; a whole one takes more than twenty minutes on a hosted machine."""
 
 
 def _normalize_timeout_seconds(timeout_s: float) -> float:
