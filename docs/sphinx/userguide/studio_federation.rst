@@ -5,7 +5,7 @@ Studio Federation Surface
 The Studio federation surface publishes a machine-readable description of the
 FUSION package for Hub ingestion. It is optional at install time and enabled by
 the ``studio`` extra. Like the core package, this extra requires Python 3.11
-or later; it also requires ``scpn-studio-platform>=0.11.4,<0.12``, the first
+or later; it also requires ``scpn-studio-platform>=0.11.4,<0.13``, the first
 release with the v2 contract:
 
 .. code-block:: bash

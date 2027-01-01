@@ -3,4 +3,4 @@
 -c ci-py312.txt
 cryptography>=50.0.2
 jsonschema>=4.26,<5
-scpn-studio-platform==0.11.4
+scpn-studio-platform==0.12.0

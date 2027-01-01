@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Core — Studio schema-A manifest tests
@@ -26,7 +26,7 @@ def test_manifest_builds_with_studio_identity() -> None:
     assert len(data["verbs"]) == len(verbs.FUSION_VERBS) == 8
     assert data["content_digest"].startswith("sha256:")
     assert data["contract_era"] == "v2"
-    assert data["platform_sdk"] == ">=0.11.4,<0.12"
+    assert data["platform_sdk"] == ">=0.11.4,<0.13"
     assert data["transport_profile"] == "local-first"
 
 

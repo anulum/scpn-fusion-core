@@ -305,9 +305,9 @@ rpds-py==2026.12.2 \
     #   -c requirements/ci-py312.txt
     #   jsonschema
     #   referencing
-scpn-studio-platform==0.11.4 \
-    --hash=sha256:507c1c139f8fe509b0d8ba80b8af699bb5a29a969953c941f7ee825c2e46a589 \
-    --hash=sha256:c351bcc6d292e2e9a6fbe85bd5c7b9de617f765b6bdbefc8d2b57d40c3f560ee
+scpn-studio-platform==0.12.0 \
+    --hash=sha256:33c4ddc5c0347537844bc41231c9a55caffc965d19a5aad08fde685ba36054ba \
+    --hash=sha256:ac522b36839421eeeba7e6e2714e92b0cf78b5699cf082c2442ea615c0710970
     # via -r requirements/studio.in
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \

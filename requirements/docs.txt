@@ -2096,9 +2096,9 @@ scipy==1.18.1 \
     #   -r requirements/docs.in
     #   jax
     #   jaxlib
-send2trash==2.2.0 \
-    --hash=sha256:7f540296d59744fbf2f88b0d6f3a484af78c94d3c20e0875a4d5eed61aef037c \
-    --hash=sha256:e0ac412073f7984288908d9d8b8d13c82be69a615bb513d948fa2f053447970a
+send2trash==2.3.0 \
+    --hash=sha256:2d18baa44d811e64800b0009de679c091e2bf376e1732ed55350b8dcbdfe84a1 \
+    --hash=sha256:e1048b679d2b6994e2fa5fcb731d619a5215613a20503d2506889e3502ff4504
     # via jupyter-server
 six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 \
