@@ -606,9 +606,9 @@ idna==3.22 \
     #   httpx2
     #   jsonschema
     #   requests
-imagesize==2.0.2 \
-    --hash=sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196 \
-    --hash=sha256:773fe3b5e22e47d08165711c7ac7e5d76bb1093d906bfe2e6e4492915085b180
+imagesize==2.0.3 \
+    --hash=sha256:b8ab763e4ccac42ba1c74a8de03beecb663ec2a826bc3394c939e97980880608 \
+    --hash=sha256:db707a48f86200feb69d329b1b41af53c87354aa094987e542f7f1f3623838c5
     # via sphinx
 ipykernel==7.4.0 \
     --hash=sha256:4330114d22b9b33575b2c7c68753fc8faabbbcfbc60b0cdff9f14dd4ce63742f \
@@ -1530,9 +1530,9 @@ pure-eval==0.2.4 \
     --hash=sha256:260c2774686e651b79f8b8e7fc9d80b3599ea6a66334b47d5f4abb69fc2c0ea1 \
     --hash=sha256:96cae060a313cfaad51bb761278bfb0e62dc0248d9315a81173752dc546cd37a
     # via stack-data
-pycparser==3.12 \
-    --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
-    --hash=sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6
+pycparser==3.13 \
+    --hash=sha256:45f3f62c019d9db141bffdf06f487b8c9407ba655e03e2718ef4e7f9b53b71d0 \
+    --hash=sha256:6a1b2214c736bc4a3b63775f12e9294dff7ce84665c25aa1110841aeba0515c3
     # via cffi
 pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
